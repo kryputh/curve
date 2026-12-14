@@ -6,6 +6,7 @@
 // <div className="relative"><ShaderBackground className="absolute inset-0" />…
 
 import { useEffect, useRef } from "react"
+import { RiTwitterXFill } from "@remixicon/react"
 
 const VERT = `attribute vec2 a_position;
 void main() {
@@ -182,7 +183,7 @@ vec3 shade(vec2 uv, vec2 p, float t) {
   vec2 f = fract(p * cells) - 0.5;
   float field = 0.5 + 0.5 * sin(p.x * 3.0 + t + u_seed) * sin(p.y * 2.4 - t * 0.7);
   float r = (0.06 + u_paramA * 0.34) + field * 0.2;
-  float dotMask = 1.0 - smoothstep(r - 0.08, r, length(f));
+  float dotMask = 1.0 - smoothstep(r - 0.08, r, max(abs(f.x),abs(f.y)));
   return mix(u_colors[0], palette(field), dotMask);
 }
 
@@ -306,8 +307,8 @@ void main() {
   float distanceFromEdge = min(screenUv.x, 1.0 - screenUv.x);
   float edge = smoothstep(.13,.47,distanceFromEdge + .17*(plume-.5));
   vec3 mist = mix(vec3(.01,.046,.034),vec3(.12,.35,.23),smoothstep(.25,.78,plume));
-  vec3 jade = vec3(col.b*.38,col.b*1.42,col.b*.89);
-  col = mix(mist, mix(col,jade,1.-smoothstep(.38,.95,screenUv.x+.15*(plume-.5))), edge);
+  vec3 blue = vec3(col.r*.42, col.g*.95 + col.b*.27, col.b*1.38);
+  col = mix(mist, blue, edge);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `
@@ -344,6 +345,7 @@ const pendingContextReleases = new WeakMap<HTMLCanvasElement, number>()
 
 export function ReportBannerArt({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const marks = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -444,7 +446,7 @@ export function ReportBannerArt({ className }: { className?: string }) {
     let inView = true
     let disposed = false
     const start = performance.now()
-    const timeAnimated = Math.abs(UNIFORMS.timeScale) > 0.0001
+    const timeAnimated = !matchMedia('(prefers-reduced-motion: reduce)').matches && Math.abs(UNIFORMS.timeScale) > 0.0001
 
     const resizeCanvas = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -556,11 +558,28 @@ export function ReportBannerArt({ className }: { className?: string }) {
       resizeCanvas()
       const width = canvas.width
       const height = canvas.height
+      const t = timeAnimated ? ((now - start) / 1000) * UNIFORMS.timeScale : 0
+      // Follow the horizontal extrema of shade(), fading each mark as its trough closes.
+      const children = marks.current?.children
+      if (children && width && height) {
+        const aspect = width / Math.min(width,height)
+        for (let i=0;i<children.length;i++) {
+          const mark = children[i] as HTMLElement
+          const phase = Math.PI/2 + i*Math.PI - t - UNIFORMS.seed
+          const dx = Math.atan2(Math.sin(phase/2),Math.cos(phase/2))*2 / (3*UNIFORMS.scale*aspect)
+          const end = Math.sin(t*.7 - (i%2 ? -1 : 1)*Math.PI/2)
+          const dy = .23 * Math.tanh(end*3)
+          const depth = -(i%2 ? -1 : 1)*Math.sin(dy*2.4*UNIFORMS.scale-t*.7)
+          const fade = Math.min(1,Math.max(0,(.215-Math.abs(dx))/.06))
+          mark.style.opacity = String(fade*Math.min(1,Math.max(0,(depth-.42)*3)))
+          mark.style.transform = `translate(-50%,-50%) translate(${dx*canvas.clientWidth}px,${-dy*canvas.clientHeight}px)`
+        }
+      }
       gl.uniform4f(
         uni.scene,
         width,
         height,
-        ((now - start) / 1000) * UNIFORMS.timeScale,
+        t,
         UNIFORMS.colorCount,
       )
       gl.uniform4f(
@@ -617,7 +636,15 @@ export function ReportBannerArt({ className }: { className?: string }) {
   }, [])
 
   return (
-    <canvas ref={canvasRef} aria-hidden="true" className={className} style={{ position:"absolute",inset:0,display: "block", width: "100%", height: "100%" }} />
+    <>
+      <canvas ref={canvasRef} aria-hidden="true" className={className} style={{ position:"absolute",inset:0,display: "block", width: "100%", height: "100%" }} />
+      <div ref={marks} className="report-shader-marks" aria-hidden="true">
+        <img src="/brands/stellar.svg" alt=""/>
+        <img src="/curve-mark.svg" alt=""/>
+        <RiTwitterXFill/>
+        <img src="/brands/opentelemetry.svg" alt=""/>
+      </div>
+    </>
   )
 }
 

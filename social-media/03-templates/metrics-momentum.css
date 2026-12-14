@@ -1,0 +1,11 @@
+.momentum .atmosphere{background:radial-gradient(ellipse 35% 44% at 52% 35%,#b4cea77a,transparent 76%),radial-gradient(ellipse 28% 40% at 89% 67%,#4b7659a6,transparent 80%),radial-gradient(ellipse 42% 44% at 12% 88%,#4b76598c,transparent 82%);filter:blur(42px)}
+.momentum .brand{top:6.2%;font-size:4.05vw;gap:.28vw}.momentum .brand>img{width:3.8vw;height:3.8vw}
+.momentum .copy{top:7.8%;max-width:72%}.momentum .eyebrow{display:block;margin-bottom:1vw;font:500 .65vw/1.4 Inter,sans-serif;text-transform:uppercase;letter-spacing:.18vw;color:#d1e7b1}
+.momentum .copy h1{font-size:4.9vw;line-height:1.04;letter-spacing:-.17vw;margin-bottom:.85vw}.momentum .copy p{font-size:1.3vw;color:#e0e8d7}
+.momentum .screen{border-radius:.8vw;box-shadow:0 0 0 1px #d1e7b157,0 0 22px #b4cea721,0 30px 70px #0008}
+.momentum .screen-web{left:4.5%;top:30%;width:51%;transform:rotate(-1.5deg);transform-origin:top left}
+.momentum .screen-api{left:47%;top:43%;width:49%;transform:rotate(1deg);transform-origin:top right}
+.screen-halo{position:absolute;inset:23% 3% -10%;z-index:0;background:radial-gradient(ellipse at 48% 55%,#afcba73b,transparent 68%);filter:blur(40px)}
+.momentum .frost{backdrop-filter:blur(10px) saturate(.85);-webkit-backdrop-filter:blur(10px) saturate(.85);background:linear-gradient(160deg,#d1e7b1b5,#a5c29d8c 38%,#3c654ac2 77%,#153923e0);box-shadow:inset 0 1px #ecf5dba8}
+.momentum .frost-bottom{clip-path:url(#momentum-frost-bottom)}.momentum .frost-right{clip-path:url(#momentum-frost-right);background:linear-gradient(120deg,#e7efc9bf,#93b38b99 70%,#285535c9)}.momentum .frost-left{clip-path:url(#momentum-frost-left);background:linear-gradient(140deg,#a8c79599,#345d45c9)}
+.momentum .draft-note{position:absolute;z-index:4;bottom:2%;right:4.5%;padding:.35vw .6vw;border:1px solid #d1e7b126;border-radius:.3vw;background:#082217db;font:400 .55vw/1.4 Inter,sans-serif;color:#e4ecd9;letter-spacing:.025vw}

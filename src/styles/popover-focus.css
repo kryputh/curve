@@ -1,0 +1,5 @@
+.curve-popover-focus-layer{position:fixed;inset:0;left:var(--curve-sidebar-edge,0px);z-index:105;pointer-events:none;background:radial-gradient(ellipse at 78% 28%,#c9dfcb0a,transparent 55%),linear-gradient(110deg,#102b1f1a,#e0e8e015);backdrop-filter:blur(5px) saturate(.85);-webkit-backdrop-filter:blur(5px) saturate(.85)}
+.curve-popover-focus-grain{position:absolute;inset:0;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.2' filter='url(%23n)'/%3E%3C/svg%3E")}
+.curve-popover-focus-active [data-placement]:has([role="dialog"],[role="menu"],[role="listbox"]){z-index:110}
+/* Every native dialog backdrop also leaves the sidebar outside its blur. */
+:where(.app-dialog,.api-endpoint-dialog,.records-dialog,.wu-dialog,.analytics-inspector)::backdrop{clip-path:inset(0 0 0 var(--curve-sidebar-edge,0px))}

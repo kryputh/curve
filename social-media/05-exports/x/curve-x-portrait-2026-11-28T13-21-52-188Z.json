@@ -1,0 +1,22 @@
+{
+  "preset": "x-portrait",
+  "pixels": {
+    "width": 2400,
+    "height": 3000
+  },
+  "content": {
+    "headline": "Understand your audience.",
+    "support": "Web & API analytics for Stellar.",
+    "webScreenshot": "../04-references/screenshots/web-analytics.png",
+    "apiScreenshot": "../04-references/screenshots/api-analytics.png"
+  },
+  "checks": {
+    "logoOnRight": true,
+    "titleWithinCanvas": true,
+    "copyBeforeScreens": true,
+    "width": 1080,
+    "height": 1350,
+    "fontLoaded": true
+  },
+  "method": "Local HTML/CSS rendering with original assets; no image generation"
+}

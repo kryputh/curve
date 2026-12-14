@@ -1,0 +1,12 @@
+/* Short transitions use composited properties, never layout or blur animation. */
+:root { --workspace-ease:cubic-bezier(.2,.7,.2,1); --workspace-motion:160ms; }
+.workspace-route-enter { animation:workspace-page-enter var(--workspace-motion) var(--workspace-ease) both; }
+@keyframes workspace-page-enter { from { opacity:.55; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+.wa-content,.geo-visitors-scope { animation:workspace-panel-enter 140ms var(--workspace-ease) both; }
+@keyframes workspace-panel-enter { from { opacity:.6; } to { opacity:1; } }
+.curve-app-layout :is(.subnav-pill,.sidebar-nav-item,.app-button,.overview-card-arrow) { transition:background-color 140ms ease,color 140ms ease,border-color 140ms ease; }
+html[data-curve-scrolling] .overview-ribbed-banner::after { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) {
+  .workspace-route-enter,.wa-content,.geo-visitors-scope { animation:none; }
+  .curve-app-layout :is(.subnav-pill,.sidebar-nav-item,.app-button,.overview-card-arrow) { transition:none; }
+}

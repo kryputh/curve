@@ -1,0 +1,5 @@
+{
+  "x-landscape": { "width": 4096, "height": 2304, "layoutWidth": 1920, "layoutHeight": 1080 },
+  "x-square": { "width": 2400, "height": 2400, "layoutWidth": 1080, "layoutHeight": 1080 },
+  "x-portrait": { "width": 2400, "height": 3000, "layoutWidth": 1080, "layoutHeight": 1350 }
+}

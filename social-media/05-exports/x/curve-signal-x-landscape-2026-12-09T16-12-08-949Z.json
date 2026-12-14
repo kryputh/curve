@@ -1,0 +1,23 @@
+{
+  "preset": "x-landscape",
+  "variant": "signal",
+  "pixels": {
+    "width": 4096,
+    "height": 2304
+  },
+  "content": {
+    "headline": "Web + API.\nIn full view.",
+    "support": "Web traffic and API performance, together in Curve.",
+    "webScreenshot": "../06-working/signal/web-analytics-2x.png",
+    "apiScreenshot": "../06-working/signal/api-analytics-2x.png"
+  },
+  "checks": {
+    "logoOnRight": true,
+    "titleWithinCanvas": true,
+    "copyBeforeScreens": true,
+    "width": 1920,
+    "height": 1080,
+    "fontLoaded": true
+  },
+  "method": "Local HTML/CSS rendering with original assets; no image generation"
+}

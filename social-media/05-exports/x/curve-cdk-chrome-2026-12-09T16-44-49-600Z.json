@@ -1,0 +1,17 @@
+{
+  "pixels": {
+    "width": 4096,
+    "height": 2304
+  },
+  "checks": {
+    "ready": true,
+    "fonts": true,
+    "logoOnRight": true,
+    "copyInside": true,
+    "codeInside": true
+  },
+  "concept": "CDK chrome type; Interfere SDK V12 reference from Posts",
+  "reference": "https://posts.design/m/interfere-we-ve-rebuilt-our-sdks-from-the-2026-10-09",
+  "method": "Original Three.js 3D typography and editable HTML; no image generation",
+  "preview": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\curve-cdk-chrome-2026-12-09T16-44-49-600Z-preview.png"
+}

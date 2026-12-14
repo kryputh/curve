@@ -1,0 +1,113 @@
+{
+  "name": "cdk-integrate-faster-48s-2026-12-09T19-30-58-502Z",
+  "durationSeconds": 48,
+  "containerDurationSeconds": 48.02,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "decodedFrames": 1440,
+  "bytes": 16265596,
+  "fullName": "Core Development Kit",
+  "scenes": [
+    {
+      "start": 0,
+      "end": 3.2,
+      "name": "Why API telemetry",
+      "surface": "white"
+    },
+    {
+      "start": 3.2,
+      "end": 7.2,
+      "name": "The OpenTelemetry setup",
+      "surface": "black"
+    },
+    {
+      "start": 7.2,
+      "end": 11.6,
+      "name": "Meet CDK",
+      "surface": "lime"
+    },
+    {
+      "start": 11.6,
+      "end": 15.2,
+      "name": "What the kit does",
+      "surface": "midnight blue"
+    },
+    {
+      "start": 15.2,
+      "end": 18.2,
+      "name": "Install the package",
+      "surface": "black"
+    },
+    {
+      "start": 18.2,
+      "end": 23.2,
+      "name": "Configure your connection",
+      "surface": "white"
+    },
+    {
+      "start": 23.2,
+      "end": 29,
+      "name": "Add the import",
+      "surface": "black"
+    },
+    {
+      "start": 29,
+      "end": 33.2,
+      "name": "Send requests",
+      "surface": "white"
+    },
+    {
+      "start": 33.2,
+      "end": 38,
+      "name": "See the measurements",
+      "surface": "deep green"
+    },
+    {
+      "start": 38,
+      "end": 43,
+      "name": "What you no longer deploy",
+      "surface": "white"
+    },
+    {
+      "start": 43,
+      "end": 48,
+      "name": "Integrate Faster",
+      "surface": "black"
+    }
+  ],
+  "audio": {
+    "source": "x-twitter-legendtrade-2123477535673520143-launching-legend-capital-detail.mp4",
+    "start": 0,
+    "end": 48,
+    "fadeOutSeconds": 0.6,
+    "correlation": 0.9992777670203856,
+    "privateReviewDraft": true
+  },
+  "reference": {
+    "posts": "https://posts.design/we-re-launching-legend-capital-2026-11-19",
+    "source": "https://x.com/legendtrade/status/2123477535673520143",
+    "borrowed": "Title energy, contrast cuts, scene-specific camera moves and lighting. Original CDK visuals."
+  },
+  "proof": {
+    "requestCount": 12,
+    "errorCount": 1,
+    "meanLatencyMs": 59,
+    "exportedBatches": 1
+  },
+  "code": {
+    "shown": "import '@curve-analytics/cdk/register';",
+    "note": "Current package installs from a tarball; configure endpoint, project write key and service name before startup."
+  },
+  "checks": {
+    "fontLoaded": true,
+    "browserErrors": [],
+    "fullDecode": "passed",
+    "frameCount": "passed",
+    "resolution": "passed",
+    "sourceAudioMatch": "passed",
+    "sceneBoundaryRender": "passed"
+  },
+  "output": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\cdk-integrate-faster-48s-2026-12-09T19-30-58-502Z.mp4",
+  "poster": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\cdk-integrate-faster-48s-2026-12-09T19-30-58-502Z-poster.png"
+}

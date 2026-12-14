@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 155" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="stream"><stop stop-color="#678240" stop-opacity="0"/><stop offset=".47" stop-color="#bbdc7f"/><stop offset=".72" stop-color="#5b783e" stop-opacity=".4"/><stop offset="1" stop-color="#293a28" stop-opacity="0"/></linearGradient>
+    <linearGradient id="pane" x2=".9" y2="1"><stop stop-color="#91a176" stop-opacity=".85"/><stop offset=".13" stop-color="#5c7047" stop-opacity=".9"/><stop offset=".62" stop-color="#1d3123" stop-opacity=".9"/><stop offset="1" stop-color="#385b30"/></linearGradient>
+    <linearGradient id="rim" x2=".9" y2=".8"><stop stop-color="#becd9c"/><stop offset=".46" stop-color="#496341"/><stop offset="1" stop-color="#9fc86b"/></linearGradient>
+    <linearGradient id="shield" x1=".1" y1="0" x2=".85" y2="1"><stop stop-color="#efffb5"/><stop offset=".4" stop-color="#bedb77"/><stop offset=".78" stop-color="#6a993e"/><stop offset="1" stop-color="#375b30"/></linearGradient>
+    <radialGradient id="bloom"><stop stop-color="#bbdc69" stop-opacity=".52"/><stop offset="1" stop-color="#7eaf58" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path d="M-10 163C150 155 172 112 251 65S376-16 534-11" fill="none" stroke="url(#stream)" stroke-width="15" opacity=".09"/>
+  <path d="M-10 155C146 153 185 109 252 64S380-16 534-11" fill="none" stroke="url(#stream)" stroke-width="2"/>
+  <path d="M6 159C144 153 173 145 265 72S396-8 528 1" fill="none" stroke="url(#stream)" opacity=".46"/>
+  <g stroke="url(#rim)" fill="url(#pane)">
+    <rect x="277" y="73" width="106" height="100" rx="8" opacity=".45"/>
+    <rect x="292" y="56" width="121" height="107" rx="8" opacity=".7"/>
+    <rect x="313" y="36" width="133" height="117" rx="9" opacity=".89"/>
+    <rect x="350" y="16" width="135" height="123" rx="10"/>
+  </g>
+  <ellipse cx="424" cy="86" rx="59" ry="55" fill="url(#bloom)"/>
+  <path d="M417.5 48C426 54 433 56 441 58V74C441 88 436 97 417.5 107 399 97 394 88 394 74V58C402 56 409 54 417.5 48Z" fill="url(#shield)" stroke="#cce892" stroke-width="1.2"/>
+  <path d="m407 76 8 8 15-18" fill="none" stroke="#f6ffe2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="475" cy="133" rx="30" ry="12" fill="url(#bloom)"/>
+</svg>

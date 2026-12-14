@@ -1,0 +1,7 @@
+Clear Sans
+Copyright Intel Corporation. Licensed under the Apache License, Version 2.0.
+Source: https://github.com/intel/clear-sans
+Regular and Medium WOFF files are unmodified upstream font files.
+Light and Bold WOFF2 files were obtained from StellarExpert's published stylesheet:
+https://stellar.expert/app.397a65a3c8c54413f9fb.css
+See clear-sans-LICENSE.txt for the accompanying license.

@@ -1,0 +1,263 @@
+.reference-workspace .curve-main-area .overview-finished {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #000;
+}
+.reference-workspace .curve-main-area .overview-finished .overview-ribbed-banner { margin-bottom: 0; }
+
+.overview-summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 2px;
+  color: #000;
+  font: 600 13px/20px Inter, sans-serif;
+}
+.overview-summary-heading > span { display: flex; align-items: center; gap: 12px; }
+.overview-summary-heading small { font-size: 11px; font-weight: 400; color: #525d55; }
+.overview-summary-heading > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid #d9dfe0;
+  border-radius: 9px;
+  corner-shape: squircle;
+  background: #fff;
+  color: #000;
+  font: 500 11px/1.4 Inter, sans-serif;
+  cursor: pointer;
+}
+.overview-summary-heading > button:hover { border-color: #000; }
+
+.overview-metric-grid {
+  --overview-card-height:180px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.reference-workspace .curve-main-area .overview-metric-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 10px;
+  min-width: 0;
+  min-height:0;
+  height:var(--overview-card-height);
+  padding:14px 16px;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--metric-wash), transparent 76%),
+    linear-gradient(135deg, #f7f8f3, #eef1ea);
+  box-shadow: none;
+  color: #000;
+  font-family: Inter, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.reference-workspace .curve-main-area .overview-metric-card.overview-heatmap-card {
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  cursor: default;
+}
+
+.overview-metric-card .corner-frame-corner { transition: border-color 160ms ease; }
+.overview-metric-card:hover .corner-frame-corner { border-color: var(--metric-accent); }
+
+/* Tier 1: Circular icon badge + title/subtitle + top-right circular arrow */
+.overview-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.overview-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.overview-card-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--metric-badge-bg);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.overview-card-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.overview-card-titles strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #111813;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.overview-card-titles span {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #657168;
+  white-space: nowrap;
+}
+.overview-card-arrow {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background:transparent;
+  color: #3a453d;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.overview-card-arrow:hover {
+  background:transparent;
+  color:#15803d;
+  transform: translateX(1px);
+}
+
+/* Tier 2: Hero Reading + inline unit + sub-caption */
+.overview-card-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-right:38px;
+}
+.overview-card-value-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.overview-card-value-line strong {
+  font:700 clamp(24px,2vw,30px)/1.05 'Inter',Arial,sans-serif;
+  letter-spacing:-0.035em;
+  color:#000;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.overview-card-value-line span {
+  font-size: 11px;
+  font-weight: 500;
+  color: #5b685e;
+  white-space: nowrap;
+}
+.overview-card-caption {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #657168;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.overview-card-header-actions { display:flex; align-items:center; gap:7px; flex:none; }
+.overview-card-change-value { padding:3px 5px; border:1px solid #15803d; border-radius:7px; corner-shape:squircle; color:#fff; background:#15803d; font:700 12px/1.3 'Inter',Arial,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.overview-card-change-value.is-negative { color:#fff; border-color:#ae2828; background:#ae2828; }
+.overview-card-change { position:absolute; right:18px; top:67px; display:grid; place-items:center; color:#15803d; background:transparent; border:0; padding:0; }
+.overview-card-change.is-negative { color:#ae2828; }
+.overview-card-change.is-unavailable { color:#111; }
+.overview-summary-heading .overview-period-picker { min-width:100px; justify-content:space-between; padding:6px 10px; background:#fff; border:1px solid #d9dfe0; color:#000; font:500 12px/1.4 'Clear Sans',Inter,sans-serif; }
+.overview-heatmap-actions { display:flex; align-items:center; gap:7px; }
+.overview-activity-share { padding:3px 5px; border:1px solid #15803d; border-radius:7px; corner-shape:squircle; color:#fff; background:#15803d; font:700 12px/1.3 'Inter',Arial,sans-serif; font-variant-numeric:tabular-nums; }
+
+/* Tier 3: Bottom Visualizations (uniform height baseline across cards 1-3) */
+.overview-card-visual {
+  display: flex;
+  align-items: flex-end;
+  min-height: 40px;
+  padding-top: 2px;
+}
+
+/* Card 1 Histogram */
+.overview-vis-histogram {
+  display: grid;
+  grid-template-columns: repeat(23, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  width: 100%;
+  height: 38px;
+}
+.overview-vis-bar {
+  display: block;
+  width: 100%;
+  border-radius: 2px 2px 1px 1px;
+  background: rgba(24, 124, 76, 0.28);
+}
+.overview-vis-bar.is-latest {
+  background: #eab308;
+}
+
+/* Card 2 Uniform Pills */
+.overview-vis-pills {
+  display: grid;
+  grid-template-columns: repeat(22, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  width: 100%;
+  height: 32px;
+}
+.overview-vis-pill {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border-radius: 2px;
+  background: #2563eb;
+}
+
+/* Card 3 Glowing Curve */
+.overview-vis-curve {
+  display: block;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+
+/* Card 4 HeatCalendar fitted cleanly into available space */
+.overview-heatmap-fit {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  width:min(100%,204px);
+  justify-self:center;
+  align-self: end;
+}
+
+.reference-workspace .curve-main-area .overview-finished button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+
+@media (min-width: 1550px) {
+  .overview-metric-grid { --overview-card-height:180px; }
+}
+@media (max-width: 1120px) {
+  .overview-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .overview-summary-heading > span { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .overview-metric-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overview-metric-card,
+  .overview-metric-card .corner-frame-corner,
+  .overview-card-arrow { transition: none; }
+}

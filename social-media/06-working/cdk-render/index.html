@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Curve CDK — developer preview</title>
+<style>
+@font-face{font-family:Inter;src:url('../../01-brand-assets/fonts/Inter.woff2');font-weight:100 900;font-display:block}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050706;color:#fff;font-family:Inter,Arial,sans-serif}
+.poster{position:relative;width:1920px;height:1080px;overflow:hidden;background:#050706}
+.brand{position:absolute;right:92px;top:68px;display:flex;align-items:center;gap:5px;font-size:48px;font-weight:750;letter-spacing:-3px;line-height:1;z-index:4}.brand img{width:47px;height:47px}.brand b{color:#c3e648}
+.eyebrow{position:absolute;left:92px;top:82px;display:flex;align-items:center;gap:17px;font-size:17px;font-weight:500;letter-spacing:.03em}.eyebrow i{display:block;width:38px;height:3px;background:#c3e648}
+.hero-object{position:absolute;inset:150px 0 auto;height:620px;width:1920px}
+.edition{position:absolute;left:94px;top:213px;font-size:13px;letter-spacing:.15em;line-height:1.6;text-transform:uppercase;color:#c3e648;z-index:2}.edition span{display:block;letter-spacing:0;font-size:15px;color:#fff;text-transform:none;margin-top:5px}
+.copy{position:absolute;left:92px;top:806px;z-index:4}.copy h1{margin:0;font-size:55px;font-weight:600;line-height:1.14;letter-spacing:-2.2px}.copy p{margin:16px 0 0;font-size:26px;font-weight:400;letter-spacing:-.35px;color:#fff}
+.code{position:absolute;left:1052px;right:92px;top:802px;padding:0 0 0 34px;border-left:1px solid #ffffff45;z-index:4}.filename{font-size:15px;font-weight:500;line-height:1;margin:7px 0 23px;color:#fff}.filename span{display:inline-block;width:7px;height:7px;background:#c3e648;margin-right:10px;border-radius:50%}code{font:400 22px/1.5 Consolas,monospace;white-space:nowrap;color:#c3e648}code b{font-weight:400;color:#fff}
+footer{position:absolute;left:92px;right:92px;bottom:54px;padding-top:21px;border-top:1px solid #ffffff30;display:flex;justify-content:space-between;align-items:center;font-size:16px;line-height:20px;color:#fff}footer span:last-child{font-size:14px}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><main class="poster">
+<div class="brand" aria-label="Curve"><img src="../../01-brand-assets/logos/curve-mark-green.svg" alt=""><span>curve<b>.</b></span></div>
+<div class="eyebrow"><i></i>Introducing</div>
+<div class="hero-object" id="scene" aria-label="Sculpted chrome CDK letters with lime extrusion"></div>
+<header class="copy"><h1>Curve Development Kit.</h1><p>API telemetry. One import.</p></header>
+<div class="code"><div class="filename"><span></span>server.mjs</div><code><b>import</b> '@curve-analytics/cdk/register';</code></div>
+<footer><span>Node.js &nbsp;·&nbsp; HTTP/HTTPS &nbsp;·&nbsp; Express</span><span>Developer preview / v0.1.0</span></footer>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {FontLoader} from 'three/addons/loaders/FontLoader.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+try {
+RectAreaLightUniformsLib.init();
+const host=document.getElementById('scene');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(devicePixelRatio);renderer.setSize(1920,620);renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+const studio=document.createElement('canvas');studio.width=2048;studio.height=1024;
+const context=studio.getContext('2d');
+const reflection=context.createLinearGradient(0,0,0,1024);
+for(const [position,color] of [[0,'#010201'],[.34,'#010201'],[.40,'#ffffff'],[.445,'#555c56'],[.465,'#020403'],[.485,'#020403'],[.50,'#ffffff'],[.515,'#ffffff'],[.535,'#050906'],[.565,'#010201'],[.605,'#c3e648'],[.64,'#010201'],[1,'#010201']])reflection.addColorStop(position,color);
+context.fillStyle=reflection;context.fillRect(0,0,2048,1024);
+const texture=new THREE.CanvasTexture(studio);texture.mapping=THREE.EquirectangularReflectionMapping;texture.colorSpace=THREE.SRGBColorSpace;
+scene.environment=pmrem.fromEquirectangular(texture).texture;
+scene.environmentIntensity=1;
+const camera=new THREE.PerspectiveCamera(30,1920/620,.1,100);
+camera.position.set(.2,1.6,14);camera.lookAt(0,.1,0);
+const font=await new FontLoader().loadAsync('./fonts/helvetiker_bold.typeface.json');
+const geometry=new TextGeometry('CDK',{font,size:4.45,depth:.48,curveSegments:48,bevelEnabled:true,bevelThickness:.075,bevelSize:.06,bevelSegments:8});
+geometry.computeBoundingBox();geometry.center();
+const chrome=new THREE.MeshPhysicalMaterial({color:0xf4f6f2,metalness:1,roughness:.07,clearcoat:.35,clearcoatRoughness:.1,envMapIntensity:1.5});
+const edge=new THREE.MeshPhysicalMaterial({color:0xc3e648,metalness:.15,roughness:.28,clearcoat:.7,envMapIntensity:.6});
+const letters=new THREE.Mesh(geometry,[chrome,edge]);letters.rotation.set(.09,-.16,-.025);letters.position.y=.05;scene.add(letters);
+const key=new THREE.RectAreaLight(0xffffff,2,9,5);key.position.set(-4,6,7);key.lookAt(0,0,0);scene.add(key);
+const strip=new THREE.RectAreaLight(0xffffff,2,2,7);strip.position.set(6,1,6);strip.lookAt(0,0,0);scene.add(strip);
+const green=new THREE.RectAreaLight(0xc3e648,1.2,12,3);green.position.set(0,-4,4);green.lookAt(0,0,0);scene.add(green);
+const rim=new THREE.DirectionalLight(0xffffff,.7);rim.position.set(-2,5,5);scene.add(rim);
+await document.fonts.ready;
+renderer.render(scene,camera);
+await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+renderer.render(scene,camera);
+window.__artReady=true;
+}catch(error){window.__artError=error.message;console.error(error);}
+</script></body></html>

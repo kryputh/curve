@@ -1,0 +1,42 @@
+.page-container .hero-banner.overview-ribbed-banner {
+  background: #040c08;
+  isolation: isolate;
+}
+.reference-workspace .page-container .hero-banner.overview-ribbed-banner {
+  margin-bottom: 16px;
+}
+.overview-ribbed-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 60%;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, #0006 3px 4px),
+    radial-gradient(ellipse at 80% 110%, #ff9f2c44, #b1471733 36%, transparent 78%);
+  mask-image: linear-gradient(90deg, transparent, #000 16%);
+}
+.overview-ribbed-art .overview-ribbed-canvas {
+  mask-image: radial-gradient(ellipse 120% 145% at 92% 125%, #000 10%, #000 46%, transparent 88%);
+}
+.overview-ribbed-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #00000088, #00000000 58%),
+    radial-gradient(ellipse at 88% 126%, #ffac320d, transparent 62%);
+}
+.overview-ribbed-banner > .hero-content,
+.overview-ribbed-banner > .hero-right { position: relative; z-index: 1; }
+
+.overview-ribbed-pointer-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, #000 36%, transparent 50%);
+}
+
+/* Export-only palette variants; the normal Overview always uses ember. */
+.overview-ribbed-frost { background:repeating-linear-gradient(90deg,transparent 0 3px,#0006 3px 4px),radial-gradient(ellipse at 80% 110%,#38bdf844,#07598533 36%,transparent 78%); }
+.overview-ribbed-frost .overview-ribbed-shade { background:linear-gradient(180deg,#0008,#0000 58%),radial-gradient(ellipse at 88% 126%,#38bdf80d,transparent 62%); }
+.overview-ribbed-solar { background:repeating-linear-gradient(90deg,transparent 0 3px,#0006 3px 4px),radial-gradient(ellipse at 80% 110%,#facc1544,#b4530933 36%,transparent 78%); }

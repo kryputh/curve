@@ -1,0 +1,37 @@
+{
+  "name": "cdk-integrate-faster-15s-2026-12-09T19-05-39-322Z",
+  "durationSeconds": 15,
+  "containerDurationSeconds": 15.02,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "decodedFrames": 450,
+  "bytes": 3994487,
+  "audio": {
+    "source": "x-twitter-legendtrade-2123477535673520143-launching-legend-capital-detail.mp4",
+    "start": 0,
+    "end": 15,
+    "fadeOutSeconds": 0.75,
+    "correlationFirst14s": 0.9988804587471658,
+    "privateReviewDraft": true
+  },
+  "reference": {
+    "posts": "https://posts.design/we-re-launching-legend-capital-2026-11-19",
+    "source": "https://x.com/legendtrade/status/2123477535673520143",
+    "borrowed": "Intro typography, corner markers, decisive cuts and camera push. Original CDK scenes."
+  },
+  "code": {
+    "shown": "import '@curve-analytics/cdk/register';",
+    "note": "Configure CURVE_ENDPOINT, CURVE_API_KEY and CURVE_SERVICE_NAME before startup. Code excerpt; package not published to npm."
+  },
+  "checks": {
+    "fontLoaded": true,
+    "fullDecode": "passed",
+    "frameCount": "passed",
+    "resolution": "passed",
+    "audioTrack": "passed",
+    "sourceAudioMatch": "passed"
+  },
+  "output": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\cdk-integrate-faster-15s-2026-12-09T19-05-39-322Z.mp4",
+  "poster": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\cdk-integrate-faster-15s-2026-12-09T19-05-39-322Z-poster.png"
+}

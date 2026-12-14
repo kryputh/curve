@@ -1,0 +1,104 @@
+﻿.projects-redesign { --projects-lime: #c6ed83; }
+.reference-workspace .page-scroll:has(.projects-redesign),
+.reference-workspace .curve-scroll-content:has(> .projects-redesign) { background: #F8FAFC; }
+.projects-table-panel { border: 1px solid #E2E8F0; border-radius: 12px; background: #FFFFFF; padding: 0 20px; }
+.projects-table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 14px 0; }
+.projects-table-tabs { display: flex; gap: 28px; align-items: center; }
+.projects-table-tabs button { position: relative; font-size: 13px; font-weight: 500; color: #59615d; padding: 9px 0; white-space: nowrap; }
+.projects-table-tabs button.selected { color: #18201b; font-weight: 650; }
+.projects-table-tabs button.selected::after { content: ''; position: absolute; height: 2px; left: 0; right: 0; bottom: 0; background: #83c45b; border-radius: 2px; }
+.projects-table-tools { display: flex; align-items: center; gap: 12px; }
+.projects-table-search { display: flex; align-items: center; gap: 8px; padding: 8px 11px; width: clamp(160px, 17vw, 260px); background: #f6f7f4; border-radius: 8px; color: #767f78; }
+.projects-table-search input { min-width: 0; width: 100%; font-size: 12px; background: transparent; border: 0; outline: 0; }
+.projects-type-filter { position: relative; }
+.projects-filter-button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #e6e9e1; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #243025; }
+.projects-filter-button.is-filtered { background: #eaf5df; }
+.projects-filter-options, .projects-row-menu { position: absolute; z-index: 5; right: 0; top: calc(100% + 5px); display: grid; gap: 7px; background: #fff; border: 1px solid #dce3d7; border-radius: 8px; box-shadow: 0 5px 18px #1124161a; padding: 10px; min-width: 155px; font-size: 12px; }
+.projects-filter-options select { padding: 5px; border: 1px solid #dce3d7; border-radius: 4px; }
+.projects-table-scroll { overflow-x: auto; }
+.projects-ecosystem-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 12px; }
+.project-name-column { width: 30%; }.project-type-column { width: 12%; }.project-events-column { width: 12%; }.project-users-column { width: 15%; }.project-updated-column { width: 14%; }.project-status-column { width: 12%; }.project-menu-column { width: 5%; }
+.projects-ecosystem-table thead { background: #F8FAFC; }
+.projects-ecosystem-table th { padding: 10px; color: #71717A; font-weight: 500; font-size: 12px; white-space: nowrap; }
+.projects-ecosystem-table td { padding: 11px 10px; border-bottom: 1px solid #F1F5F9; color: #09090B; font-variant-numeric: tabular-nums; }
+.projects-ecosystem-table tbody tr:hover { background: #F8FAFC; }
+.projects-ecosystem-table .projects-updated { font-size: 12px; font-weight: 400; color: #52525B; }
+.projects-table-identity { display: flex; align-items: center; gap: 13px; text-align: left; width: 100%; }
+.projects-table-mark { display: grid; place-items: center; width: 39px; height: 39px; flex: none; border-radius: 10px; corner-shape: squircle; color: #d8e8f9; box-shadow: inset 0 1px 2px #ffffff20; }
+.mark-dex { background: #070a08; }.mark-wallet { background: linear-gradient(145deg,#7568ee,#4749c2); }.mark-payments { background: linear-gradient(135deg,#174e2c,#061f13); color: #94e16a; }.mark-lending { background: #130c24; color: #bc83ff; }.mark-tooling { background: linear-gradient(145deg,#596b71,#33424b); }
+.projects-stellar-symbol { width: 27px; height: 27px; background: #edf1e9; mask: url('/brands/stellar.svg') center / contain no-repeat; }
+.projects-table-identity > span:last-child { display: grid; min-width: 0; gap: 4px; }
+.projects-table-identity strong { font-size: 14px; font-weight: 600; color: #09090B; }
+.projects-table-identity > span > span { font-size: 12px; font-weight: 400; color: #71717A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.projects-type-tag { display: inline-block; padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 500; }
+.type-dex { background: #EDE9FE; color: #6D28D9; }.type-wallet { background: #DBEAFE; color: #1D4ED8; }.type-payments { background: #CCFBF1; color: #0F766E; }.type-lending { background: #FEF3C7; color: #B45309; }.type-tooling { background: #F1F5F9; color: #475569; }
+.projects-number { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.projects-number strong { font-size: 14px; font-weight: 500; color: #09090B; }
+.projects-number > span { display: inline-flex; align-items: center; gap: 2px; color: #16A34A; font-size: 11px; font-weight: 500; }
+.projects-active-status { display: inline-flex; align-items: center; gap: 7px; color: #15803D; font-weight: 500; background: #eef8e3; padding: 5px 11px; border-radius: 20px; font-size: 12px; }
+.projects-active-status i { width: 6px; height: 6px; background: #22C55E; border-radius: 50%; }
+.projects-row-actions { position: relative; text-align: center; }
+.projects-row-actions > button { display: inline-flex; padding: 3px; }
+.projects-row-menu { top: 80%; text-align: left; }
+.projects-row-menu button { padding: 5px; text-align: left; }
+.projects-no-results { text-align: center; height: 110px; color: #70796e; }
+.projects-table-footer { display: flex; justify-content: space-between; align-items: center; padding: 18px 10px; color: #69716a; font-size: 11px; }
+.projects-table-footer nav { display: flex; gap: 8px; }
+.projects-table-footer button { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #eff0eb; border-radius: 8px; }
+.projects-table-footer button[aria-current] { background: #ebf7db; color: #36532b; border-color: transparent; }
+.projects-table-footer button:disabled { color: #a0a69e; cursor: default; }
+.projects-redesign button:focus-visible, .projects-table-scroll:focus-visible { outline: 2px solid #6ba949; outline-offset: 3px; }
+@media (min-width:1081px) and (max-height:800px) {
+  .projects-table-toolbar { padding-block: 10px; }
+  .projects-ecosystem-table td { padding-block: 9px; }
+  .projects-table-footer { padding-block: 12px; }
+}
+@media (max-width:1080px) {
+  .projects-table-panel { padding-inline: 12px; }
+  .projects-table-tabs { gap: 16px; }
+  .projects-ecosystem-table { min-width: 820px; }
+}
+@media (max-width:720px) {
+  .projects-table-toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
+  .projects-table-tools { justify-content: space-between; }
+  .projects-table-search { flex: 1; }
+}
+@media (min-width:1081px) and (min-height:801px) {
+  .projects-ecosystem-table td { padding-block: 14px; }
+  .projects-table-mark { width: 44px; height: 44px; }
+  .projects-ecosystem-table { font-size: 13px; }
+  .projects-table-tabs button { font-size: 14px; }
+  .projects-table-footer { padding-block: 22px; font-size: 12px; }
+}
+@media (min-width:1081px) and (max-height:700px) {
+  .projects-table-toolbar { padding-block: 7px; }
+  .projects-table-tabs button { font-size: 11px; }
+  .projects-ecosystem-table th { padding-block: 8px; }
+  .projects-ecosystem-table td { padding-block: 6px; font-size: 11px; }
+  .projects-table-mark { width: 32px; height: 32px; }
+  .projects-table-identity { gap: 8px; }
+  .projects-number { gap: 5px; }
+  .projects-table-footer { padding-block: 9px; }
+}
+
+
+@media (min-width: 1081px) {
+  .reference-workspace .projects-redesign .projects-banner {
+    height: var(--compact-banner-height, clamp(160px, 13.3vw, 214px));
+    min-height: 160px;
+    padding: 20px 30px;
+    margin-bottom: 16px;
+    background: radial-gradient(ellipse at 54% 105%, #365137, transparent 45%), linear-gradient(115deg,#101d15,#0a1711 75%);
+  }
+  .reference-workspace .projects-redesign .projects-banner .hero-content { max-width: 57%; }
+  .reference-workspace .projects-redesign .projects-banner .hero-title { font-size: var(--compact-banner-heading, clamp(22px, 2.05vw, 32px)); white-space: nowrap; }
+  .reference-workspace .projects-redesign .projects-banner .hero-subtitle { max-width: 430px; font-size: 12px; }
+  .reference-workspace .projects-redesign .projects-banner .hero-tag { display: flex; gap: 7px; letter-spacing: .14em; font-size: 9px; }
+  .reference-workspace .projects-redesign .projects-banner .hero-tag::before { content: ''; height: 1px; width: 20px; background: #a2bf75; }
+  .reference-workspace .projects-redesign .projects-hero-right { flex: 0 0 17%; }
+  .reference-workspace .projects-redesign .projects-hero-stats { gap: 14px; padding-left: 24px; }
+  .reference-workspace .projects-redesign .p-stat-num { font-size: 17px; }
+  .reference-workspace .projects-redesign .p-stat-lbl { font-size: 10px; }
+  .reference-workspace .projects-redesign .projects-banner .banner-illustration { width: 51%; height: 109%; right: 17.8%; object-fit: fill; }
+  .reference-workspace .projects-redesign .projects-banner .hero-btn-primary { padding: 7px 14px; font-size: 11px; }
+}

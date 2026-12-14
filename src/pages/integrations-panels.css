@@ -1,0 +1,14 @@
+.config-credentials, .config-connection { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.config-tab { display: inline-flex; align-items: center; gap: 4px; }
+.integrations-view .logs-title { display: inline-flex; align-items: center; gap: 6px; }
+@media (min-width: 1081px) {
+  .reference-workspace .integrations-view .config-credentials .config-subcard { border: 0; background: transparent; padding: 5px 0; }
+  .reference-workspace .integrations-view .config-credentials .data-specs-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; padding: 0; background: transparent; margin: 0; }
+  .config-credentials .spec-item { gap: 4px; align-items: flex-start; border: 1px solid #e4e6df; padding: 6px 3px; border-radius: 5px; }
+  .config-credentials .spec-item svg { flex: none; color: #42633b; }
+  .config-credentials .spec-item :is(.spec-val,.spec-lbl) { display: block; font-size: 9px; }
+  .reference-workspace .integrations-view .catalog-items-list { gap: 0; margin-bottom: 8px; }
+  .reference-workspace .integrations-view .catalog-item { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .reference-workspace .integrations-view .add-integration-drawer { align-self: start; background: #fdfcf9; box-shadow: 0 6px 16px #2632221f; }
+  .integrations-view .log-left { display: grid; grid-template-columns: 12px minmax(92px, 8vw) 1fr; }
+}

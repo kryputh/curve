@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" fill="none" stroke="#d1e7b1" stroke-width="2">
+  <!-- The original three 22px CSS circles, offset (0,0), (3,4), (6,8). -->
+  <defs><path id="arc" d="M18.071 3.929a10 10 0 0 1-14.142 14.142" transform="rotate(16 11 11)"/></defs>
+  <g transform="rotate(-16 13 14)">
+    <use href="#arc"/>
+    <use href="#arc" x="3" y="4"/>
+    <use href="#arc" x="6" y="8"/>
+  </g>
+</svg>

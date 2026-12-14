@@ -1,0 +1,23 @@
+{
+  "pixels": [
+    3600,
+    3420
+  ],
+  "checks": {
+    "ready": true,
+    "fonts": true,
+    "nativeCanvas": [
+      3600,
+      3420
+    ],
+    "headline": "Know Your Stellar App Traffic",
+    "circles": 11,
+    "realBrowserAssets": [
+      "Chrome",
+      "Firefox"
+    ],
+    "illustrative": true
+  },
+  "method": "Original native-resolution Canvas illustration; real browser SVGs; editable type",
+  "preview": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\curve-stellar-app-traffic-2026-12-09T20-17-03-398Z-preview.png"
+}

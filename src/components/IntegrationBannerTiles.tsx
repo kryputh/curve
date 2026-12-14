@@ -1,0 +1,2 @@
+import { integrationBrandArtwork } from './integration-brand-assets';
+export function IntegrationBannerTiles(){return <div className="integration-banner-tiles" aria-hidden="true">{[integrationBrandArtwork.slice(0,2),integrationBrandArtwork.slice(2,5),integrationBrandArtwork.slice(5)].map((row,index)=><div className="integration-banner-tile-row" key={index}>{row.map((app,i)=><span className={`integration-banner-tile${app?'':' is-curve'}`} key={i}><img src={app?.src??'/curve-mark.svg'} alt={app?.name??'Curve'}/></span>)}</div>)}</div>;}

@@ -1,0 +1,31 @@
+
+.curve-app-layout .connection-hub{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;color:black;align-items:stretch}
+.connection-hub .hub-list,.connection-hub .hub-surface{background:white;border:1px solid #dce3e2;border-radius:18px;corner-shape:squircle;overflow:hidden}
+.connection-hub .hub-list{padding:0 14px}
+.connection-hub .hub-list header{padding:17px 0 14px}
+.connection-hub .hub-list h2{font-size:16px;line-height:22px;font-weight:620;color:black;margin:0 0 3px}
+.connection-hub .hub-list p,.connection-hub .hub-row small{display:block;font-size:12px;line-height:18px;color:black;margin:0}
+.connection-hub .hub-row{border-top:1px dashed #dfe4e2;display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 0}
+.connection-hub .hub-row>svg,.connection-hub .hub-row img{width:24px;height:24px;flex:none}
+.connection-hub .hub-row strong{font-size:14px;font-weight:560;letter-spacing:-.02em;display:block}
+.connection-hub .hub-row>button,.connection-hub .hub-row>span{margin-left:auto;cursor:pointer;font-size:12px;background:white;color:black;border:1px solid #dce3e2;border-radius:10px;corner-shape:squircle;padding:6px 10px;white-space:nowrap;font-weight:550}
+.connection-hub .hub-row>button:hover{background:#10271d;color:white}
+.connection-hub .hub-row>span,.connection-hub .hub-row .hub-connected{display:flex;gap:4px;align-items:center;color:#15803d;font-size:11px}
+.connection-hub .hub-row>span{color:#414b48;background:#f4f6f7;padding:4px 6px;cursor:default}
+.connection-hub .hub-row :is(span,small) svg{width:12px;height:12px}
+.connection-hub .hub-surface{display:flex;align-items:center;justify-content:center;gap:clamp(30px,5vw,72px);position:relative;isolation:isolate;background:linear-gradient(110deg,#fff 4%,#f6faf7 55%);padding:28px}
+.connection-hub .hub-surface:before{content:'';position:absolute;inset:0;background:radial-gradient(#82ab99 .85px,transparent 1px) 0 0/15px 15px;mask-image:radial-gradient(ellipse 58% 86% at 75% 50%,#0008,transparent);z-index:-1}
+.connection-hub .hub-art{filter:saturate(1.2);mask-image:radial-gradient(ellipse,#000 58%,transparent 78%)}
+.connection-hub .hub-art>div>.absolute{opacity:.45}
+.connection-hub .hub-copy{max-width:312px}
+.connection-hub .hub-label{font-size:11px;letter-spacing:.08em;font-weight:700;color:#126932;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+.connection-hub .hub-label i{transform:skew(-20deg);height:12px;width:6px;margin-right:17px;background:#15803d;box-shadow:9px 0 #70a525,18px 0 #c3e648}
+.connection-hub .hub-copy h2{font-size:clamp(24px,2.25vw,36px);line-height:1.08;letter-spacing:-.05em;font-weight:650;color:#000;margin:16px 0 12px;text-wrap:balance}
+.connection-hub .hub-copy p{font-size:14px;color:black;line-height:1.55;margin:0}
+.connection-hub .hub-copy .hub-hint{margin-top:20px;padding-top:15px;border-top:1px solid #d7dfda;font-size:13px;font-weight:550}
+.connection-hub .hub-start{display:inline-flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;corner-shape:squircle;font-size:13px;font-weight:550;color:white;background:#10271d;margin-top:23px;cursor:pointer}
+.connection-hub .hub-start:hover{background:#146034}
+.connection-hub .hub-start svg{width:15px;height:15px}
+@media(max-width:1250px){.connection-hub .hub-art{zoom:.8}.connection-hub .hub-surface{gap:16px;padding:20px}}
+@media(max-width:1100px){.connection-hub .hub-surface{flex-direction:column-reverse}.connection-hub .hub-art{zoom:.64}}
+@media(max-width:840px){.curve-app-layout .connection-hub{grid-template-columns:1fr}.connection-hub .hub-list{max-width:380px;justify-self:center;width:100%}}

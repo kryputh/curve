@@ -1,0 +1,23 @@
+{
+  "preset": "x-landscape",
+  "variant": "momentum",
+  "pixels": {
+    "width": 4096,
+    "height": 2304
+  },
+  "content": {
+    "headline": "See your momentum.",
+    "support": "Web and API metrics. One clear picture.",
+    "webScreenshot": "../06-working/overview-variants/2026-12-06-overview-blue-8-4.png",
+    "apiScreenshot": "../06-working/overview-variants/2026-12-06-overview-red-32-6.png"
+  },
+  "checks": {
+    "logoOnRight": true,
+    "titleWithinCanvas": true,
+    "copyBeforeScreens": true,
+    "width": 1920,
+    "height": 1080,
+    "fontLoaded": true
+  },
+  "method": "Local HTML/CSS rendering with original assets; no image generation"
+}

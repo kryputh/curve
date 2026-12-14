@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 190" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="orbit"><stop stop-color="#5b7d42" stop-opacity=".1"/><stop offset=".28" stop-color="#728a35"/><stop offset=".55" stop-color="#193f29"/><stop offset=".84" stop-color="#c8c55b"/><stop offset="1" stop-color="#38573a"/></linearGradient>
+    <linearGradient id="tile" x2="1" y2="1"><stop stop-color="#576e3b"/><stop offset=".37" stop-color="#334b2e"/><stop offset=".8" stop-color="#182d20"/><stop offset="1" stop-color="#213c25"/></linearGradient>
+    <linearGradient id="lip" x2=".7" y2="1"><stop stop-color="#82915a"/><stop offset=".5" stop-color="#374a30"/><stop offset="1" stop-color="#263521"/></linearGradient>
+    <rect id="card" x="-35" y="-33" width="70" height="66" rx="9" fill="url(#tile)" stroke="url(#lip)"/>
+  </defs>
+  <g transform="rotate(-13 250 111)" fill="none" stroke="url(#orbit)" stroke-width=".7">
+    <ellipse cx="245" cy="119" rx="228" ry="90" opacity="0.38"/>
+    <ellipse cx="246.5" cy="122" rx="225" ry="89.2" opacity="0.42"/>
+    <ellipse cx="248" cy="125" rx="222" ry="88.4" opacity="0.47"/>
+    <ellipse cx="249.5" cy="128" rx="219" ry="87.6" opacity="0.52"/>
+    <ellipse cx="251" cy="131" rx="216" ry="86.8" opacity="0.56"/>
+    <ellipse cx="252.5" cy="134" rx="213" ry="86" opacity="0.60"/>
+    <ellipse cx="254" cy="137" rx="210" ry="85.2" opacity="0.65"/>
+    <ellipse cx="255.5" cy="140" rx="207" ry="84.4" opacity="0.70"/>
+    <ellipse cx="257" cy="143" rx="204" ry="83.6" opacity="0.74"/>
+  </g>
+  <g fill="none" stroke="#c4e98d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(188 84) rotate(8) skewX(-7)"><use href="#card"/><path d="m-9-6-8 7 8 6m17-13 9 7-9 6M4-11-4 12"/></g>
+    <g transform="translate(272 57) rotate(9) skewX(-8)"><use href="#card"/><path d="m-15-4 15-10 15 10L0 6Zm0 7L0 13 15 3M-15 10 0 20 15 10"/></g>
+    <g transform="translate(343 100) rotate(11) skewX(-7)"><use href="#card"/><path d="m-5-1 6-6a8 8 0 0 1 12 11l-7 7a8 8 0 0 1-11 0m10-11-6 6a8 8 0 0 1-12-11l7-7a8 8 0 0 1 11 0" transform="rotate(-10)"/></g>
+    <g transform="translate(255 139) rotate(10) skewX(-8)"><use href="#card"/><path d="M-13 10V4m8 6V-3m8 13V-8m8 18V-15" stroke-width="4"/></g>
+  </g>
+</svg>

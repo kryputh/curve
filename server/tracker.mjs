@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { helperIntegrity, helperPath, mountWebHelper } from './web-helper.mjs';
+import { mountWebBehaviourHelper } from './web-behaviour-helper.mjs';
+import { pagePerformanceHelperIntegrity, pagePerformanceHelperPath, mountPagePerformanceHelper } from './web-page-performance-helper.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -31,11 +33,13 @@ export async function trackerSnippet(project, publicOrigin) {
   try { url = new URL(origin); } catch { return null; }
   if (url.origin !== origin || (url.protocol !== 'https:' &&
     !(url.protocol === 'http:' && ['127.0.0.1','localhost'].includes(url.hostname)))) return null;
-  return `<script defer src="${attr(publicOrigin)}${helperPath}" integrity="${helperIntegrity}" crossorigin="anonymous"></script><script defer src="${attr(publicOrigin)}/vendor/${filename}" integrity="${tracker.integrity}" crossorigin="anonymous" data-before-send="curveBeforeSend" data-website-id="${attr(project.umami_website_id)}" data-host-url="${attr(origin)}" data-domains="${attr(project.domain.split(':')[0])}" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>`;
+  return `<script defer src="${attr(publicOrigin)}${helperPath}" integrity="${helperIntegrity}" crossorigin="anonymous"></script><script defer src="${attr(publicOrigin)}/vendor/${filename}" integrity="${tracker.integrity}" crossorigin="anonymous" data-before-send="curveBeforeSend" data-website-id="${attr(project.umami_website_id)}" data-host-url="${attr(origin)}" data-domains="${attr(project.domain.split(':')[0])}" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script><script defer src="${attr(publicOrigin)}${pagePerformanceHelperPath}" integrity="${pagePerformanceHelperIntegrity}" crossorigin="anonymous" data-website-id="${attr(project.umami_website_id)}" data-host-url="${attr(origin)}" data-domain="${attr(project.domain)}"></script>`;
 }
 
 export function mountTracker(app) {
   mountWebHelper(app);
+  mountWebBehaviourHelper(app);
+  mountPagePerformanceHelper(app);
   app.get('/vendor/:filename', async (req,res) => {
     const tracker = await readPinnedTracker(req.params.filename);
     if (!tracker) return res.sendStatus(404);

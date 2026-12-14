@@ -5,6 +5,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { createApp } from '../server/app.mjs';
 import { createAccount } from '../server/accounts.mjs';
+import { pagePerformanceHelperPath } from '../server/web-page-performance-helper.mjs';
+import { behaviourHelperPath } from '../server/web-behaviour-helper.mjs';
 
 async function listen(server) {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -34,6 +36,10 @@ test('project owners can provision a managed website and obtain an immutable tra
       websites.set(site.id,site);
       return json(200,site);
     }
+    const reportUrl = new URL(req.url,'http://localhost');
+    if (/^\/api\/websites\/[^/]+\/stats$/.test(reportUrl.pathname)) return json(200,{pageviews:12,visitors:4,visits:5,bounces:2,totaltime:60});
+    if (/^\/api\/websites\/[^/]+\/pageviews$/.test(reportUrl.pathname)) return json(200,{pageviews:[{x:new Date().toISOString().slice(0,10),y:12}]});
+    if (/^\/api\/websites\/[^/]+\/metrics$/.test(reportUrl.pathname)) return json(200,[]);
     const id = req.url.split('/').at(-1);
     const site = websites.get(id);
     if (!site) return json(404,{});
@@ -82,11 +88,20 @@ test('project owners can provision a managed website and obtain an immutable tra
       assert.equal((await result.json()).project.umamiWebsiteId,project.id);
     }
     assert.equal(creates,1);
+    const overview = await (await call(route+'/overview?days=7','GET',owner)).json();
+    assert.equal(overview.sourceStatus.web,'connected');
+    assert.equal(overview.metrics.pageviews,12);
+    assert.equal(overview.web.sessions,5);
+    assert.equal(overview.metrics.activeDays,1);
+    assert.equal(overview.quality.coverageDays,1);
+    assert.equal(overview.series.filter(day=>day.web>0).length,1);
     const integration = await (await call(route+'/integration','GET',owner)).json();
     assert.equal(integration.canProvision,false);
     assert.ok(integration.script.includes(`src="https://curve.example/vendor/${name}"`));
     assert.ok(integration.script.includes('data-domains="payments.example"'));
     assert.ok(integration.script.includes('data-before-send="curveBeforeSend"'));
+    assert.ok(integration.script.includes(`src="https://curve.example${pagePerformanceHelperPath}"`));
+    assert.equal(integration.script.includes(`src="https://curve.example${behaviourHelperPath}"`),false);
     assert.ok(integration.script.includes('integrity="sha384-'+createHash('sha384').update(bytes).digest('base64')+'"'));
     const tracker = await fetch(base+'/vendor/'+name,{headers:{Origin:'https://payments.example'}});
     assert.equal(tracker.status,200);
@@ -98,6 +113,7 @@ test('project owners can provision a managed website and obtain an immutable tra
     assert.equal((await fetch(base+path,{headers:{Origin:browser.Origin}})).status,403);
     assert.equal((await fetch(base+path,{headers:{...browser,Origin:'https://elsewhere.example'}})).status,403);
     assert.equal((await fetch(base+path,{headers:{...browser,DNT:'1'}})).status,403);
+    assert.equal((await fetch(base+path,{headers:{...browser,'Sec-GPC':'1'}})).status,403);
     const challenge = await fetch(base+path,{headers:browser});
     assert.equal(challenge.status,200);
     const {token} = await challenge.json();
@@ -119,8 +135,22 @@ test('project owners can provision a managed website and obtain an immutable tra
     assert.equal(collected[0].body.payload.curveChallenge,undefined);
     assert.equal(collected[0].headers['x-forwarded-for'],undefined);
     assert.equal(collected[0].headers.cookie,undefined);
+    const staleChallenge = await fetch(base+path,{headers:browser});
+    assert.equal(staleChallenge.status,200);
+    const {token:staleToken} = await staleChallenge.json();
+    await service.db.query('UPDATE projects SET web_collection_enabled=false WHERE id=$1',[project.id]);
+    assert.equal((await send({...event,payload:{...event.payload,curveChallenge:staleToken}})).status,403);
+    assert.equal(collected.length,1);
+    assert.equal((await fetch(base+path,{headers:browser})).status,403);
+    await service.db.query('UPDATE projects SET web_collection_enabled=true WHERE id=$1',[project.id]);
+    const resumedChallenge = await fetch(base+path,{headers:browser});
+    assert.equal(resumedChallenge.status,200);
+    const {token:resumedToken} = await resumedChallenge.json();
+    assert.equal((await send({...event,payload:{...event.payload,curveChallenge:resumedToken}})).status,200);
+    assert.equal(collected.length,2);
     const evidence = await (await call(route+'/evidence','GET',owner)).json();
-    assert.deepEqual(evidence.quality.webGate,{forwarded:1,suspectedBots:0,rateLimited:0,upstreamErrors:0});
+    assert.equal(evidence.web.sessions,5);
+    assert.deepEqual(evidence.quality.webGate,{forwarded:2,suspectedBots:0,rateLimited:0,upstreamErrors:0});
     await writeFile(file,'changed');
     assert.equal((await call('/vendor/'+name)).status,404);
     assert.equal((await (await call(route+'/integration','GET',owner)).json()).script,null);

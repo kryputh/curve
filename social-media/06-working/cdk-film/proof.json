@@ -1,0 +1,298 @@
+{
+  "source": "Actual local Node HTTP requests observed and exported by the existing CDK register entry point",
+  "capturedAt": "2026-12-09T19:28:45.760Z",
+  "service": "payments-api",
+  "requestCount": 12,
+  "errorCount": 1,
+  "meanLatencyMs": 59,
+  "routes": [
+    "/payments",
+    "/orders/:id",
+    "/payments/failure"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/payments",
+      "status": 201,
+      "durationMs": 28.08
+    },
+    {
+      "method": "GET",
+      "path": "/orders/101",
+      "status": 201,
+      "durationMs": 26.02
+    },
+    {
+      "method": "GET",
+      "path": "/orders/102",
+      "status": 201,
+      "durationMs": 28.76
+    },
+    {
+      "method": "GET",
+      "path": "/payments",
+      "status": 201,
+      "durationMs": 51.81
+    },
+    {
+      "method": "GET",
+      "path": "/orders/104",
+      "status": 201,
+      "durationMs": 44.06
+    },
+    {
+      "method": "GET",
+      "path": "/orders/105",
+      "status": 201,
+      "durationMs": 22.32
+    },
+    {
+      "method": "GET",
+      "path": "/payments",
+      "status": 201,
+      "durationMs": 55.19
+    },
+    {
+      "method": "GET",
+      "path": "/orders/107",
+      "status": 201,
+      "durationMs": 36.78
+    },
+    {
+      "method": "GET",
+      "path": "/orders/108",
+      "status": 201,
+      "durationMs": 77.57
+    },
+    {
+      "method": "GET",
+      "path": "/payments",
+      "status": 201,
+      "durationMs": 32.47
+    },
+    {
+      "method": "GET",
+      "path": "/orders/110",
+      "status": 201,
+      "durationMs": 102.32
+    },
+    {
+      "method": "GET",
+      "path": "/payments/failure",
+      "status": 503,
+      "durationMs": 205.49
+    }
+  ],
+  "exportedBatches": 1,
+  "failedBatches": 0,
+  "metrics": [
+    {
+      "resourceMetrics": [
+        {
+          "resource": {
+            "attributes": [
+              {
+                "key": "service.name",
+                "value": {
+                  "stringValue": "payments-api"
+                }
+              },
+              {
+                "key": "service.instance.id",
+                "value": {
+                  "stringValue": "08754b3c-13fa-4584-9b90-438eb4b3b067"
+                }
+              }
+            ]
+          },
+          "scopeMetrics": [
+            {
+              "scope": {
+                "name": "@curve-analytics/cdk",
+                "version": "0.1.0"
+              },
+              "metrics": [
+                {
+                  "name": "http.server.request.duration",
+                  "description": "Completed incoming HTTP requests and response duration",
+                  "unit": "s",
+                  "histogram": {
+                    "aggregationTemporality": 1,
+                    "dataPoints": [
+                      {
+                        "attributes": [
+                          {
+                            "key": "http.route",
+                            "value": {
+                              "stringValue": "/payments"
+                            }
+                          },
+                          {
+                            "key": "http.request.method",
+                            "value": {
+                              "stringValue": "GET"
+                            }
+                          },
+                          {
+                            "key": "http.response.status_code",
+                            "value": {
+                              "intValue": 201
+                            }
+                          }
+                        ],
+                        "bucketCounts": [
+                          0,
+                          0,
+                          0,
+                          2,
+                          2,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "explicitBounds": [
+                          0.005,
+                          0.01,
+                          0.025,
+                          0.05,
+                          0.1,
+                          0.25,
+                          0.5,
+                          1,
+                          2.5,
+                          5,
+                          10
+                        ],
+                        "count": 4,
+                        "sum": 0.16665809999999998,
+                        "min": 0.0274234,
+                        "max": 0.0551102,
+                        "startTimeUnixNano": "1796844524919000000",
+                        "timeUnixNano": "1796844525696000000"
+                      },
+                      {
+                        "attributes": [
+                          {
+                            "key": "http.route",
+                            "value": {
+                              "stringValue": "/orders/:id"
+                            }
+                          },
+                          {
+                            "key": "http.request.method",
+                            "value": {
+                              "stringValue": "GET"
+                            }
+                          },
+                          {
+                            "key": "http.response.status_code",
+                            "value": {
+                              "intValue": 201
+                            }
+                          }
+                        ],
+                        "bucketCounts": [
+                          0,
+                          0,
+                          1,
+                          4,
+                          1,
+                          1,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "explicitBounds": [
+                          0.005,
+                          0.01,
+                          0.025,
+                          0.05,
+                          0.1,
+                          0.25,
+                          0.5,
+                          1,
+                          2.5,
+                          5,
+                          10
+                        ],
+                        "count": 7,
+                        "sum": 0.3367734,
+                        "min": 0.0222699,
+                        "max": 0.1020121,
+                        "startTimeUnixNano": "1796844524965000000",
+                        "timeUnixNano": "1796844525696000000"
+                      },
+                      {
+                        "attributes": [
+                          {
+                            "key": "http.route",
+                            "value": {
+                              "stringValue": "/payments/failure"
+                            }
+                          },
+                          {
+                            "key": "http.request.method",
+                            "value": {
+                              "stringValue": "GET"
+                            }
+                          },
+                          {
+                            "key": "http.response.status_code",
+                            "value": {
+                              "intValue": 503
+                            }
+                          }
+                        ],
+                        "bucketCounts": [
+                          0,
+                          0,
+                          0,
+                          0,
+                          0,
+                          1,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "explicitBounds": [
+                          0.005,
+                          0.01,
+                          0.025,
+                          0.05,
+                          0.1,
+                          0.25,
+                          0.5,
+                          1,
+                          2.5,
+                          5,
+                          10
+                        ],
+                        "count": 1,
+                        "sum": 0.2054341,
+                        "min": 0.2054341,
+                        "max": 0.2054341,
+                        "startTimeUnixNano": "1796844525689000000",
+                        "timeUnixNano": "1796844525696000000"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

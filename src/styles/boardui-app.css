@@ -1,0 +1,17 @@
+.boardui-adapted-tabs { width:auto;min-width:0; }
+.boardui-adapted-tabs [role="tab"] > span:first-child { font-size:0.835rem; }
+.boardui-command-inline { min-width:160px;max-width:300px;flex:0 1 260px; }
+.boardui-command-inline input { width:100%;border:0;padding:0;box-shadow:none;font-family:Inter,sans-serif; }
+.curve-settings-modal .app-page-heading { display:none; }
+.curve-settings-modal .boardui-adapted-tabs { display:none; }
+@media(min-width:640px) { .curve-settings-modal nav[aria-label="Settings sections"] span.hidden { display:block; } }
+
+/* The source Drawer example's activity layout; cells use Curve sample observations. */
+.metric-drawer-heatmap { display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:4px; }
+.metric-drawer-heatmap>button { display:block;width:100%;aspect-ratio:1;border:0;border-radius:3px;padding:0;cursor:pointer; }
+.metric-drawer-heatmap>button:focus-visible,.metric-drawer-heatmap>button[aria-pressed="true"] { outline:2px solid #171717;outline-offset:1px; }
+
+@media(min-width:900px) {
+ :is(.records-topbar,.projects-table-toolbar,.wf-integration-toolbar,.team-people-toolbar,.subnav-bar)>.boardui-adapted-tabs { flex:1 1 0%;width:0;min-width:0; }
+ :is(.records-topbar,.projects-table-toolbar,.wf-integration-toolbar,.team-people-toolbar,.subnav-bar)>.records-actions { flex:none; }
+}

@@ -1,0 +1,35 @@
+# Ecosystem aggregate and metric ordering contract
+
+The RFP requires operators to aggregate, filter and compare the same core web/API metrics across projects ([sections 3.2 and 3.3](https://stellar.gitbook.io/scf-handbook/scf-awards/build-award/rfp-track)). These endpoints implement the application logic independently of frontend integration, hosting or real adoption evidence.
+
+## Operator aggregate
+
+`GET /api/operator/overview` requires the existing operator session. It accepts existing reporting inputs (`days` or UTC calendar `from`/`to`) and metadata filters `search`, `network`, `enrollment`. Search is a literal, case-insensitive name/domain substring; filters are applied before collection or calculation. Duplicate/unsupported parameters return 400. Pagination and ordering parameters (`limit`, `offset`, `sort`, `direction`) are rejected because this result describes the entire filtered selection. An unauthenticated caller receives 401; tenants and project viewers/editors receive 403.
+
+The response contains `scope:"reported-projects-only"`, one shared `period`, `days`, `filter`, `metrics`, `statusCodes`, merged `countries/devices/browsers/referrers/pages`, `coverage`, `partial` and explicit `limitations`. Missing source values are excluded rather than replaced with measured zero. When no selected source reports a metric, its aggregate is null; a reported zero remains zero. An empty selection has null metrics and zero selected projects.
+
+Web metrics include `pageviews`, `visitorEstimateSum`, `sessions`, `bounceRate` and `avgDuration` (seconds). **`visitorEstimateSum` adds property-level estimates; it does not count deduplicated global unique people.** Sessions sum known session counts. Bounce and duration results use compatible raw upstream totals, never averages of project percentages: `(2+3)/(5+15)*100 = 25%` bounce, `(60+300)/(5+15) = 18` seconds. Coverage separates `sessionsReported` from `sessionMetricsReported`; missing compatible totals can therefore leave weighted metrics unknown even when sessions are known. Synthetic fixture sessions have no trustworthy denominator and are excluded from these session calculations.
+
+API `apiRequests`, `errorRate`, `successRate`, `p50Latency`, `p95Latency` and status distribution reuse `buildApiMetrics` over all included observations. The merged histogram determines percentiles; project percentiles are never averaged. A counter-only positive observation makes latency null. Shared usable histogram bounds are required, and a quantile beyond the available finite shared bounds remains null. Zero requests have zero error rate, unknown success rate and unknown latency. Global endpoint paths are omitted because the same path can describe unrelated services across projects.
+
+Breakdown counts merge by the existing normalized label/path and sort by descending count, then lexical label/path. They cover source-reported labels (the Umami adapter requests at most 50 rows per breakdown per project), not an invented complete distribution of all traffic. Counts and sums must stay in the safe numeric range. Invalid negative/fractional counts, incompatible session totals, duplicate project IDs, mismatched periods and inconsistent API row totals are rejected by the pure logic.
+
+`coverage` reports selected projects, reported and unknown web/API counts, synthetic web/API/project counts, known session counts and compatible session-total counts. `partial` flags describe missing web/API/session/session-rate coverage. Synthetic values remain labeled through these counts and limitations; a successful result does not establish genuine usage or collection completeness. A null latency additionally indicates missing or insufficient usable distribution data even if API volume coverage is complete.
+
+## Metric comparison ordering
+
+`GET /api/operator/comparison` retains its existing response/project shape, filtering, metadata sorting, pagination, operator guard and period handling. It additionally accepts `sort` values `pageviews`, `visitors`, `sessions`, `apiRequests`, `errorRate`, `successRate`, `p50Latency`, `p95Latency`, `bounceRate`, `avgDuration`. `visitors` sorts each property's own visitor estimate; it makes no cross-property uniqueness claim. Missing values sort last for both ascending and descending ordering. Ties use project ID ascending.
+
+For metric sorts, all filtered project metrics are calculated and sorted before `offset`/`limit` is applied. `total` remains the entire filtered count. For example, if the second-created project has 100 views and the first has 10, `sort=pageviews&direction=desc&limit=1` returns the 100-view project. The existing metadata sort path retains SQL `LIMIT/OFFSET` and calculates only the selected page. Sort fields are whitelisted; computed metric names never become SQL column expressions.
+
+## Independent logic, limits and integration
+
+`buildEcosystemMetrics(entries,{period})` in `server/ecosystem-metrics.mjs` accepts internal envelopes `{overview,apiRows,webTotals}`. `overview` contains the projected existing source state, metrics, breakdowns and period. `apiRows` are the already-loaded selected-period observations. `webTotals` is either null or `{sessions,bounces,totalDuration}` from the same already-fetched normalized Umami result. `compareProjectMetrics(left,right,field,direction)` compares projected overview values after source normalization. Neither function performs network, database or UI operations.
+
+The existing overview function optionally returns the internal envelope solely to its server caller. Ordinary project overviews, comparison responses, evidence and machine metrics do not expose raw `apiRows`, `webTotals`, ownership IDs, hashes or credentials. Aggregation reuses loaded inputs, with no second source fetch for a project. Shared collection uses at most four concurrent overview calculations.
+
+Aggregate and metric-sort requests fetch at most 1,001 filtered metadata rows to enforce a hard limit of 1,000 projects before expensive collection. Exceeding that limit returns **422** with an instruction to narrow filters. Results are never silently truncated or paginated before aggregation. The normal metadata comparison route is unaffected by this limit. This cap is a bounded implementation safeguard, not a production scale benchmark or throughput claim.
+
+## Verification and data truth
+
+`tests/ecosystem-metrics.test.mjs` covers weighted totals, merged histograms, null/synthetic handling, deterministic breakdowns, overflow/validation, true ordering before pagination, filter ordering, source coverage, cap rejection and tenant/member denial. Endpoint tests use existing service accounts/sessions, the temporary PGlite adapter, deterministic fixture ingestion and a mock Umami server. Tests also inspect project, comparison, evidence and machine JSON for internal-input/credential leakage. These fixtures are temporary test records, not real collection or durable deployed data. No hosting or external account changes are required.

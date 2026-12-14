@@ -1,0 +1,1 @@
+`localhost-cert.pem` and `localhost-key.pem` are public, self-signed test fixtures for the HTTPS observation check only. Never use this private key in a deployed service. They are excluded from the npm package (`files` only includes `src`, `README.md`, `examples`).

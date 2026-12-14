@@ -1,0 +1,54 @@
+
+.curve-app-layout .curve-setup{display:grid;grid-template-columns:minmax(0,7fr) minmax(245px,3fr);align-items:stretch;color:#000;background:#fff;border:1px solid #dfe6e2;border-radius:18px;corner-shape:squircle;overflow:hidden;text-align:left}
+.curve-setup form{padding:24px clamp(26px,3vw,60px);display:flex;flex-direction:column;min-width:0;margin:0}
+.curve-setup :is(header,footer,button,.cs-field,h3,dl>div){display:flex;align-items:center;gap:9px}
+.curve-setup header,.curve-setup h3{justify-content:space-between}
+.curve-setup header>span{color:#15803d;font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:11px}
+.curve-setup :is(button,label){font:550 13px/1.45 Inter,Arial,sans-serif}
+.curve-setup button{cursor:pointer;color:#000}
+.curve-setup button:disabled{cursor:default}
+.curve-setup button:focus-visible,.curve-setup .cs-field:focus-within{outline:2px solid #15803d;outline-offset:2px}
+.curve-setup svg{width:16px;height:16px;flex-shrink:0}
+.curve-setup .cs-stage{margin:28px 0 32px;max-width:620px}
+.curve-setup .cs-stage h2{font-size:clamp(24px,2vw,32px);line-height:1.18;letter-spacing:-.045em;font-weight:650;outline:none;margin:0 0 7px;color:black}
+.curve-setup .cs-stage p{font:400 14px/1.55 Inter,Arial,sans-serif;color:black;margin:0 0 24px}
+.curve-setup .cs-stage p[role=alert]{margin:12px 0 0;color:#b91c1c}
+.curve-setup .cs-stage label{display:block}
+.curve-setup .cs-field{margin-top:8px;padding:0 14px;border:1px solid #ccd5d0;box-shadow:0 2px 3px #10271d06;border-radius:12px;corner-shape:squircle}
+.curve-app-layout .curve-setup .cs-field input{padding:0;margin:0;min-width:0;width:100%;border:0;background:transparent;outline:none;height:46px;font-size:15px;color:#000;box-shadow:none}
+.curve-setup .cs-options{display:grid;gap:10px}
+.curve-setup .cs-options button{border:1px solid #d8e1dc;padding:12px 15px;text-align:left;border-radius:14px;corner-shape:squircle;gap:14px}
+.curve-setup .cs-options button[aria-pressed=true]{border-color:#15803d;background:#f7fbed}
+.curve-setup .cs-options button svg:last-child{margin-left:auto;color:#15803d}
+.curve-setup small{display:block;font-size:12px;font-weight:400;line-height:1.4;margin-top:3px}
+.curve-setup dl>div{border-bottom:1px solid #e7ebe8;padding:11px 0;font-size:13px}
+.curve-setup dt{min-width:32%}
+.curve-setup dd{font-weight:600;overflow-wrap:anywhere}
+.curve-setup dl button{margin-left:auto;padding:3px}
+.curve-setup footer{margin-top:auto;border-top:1px solid #e7ebe8;padding:16px 0 0}
+.curve-setup footer button:last-child{margin-left:auto;padding:10px 17px;background:#10271d;color:white;border-radius:11px;corner-shape:squircle}
+.curve-setup footer button:last-child:hover{background:#146034}
+.curve-app-layout .curve-setup aside{padding:26px clamp(22px,2.3vw,42px);background:linear-gradient(100deg,#fff,#f7faf7 40%,#f0f7f3);min-width:0}
+.curve-setup h3{font-size:14px;font-weight:600;letter-spacing:-.015em;color:#000;margin:0 0 24px}
+.curve-setup h3 span{font-size:12px;font-variant-numeric:tabular-nums}
+.curve-setup ol{margin:0;padding:0;list-style:none}
+.curve-setup li{position:relative;min-width:0}
+.curve-setup li:not(:last-child){height:62px}
+.curve-setup li:not(:last-child):after{content:'';position:absolute;left:14px;width:1px;top:31px;bottom:1px;background:#cdd9d1}
+.curve-setup li[data-state=completed]:after{background:#15803d}
+.curve-setup li button{width:100%;text-align:left;gap:12px}
+.curve-setup li b{width:30px;height:30px;border-radius:50%;border:1px solid #cbd7cf;background:white;display:grid;place-items:center;flex:none;font-size:13px}
+.curve-setup li span,.curve-setup li small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.curve-setup li[data-state=completed] b{background:#c3e648;border-color:#c3e648}
+.curve-setup li[data-state=active] b{background:#10271d;color:white;box-shadow:0 0 0 4px #deecd8;border-color:#10271d}
+.curve-setup li[data-state=active] span{font-weight:700}
+.curve-setup li button:enabled:hover span{text-decoration:underline}
+.live-ui .cs-key{max-width:760px;margin-inline:auto;display:grid;gap:16px;padding:28px}
+.live-ui .cs-key>.action{justify-self:end}
+.live-ui .launch-project .accept-team{margin:0 0 0 16px}
+.live-ui .launch-project .accept-team[open]{display:block;margin:16px 0 0}
+.live-ui .accept-team form{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;max-width:540px}
+.live-ui .accept-team form label{display:grid;gap:6px;flex:1;min-width:170px;font-weight:550}
+.live-ui .accept-team form input{height:38px}
+.live-ui .accept-team form p{width:100%;font-size:12px;margin:4px 0}
+@media(max-width:780px){.curve-app-layout .curve-setup{grid-template-columns:100%}.curve-app-layout .curve-setup aside{grid-row:1;padding:18px 24px}.curve-setup ol{display:flex;justify-content:space-between}.curve-setup li:not(:last-child){height:auto;flex:1}.curve-setup li:not(:last-child):after{left:30px;top:15px;right:0;height:1px;width:auto}.curve-setup li span{display:none}.curve-setup li button{width:auto}.curve-setup li button b{flex-shrink:0}}

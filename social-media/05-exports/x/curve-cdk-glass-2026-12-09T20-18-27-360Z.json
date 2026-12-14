@@ -1,0 +1,19 @@
+{
+  "pixels": [
+    4096,
+    2048
+  ],
+  "checks": {
+    "ready": true,
+    "fonts": true,
+    "native3D": true,
+    "originalEmblemArcs": 3,
+    "transmission": 1,
+    "outputPixels": [
+      4096,
+      2048
+    ]
+  },
+  "method": "Original Three.js glass and exact Curve arc geometry; editable HTML typography",
+  "preview": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\curve-cdk-glass-2026-12-09T20-18-27-360Z-preview.png"
+}

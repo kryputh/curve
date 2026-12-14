@@ -1,25 +1,10 @@
-import { normalizePath } from './core.mjs';
 import { createHash } from 'node:crypto';
+import { buildWebMetrics } from './web-metrics.mjs';
+import { buildWebPages, WEB_PAGE_SOURCE_LIMIT } from './web-pages.mjs';
+import { buildWebTechnology, TECHNOLOGY_SOURCE_LIMIT } from './web-technology.mjs';
+import { buildWebLive, WEB_LIVE_COUNTRY_LIMIT, WEB_LIVE_WINDOW_SECONDS } from './web-live.mjs';
 
 let cachedSession;
-
-function referrerHost(value) {
-  if (!value || value === '(direct)') return 'Direct';
-  try {
-    const url = new URL(value.includes('://') ? value : `https://${value}`);
-    return /^https?:$/.test(url.protocol) && !url.username && !url.password
-      ? url.hostname : 'Other';
-  } catch { return 'Other'; }
-}
-
-function group(rows, transform) {
-  const counts = new Map();
-  for (const row of rows) {
-    const name = transform(row.name);
-    counts.set(name, (counts.get(name) || 0) + row.events);
-  }
-  return [...counts].map(([name, events]) => ({name, events})).sort((a, b) => b.events - a.events);
-}
 
 export class UmamiError extends Error {
   constructor(status) {
@@ -97,7 +82,7 @@ export async function removeManagedUmami(websiteId) {
   }
 }
 
-export async function fetchUmami(websiteId, startAt, endAt) {
+export async function fetchUmami(websiteId, startAt, endAt, { hourly = false } = {}) {
   const base=process.env.UMAMI_BASE_URL;
   if(!base || !websiteId) return {status:'not-configured',data:null};
   try {
@@ -105,28 +90,74 @@ export async function fetchUmami(websiteId, startAt, endAt) {
     const query=`startAt=${new Date(startAt).getTime()}&endAt=${new Date(endAt).getTime()}`;
     const get=async path=>(await request(`/api/websites/${encodeURIComponent(websiteId)}/${path}`)).json();
     const [rawStats,pageviews,pages,referrers,countries,devices,browsers]=await Promise.all([
-      get(`stats?${query}`),get(`pageviews?${query}&unit=day&timezone=UTC`),...['path','referrer','country','device','browser'].map(type=>get(`metrics?${query}&type=${type}&limit=50`))
+      get(`stats?${query}`),get(`pageviews?${query}&unit=${hourly ? 'hour' : 'day'}&timezone=UTC`),...['path','referrer','country','device','browser'].map(type=>get(`metrics?${query}&type=${type}&limit=50`))
     ]);
-    const stats = rawStats?.[0] ?? rawStats;
-    if (!Object.hasOwn(stats, 'pageviews') || !Array.isArray(pageviews.pageviews)) throw new Error('Unexpected Umami response');
-    if (!['pageviews','visitors','visits','bounces','totaltime'].every(key=>{
-      const value=stats[key]?.value ?? stats[key];
-      return value !== null && value !== undefined && Number.isFinite(Number(value)) && Number(value)>=0;
-    })) throw new Error('Incomplete Umami statistics');
-    const n=x=>Number.isFinite(Number(x?.value??x)) ? Math.max(0, Number(x?.value??x)) : 0;
-    const list=x=>Array.isArray(x)?x.map(v=>({name:String(v.x??''),events:n(v.y)})):[];
-    const visits=n(stats.visits);
-    const shortLabel = value => /^[a-z0-9 _-]{1,24}$/i.test(value) ? value : 'Other';
-    return {status:'connected',data:{
-      pageviews:n(stats.pageviews), visitors:n(stats.visitors),
-      visits, bounces:n(stats.bounces), totalDuration:n(stats.totaltime),
-      bounceRate:visits?n(stats.bounces)/visits*100:0,
-      avgDuration:visits?n(stats.totaltime)/visits:0,
-      pages:group(list(pages), normalizePath).map(p=>({path:p.name,views:p.events})),
-      referrers:group(list(referrers), referrerHost),
-      countries:group(list(countries), value => /^[a-z]{2}$/i.test(value) ? value.toUpperCase() : 'Other'),
-      devices:group(list(devices), shortLabel), browsers:group(list(browsers), shortLabel),
-      series:pageviews.pageviews.map(p=>({date:String(p.x).slice(0,10),web:n(p.y)})),
-    }};
+    return {status:'connected',data:buildWebMetrics({
+      stats: rawStats,
+      pageviews,
+      pages,
+      referrers,
+      countries,
+      devices,
+      browsers,
+    }, {hourly})};
   } catch { return {status:'unavailable',data:null}; }
+}
+
+/** One bounded expanded-path request; existing server authentication/401 recovery applies. */
+export async function fetchUmamiPages(websiteId, startAt, endAt, query = {}) {
+  if (!umamiConfigured() || !websiteId) return {status:'not-configured',data:null};
+  try {
+    const start = new Date(startAt).getTime(), end = new Date(endAt).getTime();
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) throw new Error('Invalid page period.');
+    const request = await umamiSession();
+    const params = new URLSearchParams({type:'path',startAt:String(start),endAt:String(end),limit:String(WEB_PAGE_SOURCE_LIMIT+1),offset:'0'});
+    const rows = await (await request(`/api/websites/${encodeURIComponent(websiteId)}/metrics/expanded?${params}`)).json();
+    if (!Array.isArray(rows) || rows.length > WEB_PAGE_SOURCE_LIMIT+1) throw new Error('Invalid expanded page response.');
+    // An extra row detects the cap without a second source page or unbounded fanout.
+    const data = buildWebPages(rows.slice(0,WEB_PAGE_SOURCE_LIMIT),query,{truncated:rows.length > WEB_PAGE_SOURCE_LIMIT});
+    return {status:'connected',data};
+  } catch { return {status:'unavailable',data:null}; }
+}
+
+/** Bounded OS and screen session metrics, independently of the existing overview calls. */
+export async function fetchUmamiTechnology(websiteId,startAt,endAt,query = {}) {
+  if(!umamiConfigured() || !websiteId) return {status:'not-configured',data:null};
+  try {
+    const start=new Date(startAt).getTime(),end=new Date(endAt).getTime();
+    if(!Number.isFinite(start) || !Number.isFinite(end) || start > end) throw new Error('Invalid technology period.');
+    const request=await umamiSession();
+    const get=async type=>{
+      const params=new URLSearchParams({type,startAt:String(start),endAt:String(end),limit:String(TECHNOLOGY_SOURCE_LIMIT+1),offset:'0'});
+      const rows=await(await request(`/api/websites/${encodeURIComponent(websiteId)}/metrics?${params}`)).json();
+      if(!Array.isArray(rows) || rows.length > TECHNOLOGY_SOURCE_LIMIT+1) throw new Error('Invalid technology response.');
+      return {rows:rows.slice(0,TECHNOLOGY_SOURCE_LIMIT),truncated:rows.length > TECHNOLOGY_SOURCE_LIMIT};
+    };
+    const [os,screen]=await Promise.all([get('os'),get('screen')]);
+    return {status:'connected',data:buildWebTechnology({os:os.rows,screen:screen.rows},query,{osTruncated:os.truncated,screenTruncated:screen.truncated})};
+  } catch {return {status:'unavailable',data:null};}
+}
+
+/** Aggregate-only recent activity; source parts retain independent failure states. */
+export async function fetchUmamiLive(websiteId,{now = new Date()} = {}) {
+  if(!umamiConfigured() || !websiteId) {
+    const data=buildWebLive({}, {now,activeStatus:'not-configured',countriesStatus:'not-configured'});
+    return {status:data.sourceStatus,data};
+  }
+  try {
+    const request=await umamiSession(),base=`/api/websites/${encodeURIComponent(websiteId)}`;
+    const params=new URLSearchParams({type:'country',startAt:String(now.getTime()-WEB_LIVE_WINDOW_SECONDS*1000),endAt:String(now.getTime()),limit:String(WEB_LIVE_COUNTRY_LIMIT+1),offset:'0'});
+    const [active,countries]=await Promise.allSettled([
+      request(`${base}/active`).then(response=>response.json()),
+      request(`${base}/metrics?${params}`).then(response=>response.json()).then(rows=>{
+        if(!Array.isArray(rows) || rows.length > WEB_LIVE_COUNTRY_LIMIT+1) throw new Error('Invalid live country response.');
+        return {rows:rows.slice(0,WEB_LIVE_COUNTRY_LIMIT),truncated:rows.length > WEB_LIVE_COUNTRY_LIMIT};
+      }),
+    ]);
+    const data=buildWebLive({active:active.status === 'fulfilled' ? active.value : undefined,countries:countries.status === 'fulfilled' ? countries.value.rows : undefined},{now,completedAt:new Date(),activeStatus:active.status === 'fulfilled' ? 'connected' : 'unavailable',countriesStatus:countries.status === 'fulfilled' ? 'connected' : 'unavailable',countriesTruncated:countries.status === 'fulfilled' && countries.value.truncated});
+    return {status:data.sourceStatus,data};
+  } catch {
+    const data=buildWebLive({}, {now,completedAt:new Date(),activeStatus:'unavailable',countriesStatus:'unavailable'});
+    return {status:data.sourceStatus,data};
+  }
 }

@@ -2,16 +2,30 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import express from 'express';
 import { normalizePath } from './core.mjs';
+import { requireCollectionEnabled } from './project-privacy.mjs';
+import { BEHAVIOUR_ACTIONS, SCROLL_EVENT, SCROLL_DEPTHS, EXPOSURE_EVENT, MAX_ACTIVE_VISIBLE_MS } from './web-behaviour.mjs';
 
-// Privacy boundary: only anonymous pageviews reach the private Umami collector.
+// Privacy boundary: anonymous pageviews and an exact bounded behaviour schema.
 export function sanitizeWebEvent(body, project, requestOrigin) {
   if (!project || project.is_demo || project.enrollment === 'pending') throw new Error('Unknown website');
+  requireCollectionEnabled(project, 'web');
   const origin = new URL(requestOrigin);
   if (!['https:', 'http:'].includes(origin.protocol) || origin.origin !== requestOrigin ||
     (origin.host !== project.domain && origin.hostname !== project.domain)) throw new Error('Origin mismatch');
   const p = body?.payload;
   if (body?.type !== 'event' || !p || p.website !== project.umami_website_id || p.hostname !== origin.hostname) throw new Error('Invalid event');
-  if (p.name || p.id || p.data || p.tag || p.timestamp) throw new Error('Only anonymous pageviews are accepted');
+  let behaviour;
+  if (Object.hasOwn(p,'name')) {
+    const allowed = new Set(['website','hostname','url','name','data','curveChallenge','language','screen']);
+    if (Object.keys(body).some(key => !['type','payload'].includes(key)) || Object.keys(p).some(key => !allowed.has(key))) throw new Error('Invalid behaviour event');
+    if ([SCROLL_EVENT,EXPOSURE_EVENT].includes(p.name)) {
+      const v2=p.name===EXPOSURE_EVENT;
+      if (!p.data || typeof p.data !== 'object' || Array.isArray(p.data) || Object.keys(p.data).length !== (v2?2:1) || !Object.hasOwn(p.data,'depth') || !SCROLL_DEPTHS.includes(p.data.depth)) throw new Error('Invalid scroll event');
+      if (v2 && (!Object.hasOwn(p.data,'activeVisibleMs') || !Number.isSafeInteger(p.data.activeVisibleMs) || p.data.activeVisibleMs<0 || p.data.activeVisibleMs>MAX_ACTIVE_VISIBLE_MS)) throw new Error('Invalid exposure duration');
+      behaviour = {name:p.name,data:{depth:p.data.depth,...(v2?{activeVisibleMs:p.data.activeVisibleMs}:{})}};
+    } else if (BEHAVIOUR_ACTIONS.includes(p.name) && !Object.hasOwn(p,'data')) behaviour = {name:p.name};
+    else throw new Error('Invalid behaviour event');
+  } else if (p.id || p.data || p.tag || p.timestamp) throw new Error('Only anonymous pageviews are accepted');
   if (typeof p.url !== 'string' || !p.url || p.url.length > 2048) throw new Error('Invalid page URL');
   const page = new URL(p.url, origin);
   if (page.origin !== origin.origin || page.pathname.length > 1024) throw new Error('Invalid page URL');
@@ -19,6 +33,7 @@ export function sanitizeWebEvent(body, project, requestOrigin) {
   let referrer = '';
   try { const r = new URL(p.referrer); if (['http:', 'https:'].includes(r.protocol)) referrer = r.origin; } catch {}
   const payload = { website: p.website, hostname: origin.hostname, url: normalizePath(page.pathname), referrer };
+  if (behaviour) Object.assign(payload,behaviour);
   if (typeof p.language === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(p.language)) payload.language = p.language.slice(0,35);
   if (typeof p.screen === 'string' && /^\d{1,5}x\d{1,5}$/.test(p.screen)) payload.screen = p.screen;
   return { type: 'event', payload };
@@ -124,6 +139,6 @@ export function mountWebGate(app, { findWebsite, upstream, secret, observe = asy
       }
       await report(project,result?.beep === 'boop' ? 'bot' : 'forwarded',time);
       return res.json({});
-    } catch { return res.status(400).json({error:'Collection rejected'}); }
+    } catch (error) { return res.status(error?.status === 403 ? 403 : 400).json({error:error?.status === 403 ? error.message : 'Collection rejected'}); }
   });
 }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80" fill="none" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fold" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#15231b"/><stop offset=".56" stop-color="#27472a"/><stop offset="1" stop-color="#56813e"/>
+    </linearGradient>
+    <linearGradient id="edge"><stop stop-color="#829e56" stop-opacity="0"/><stop offset=".73" stop-color="#869b64"/><stop offset="1" stop-color="#3a572f"/></linearGradient>
+  </defs>
+  <path d="M0 82C95 80 165 56 216 28Q251 9 280 7V80Z" fill="url(#fold)"/>
+  <path d="M0 82C95 80 165 56 216 28Q251 9 280 7" stroke="url(#edge)" stroke-width=".8"/>
+  <path d="M65 82Q180 44 280 75V82Z" fill="#13251a" opacity=".8"/>
+</svg>

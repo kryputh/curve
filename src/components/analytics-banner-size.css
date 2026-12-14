@@ -1,0 +1,30 @@
+/* Every Workspace banner shares a single sizing contract. */
+.page-container .web-analytics-cta .fcb-banner,
+.reference-workspace
+  .page-container
+  .hero-banner:is(.overview-ribbed-banner, .workspace-banner) {
+  width: 100%;
+  height: var(--compact-banner-height, clamp(160px, 13.3vw, 214px));
+  min-height: 160px;
+  max-height: none;
+  padding: 20px 30px;
+}
+@media (max-width: 1080px) {
+  .page-container .web-analytics-cta .fcb-banner,
+  .reference-workspace
+    .page-container
+    .hero-banner:is(.overview-ribbed-banner, .workspace-banner) {
+    height: 160px;
+    padding: 20px 28px;
+  }
+}
+@media (max-width: 720px) {
+  .page-container .web-analytics-cta .fcb-banner,
+  .reference-workspace
+    .page-container
+    .hero-banner:is(.overview-ribbed-banner, .workspace-banner) {
+    height: auto;
+    min-height: 190px;
+    padding: 20px;
+  }
+}

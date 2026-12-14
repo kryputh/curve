@@ -1,0 +1,8 @@
+.corner-frame { position:relative; }
+.corner-frame-corner {
+  position:absolute;
+  width:var(--corner-frame-size);
+  height:var(--corner-frame-size);
+  border:0 solid var(--corner-frame-color, var(--primary, #111));
+  pointer-events:none;
+}

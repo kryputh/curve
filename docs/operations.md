@@ -2,13 +2,15 @@
 
 ## Local preview
 
-Use Node 24+, `npm ci`, then `npm run dev`. Dashboard runs on http://127.0.0.1:5173 and the API on http://127.0.0.1:3001. Development opens directly with full local developer access and no login. Projects persist in `data/curve-service`; a new database has no sample traffic. Keep both services loopback-bound. `npm run dev:demo` is a separate, explicit synthetic preview.
+Use Node 24+, `npm ci`, then `npm run dev`. The functional dashboard runs on http://127.0.0.1:5173 and API on http://127.0.0.1:3001. Default development starts without synthetic projects or a login gate; projects persist in `data/curve-service`. `npm run dev:empty` is an alias. Optional `npm run dev:demo` uses separate synthetic fixtures and selectable test roles in `data/curve-postgres`. Keep these services loopback-bound. The owner-designed `npm run dev:layout` preview remains separate on port 5174.
 
 ## Service mode
 
 Provision a separate PostgreSQL database for Curve. Set `CURVE_DATABASE_URL` to its connection URL, build with `npm run build`, and run `npm start`. The server listens on loopback by default. Service mode uses persisted accounts and sessions and starts with no fixture projects. Tenants register through the sign-in screen. Bootstrap each operator via `node scripts/create-operator.mjs` with the username and password supplied in `CURVE_OPERATOR_USERNAME` and `CURVE_OPERATOR_PASSWORD`.
 
 For a local container deployment, fill `infra/.env` from the example, including a separate random hex `CURVE_POSTGRES_PASSWORD`, then run `docker compose --env-file infra/.env -f infra/compose.yaml --profile service up -d --build`. Curve binds host port 3001 and Umami binds host port 3100, both on loopback. The two applications have separate databases and volumes. Supply operator credentials as environment variables to the operator bootstrap command in the Curve container, or run the command against the Curve database directly.
+
+`GET /api/health` checks the Curve database on every request. It returns HTTP 503 when the database is unavailable; this is a readiness signal for the dashboard and container health check, not a measurement of Umami collection or the public ingress.
 
 Set `CURVE_PUBLIC_ORIGIN` to the exact HTTPS origin when testing behind a TLS reverse proxy. That enables Secure cookies and restricts browser mutations to the configured origin. Finish the production gates in the delivery plan before accepting public tenants.
 

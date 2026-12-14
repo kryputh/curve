@@ -1,0 +1,4 @@
+.reference-workspace .hero-banner.report-hero{background:radial-gradient(ellipse at 72% 95%,#067243,transparent 49%),linear-gradient(100deg,#020c09,#0a2c20 68%,#051711);isolation:isolate}
+.report-hero .report-etching{position:absolute;inset:0 0 0 auto;width:67%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 31%);pointer-events:none}
+.report-hero .hero-content{position:relative;z-index:2}
+.reference-workspace .report-hero .hero-pill-badges{display:none}

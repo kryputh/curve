@@ -1,0 +1,196 @@
+.reference-workspace .page-container .hero-banner.workspace-banner {
+  background: #040c08;
+  margin-bottom: 16px;
+  isolation: isolate;
+}
+.reference-workspace .workspace-banner .hero-content {
+  position: relative;
+  z-index: 1;
+  width: 60%;
+  max-width: 60%;
+}
+.reference-workspace .page-container .hero-banner.workspace-banner .hero-title {
+  font-family: Manrope, var(--font-sans);
+  font-size: var(--compact-banner-heading, clamp(22px, 2.05vw, 32px));
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin-bottom: 6px;
+}
+.reference-workspace .workspace-banner .hero-subtitle {
+  max-width: 520px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #dce1d9;
+}
+.reference-workspace .workspace-banner .hero-tag {
+  margin-bottom: 6px;
+  font-size: 9px;
+  line-height: 1.2;
+  color: #c8d7c3;
+  letter-spacing: 0.14em;
+}
+.reference-workspace .workspace-banner .hero-pill-badges {
+  margin-top: 10px;
+  gap: 18px;
+}
+.reference-workspace
+  .page-container
+  .hero-banner.workspace-banner
+  .hero-subpill {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 10px;
+}
+.reference-workspace .workspace-banner .hero-actions {
+  margin-top: 10px;
+}
+.reference-workspace .workspace-banner .evidence-hero-actions {
+  margin-top: 18px;
+}
+.reference-workspace .page-container .workspace-banner .evidence-create-report-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 7px 14px;
+  border-radius: 7px;
+  corner-shape: squircle;
+  background: #cdeb91;
+  color: #142512;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  box-shadow: none;
+}
+.reference-workspace .page-container .workspace-banner .evidence-create-report-btn:hover {
+  background: #e1f4b0;
+  transform: translateY(-1px);
+}
+.reference-workspace .workspace-banner .hero-right {
+  position: relative;
+  z-index: 1;
+}
+.workspace-banner-art {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 60%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
+}
+.workspace-art-surface {
+  position: absolute;
+  inset: 0;
+}
+.workspace-art-api .workspace-art-surface,
+.workspace-art-evidence .workspace-art-surface {
+  inset: -8px;
+  transform: translate3d(var(--art-x, 0px), var(--art-y, 0px), 0);
+  transition: transform 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-art-surface { transition: none; }
+}
+.workspace-art-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.workspace-art-api {
+  background: radial-gradient(ellipse at 80% 70%, #366b3625, transparent 70%);
+}
+.workspace-art-evidence {
+  mask-image: linear-gradient(90deg, transparent, #000 30%);
+}
+.workspace-art-integrations {
+  right: 16%;
+  width: 44%;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 88%,
+    transparent
+  );
+}
+.workspace-art-projects {
+  right: 14%;
+  width: 46%;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 15%,
+    #000 88%,
+    transparent
+  );
+}
+.workspace-project-globe {
+  display: block;
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  left: 50%;
+  top: -12%;
+  transform: translateX(-50%);
+}
+.workspace-art-reports {
+  width: 56%;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+.reference-workspace .workspace-banner.integrations-banner .hero-content {
+  max-width: 56%;
+}
+.reference-workspace .workspace-banner.integrations-banner .hero-right {
+  margin-left: auto;
+  flex: 0 0 16%;
+}
+.reference-workspace .workspace-banner .hero-checklist-card {
+  padding-left: 14px;
+  font-size: 10px;
+  gap: 9px;
+}
+.reference-workspace .workspace-banner.projects-banner .hero-right {
+  margin-left: auto;
+  flex: 0 0 16%;
+}
+.reference-workspace .workspace-banner .projects-hero-stats {
+  padding-left: 20px;
+  gap: 12px;
+}
+.reference-workspace .workspace-banner .p-stat-num {
+  font-size: 17px;
+}
+.reference-workspace .workspace-banner .p-stat-lbl {
+  font-size: 10px;
+}
+@media (max-width: 1080px) {
+  .reference-workspace .workspace-banner .hero-content {
+    max-width: 72%;
+    width: 72%;
+  }
+  .reference-workspace .workspace-banner .hero-title {
+    font-size: 23px;
+  }
+  .workspace-banner-art {
+    opacity: 0.8;
+  }
+}
+
+/* Integrations: Paper Mesh Gradient reference from 21st.dev, forest palette. */
+.workspace-art-integrations { right:0;width:72%;mask-image:linear-gradient(90deg,transparent,#000 46%); }
+
+.workspace-art-integrations { width:68%;overflow:visible;mask-image:none; }
+.workspace-art-integrations>.workspace-art-surface { overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 34%); }
+.integration-verde-glass { position:absolute;inset:0;opacity:.36;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 72%,transparent); }
+.integration-banner-tiles { position:absolute;width:186px;height:186px;right:84px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;mask-image:radial-gradient(ellipse 66% 66% at center,#000 55%,transparent 79%); }
+.integration-banner-tiles::after { content:"";position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);mask-image:radial-gradient(ellipse 66% 66% at center,transparent 38%,#0008 68%,#000 88%); }
+.integration-banner-tile-row { display:flex;justify-content:center;gap:9px; }
+.integration-banner-tile { display:grid;place-items:center;width:48px;height:48px;border:1px solid #ffffff25;border-radius:11px;background:#090f0cdf;box-shadow:inset 0 1px #ffffff0b; }
+.integration-banner-tile img { width:30px;height:30px; }.integration-banner-tile.is-curve { background:#1b2b23e8;border-color:#b6d6c052;box-shadow:0 0 26px #a8d8b01f; }
+.reference-workspace .integrations-banner .integration-connect-cta { display:inline-flex;gap:7px;align-items:center;background:linear-gradient(180deg,#b9dc93,#a2cb76);color:#14220f;border:1px solid #b2d688;box-shadow:inset 0 1px #e6f3cd80,0 2px 4px #0002; }
+.reference-workspace .integrations-banner .integration-connect-cta:hover { background:linear-gradient(180deg,#c5e3a3,#afd483); }
+@media(max-width:900px){.integration-banner-tiles{right:64px;width:135px;height:135px;transform:translateY(-50%) scale(.8)}}

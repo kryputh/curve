@@ -1,0 +1,1 @@
+Local SVG exports from the installed Lucide React icon library. Used as monochrome masks by the owner-provided ToolMesh component. Curve logo uses the existing /curve-mark.svg. These describe data categories; they are not additional external integrations.

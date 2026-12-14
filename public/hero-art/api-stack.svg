@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 148" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="fold" x2=".9" y2=".55" gradientUnits="objectBoundingBox"><stop stop-color="#324f26" stop-opacity="0"/><stop offset=".46" stop-color="#9ac851" stop-opacity=".72"/><stop offset=".65" stop-color="#537634" stop-opacity=".23"/><stop offset="1" stop-color="#0e1f15" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cad6ae"/><stop offset=".19" stop-color="#647c5b"/><stop offset=".5" stop-color="#284635"/><stop offset=".78" stop-color="#466737"/><stop offset="1" stop-color="#a6d759"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#adc2a8"/><stop offset=".5" stop-color="#819d68"/><stop offset="1" stop-color="#d7ef91"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#a5d465" stop-opacity=".45"/><stop offset="1" stop-color="#6ba051" stop-opacity="0"/></radialGradient>
+    <path id="tile" d="M-69-4-9-39Q0-44 9-39L69-4Q76 0 69 4L9 39Q0 44-9 39L-69 4Q-76 0-69-4Z"/>
+  </defs>
+  <path d="M-15 146C102 135 153 100 235 62S390-26 520-24L520 113C377 146 305 123 221 110S54 129-15 146Z" fill="url(#fold)"/>
+  <path d="M-10 145C128 127 172 90 245 56S402-28 518-25" fill="none" stroke="#b4dd7b" stroke-opacity=".58"/>
+  <path d="M205 110C292 115 388 148 450 109S516 39 540 24" fill="none" stroke="#8daf58" stroke-opacity=".37"/>
+  <ellipse cx="357" cy="117" rx="106" ry="31" fill="url(#halo)"/>
+  <g transform="translate(357 104)"><use href="#tile" fill="#162b20" stroke="#6b8c46"/></g>
+  <g transform="translate(357 83)"><use href="#tile" fill="url(#glass)" stroke="url(#edge)"/><use href="#tile" transform="scale(.97)" fill="#233b2b" opacity=".69"/></g>
+  <g transform="translate(357 57)"><use href="#tile" transform="translate(0 3)" fill="#4c6937"/><use href="#tile" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.5"/>
+    <g fill="none" stroke="#eeffd8" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="m-13-7-10 6 10 6M13-7l10 6-10 6M5-12-4 11"/></g>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "preset": "x-landscape",
+  "pixels": {
+    "width": 4096,
+    "height": 2304
+  },
+  "content": {
+    "headline": "Understand your audience.",
+    "support": "Web & API analytics for Stellar.",
+    "webScreenshot": "../04-references/screenshots/web-analytics.png",
+    "apiScreenshot": "../04-references/screenshots/api-analytics.png"
+  },
+  "checks": {
+    "logoOnRight": true,
+    "titleWithinCanvas": true,
+    "width": 1920,
+    "height": 1080,
+    "fontLoaded": true
+  },
+  "method": "Local HTML/CSS rendering with original assets; no image generation"
+}

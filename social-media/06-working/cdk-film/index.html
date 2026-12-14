@@ -1,0 +1,151 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDK — Integrate Faster / launch film</title>
+<style>
+@font-face{font-family:Inter;src:url('../../01-brand-assets/fonts/Inter.woff2') format('woff2');font-weight:100 900;font-display:block}
+*{box-sizing:border-box}html,body{margin:0;background:#080908;overflow:hidden;width:100%;height:100%}canvas{display:block;width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body><canvas id="film" width="1920" height="1080" aria-label="CDK. Integrate Faster."></canvas>
+<script>
+'use strict';
+const canvas=document.getElementById('film'),ctx=canvas.getContext('2d',{alpha:false});
+const W=1920,H=1080,BLACK='#080908',WHITE='#FFFFFF',LIME='#C3E648';
+const IMPORT="import '@curve-analytics/cdk/register';";
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,p)=>a+(b-a)*p;
+const ease=p=>1-Math.pow(1-clamp(p),4);
+const smooth=p=>{p=clamp(p);return p*p*(3-2*p)};
+const interval=(t,a,b)=>clamp((t-a)/(b-a));
+const markerSize=10;
+const logo=new Image();logo.src='../../01-brand-assets/logos/curve-mark-green.svg';
+const noise=document.createElement('canvas');noise.width=256;noise.height=256;
+const nc=noise.getContext('2d'),pixels=nc.createImageData(256,256);let seed=8341;
+for(let i=0;i<pixels.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let n=seed>>>24;pixels.data.set([n,n,n,255],i)}nc.putImageData(pixels,0,0);
+let pattern;
+function rr(x,y,w,h,r=12){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function type(text,x,y,size=36,weight=600,color=WHITE,align='left',font='Inter'){
+ ctx.fillStyle=color;ctx.font=`${weight} ${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(text,x,y);
+}
+function wide(text,x,y,size,stretch=1.2,color=WHITE){ctx.save();ctx.translate(x,y);ctx.scale(stretch,1);type(text,0,0,size,900,color,'center');ctx.restore()}
+function corners(x,y,w,h,color=LIME,size=markerSize){ctx.fillStyle=color;[[x,y],[x+w-size,y],[x,y+h-size],[x+w-size,y+h-size]].forEach(([a,b])=>ctx.fillRect(a,b,size,size))}
+function brand(alpha=1){ctx.save();ctx.globalAlpha=alpha;if(logo.complete)ctx.drawImage(logo,1631,75,50,50);type('curve',1694,116,48,800,'#F4F5E8');type('.',1821,116,48,800,LIME);ctx.restore()}
+function background(t){
+ ctx.fillStyle=BLACK;ctx.fillRect(0,0,W,H);
+ // Fine print-like texture, not a cloud or an atmospheric wave.
+ ctx.save();ctx.globalAlpha=.026;ctx.fillStyle=pattern||'#111';ctx.fillRect(0,0,W,H);ctx.restore();
+ ctx.save();ctx.globalAlpha=.11;ctx.fillStyle='#8D958F';
+ const shift=Math.floor(t*8)%12;
+ for(let x=100;x<1820;x+=12)for(let y=180;y<950;y+=12){
+  const field=Math.sin(x*.009+Math.sin(y*.007)*2.4+t*.06)+Math.cos(y*.01+x*.003);
+  if(field>1.05&&((x+y)%36!==0))ctx.fillRect(x,y+shift,1.3,1.3);
+ }
+ ctx.restore();
+}
+function intro(t){
+ const enter=ease(interval(t,0,.24)),out=ease(interval(t,1.84,2.24));
+ ctx.save();ctx.translate(-out*2100,0);ctx.globalAlpha=enter;
+ const letters='INTRODUCING',size=126,stretch=1.24;
+ ctx.font=`900 ${size}px Inter`;const full=ctx.measureText(letters).width*stretch;
+ const x=(W-full)/2;
+ corners(x-34,426,full+68,178);
+ ctx.save();ctx.translate(x,0);ctx.scale(stretch,1);let pen=0;
+ for(let i=0;i<letters.length;i++){
+  const c=letters[i],visible=i!==4||t>.48;
+  if(visible){const yy=565+(1-ease(interval(t,.025+i*.012,.19+i*.012)))*30;type(c,pen,yy,size,900)}
+  pen+=ctx.measureText(c).width;
+ }
+ ctx.restore();ctx.restore();
+}
+function productTitle(t){
+ const a=ease(interval(t,2.12,2.37));
+ const close=ease(interval(t,3.05,3.62));
+ ctx.save();ctx.globalAlpha=1-close;
+ ctx.translate(0,mix(35,0,a)-close*90);const k=mix(1.11,1,a)+close*.15;ctx.translate(W/2,H/2);ctx.scale(k,k);ctx.translate(-W/2,-H/2);
+ wide('CDK',W/2,700,430,1.22);
+ corners(420,331,1080,400);
+ ctx.restore();
+ brand(ease(interval(t,2.72,3.04)));
+ // A narrow, hard light sweep, matching the reference's decisive reveal.
+ const p=interval(t,2.13,2.37);if(p>0&&p<1){ctx.fillStyle=WHITE;ctx.fillRect(0,mix(0,H,p),W,Math.max(1,74*Math.sin(p*Math.PI)))}
+}
+const codeLineHeight=78,codeSize=44,codeX=238;
+function token(text,x,y,color){type(text,x,y,codeSize,500,color,'left','Consolas, "Courier New", monospace');return x+ctx.measureText(text).width}
+function importLine(text,y){let x=codeX;const prefix=text.slice(0,Math.min(text.length,7));x=token(prefix,x,y,LIME);if(text.length>7){const remainder=text.slice(7);x=token(remainder,x,y,WHITE)}return x}
+function codeScene(t){
+ const incoming=ease(interval(t,3.33,3.98));
+ const zoom=ease(interval(t,9.35,10.65));
+ const leave=ease(interval(t,11.45,12.18));
+ ctx.save();
+ const s=mix(.94,1,incoming)+zoom*.36;
+ ctx.translate(W/2,H/2+mix(95,0,incoming));ctx.scale(s,s);ctx.translate(-mix(W/2,745,zoom),-mix(H/2,450,zoom));
+ ctx.globalAlpha=incoming*(1-leave);
+ const px=116,py=244,pw=1688,ph=592;
+ type('ONE IMPORT.',116,190,57,800);
+ ctx.fillStyle='#101310';rr(px,py,pw,ph,13);ctx.fill();
+ ctx.strokeStyle='#323A31';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.fillStyle='#161B16';rr(px,py,pw,66,[13,13,0,0]);ctx.fill();
+ ctx.fillStyle=LIME;ctx.fillRect(px+26,py+25,13,16);
+ type('server.mjs',px+54,py+43,25,600);
+ type('JAVASCRIPT',px+pw-26,py+43,16,600,'#D8DED6','right');
+ ctx.strokeStyle='#2A3029';ctx.beginPath();ctx.moveTo(px,py+66);ctx.lineTo(px+pw,py+66);ctx.stroke();
+ const cy=405;
+ // Existing application stays put. Only the CDK register import is typed.
+ let chars=0;
+ const delays=[.09,.075,.08,.06,.08,.08,.18,.11,.08,.055,.065,.08,.055,.065,.11,.06,.065,.085,.055,.07,.08,.055,.065,.09,.07,.075,.06,.06,.07,.07,.07,.06,.06,.07,.07,.08,.1];
+ let elapsed=t-4.22;
+ while(chars<IMPORT.length&&elapsed>=0){elapsed-=delays[chars%delays.length];if(elapsed>=0)chars++;else break}
+ const line=IMPORT.slice(0,chars);
+ const numberColor='#AAB3A8';
+ for(let i=0;i<5;i++)type(String(i+1),px+65,cy+i*codeLineHeight,23,500,numberColor,'right','Consolas');
+ if(t>4.12&&t<9.65){ctx.fillStyle='rgba(195,230,72,.045)';ctx.fillRect(px+90,cy-51,pw-110,73)}
+ const end=importLine(line,cy);
+ if((t<4.28||Math.floor(t*2.2)%2===0)&&t<10.9){ctx.fillStyle=LIME;ctx.fillRect(end+7,cy-44,3,53)}
+ let x=codeX,y=cy+codeLineHeight;
+ x=token('import ',x,y,'#D8DED6');x=token('{ createServer } ',x,y,WHITE);x=token('from ',x,y,'#D8DED6');token("'node:http';",x,y,WHITE);
+ y=cy+3*codeLineHeight;x=codeX;
+ x=token('createServer',x,y,WHITE);x=token('((req, res) =>',x,y,'#D8DED6');
+ y+=codeLineHeight;x=codeX;
+ x=token("  res.end('Hello world')",x,y,'#D8DED6');token(').listen(3000);',x,y,WHITE);
+ if(chars===IMPORT.length){
+  const done=ease(interval(t,7.28,7.62));
+  ctx.save();ctx.globalAlpha=done;ctx.strokeStyle=LIME;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(codeX,cy+21);ctx.lineTo(mix(codeX,end,done),cy+21);ctx.stroke();ctx.restore();
+ }
+ const pos=ease(interval(t,8.35,9.12));
+ if(t>8.35){
+  ctx.save();ctx.globalAlpha=pos;type('Your code. Connected.',116,Math.min(928,805+(1-zoom)*123),39,650,WHITE);ctx.restore();
+ }
+ ctx.restore();brand(1-leave);
+ // A vertical lime slit carries the code into the end card.
+ if(t>11.64&&t<12.25){const p=interval(t,11.64,12.25);ctx.fillStyle=LIME;ctx.fillRect(mix(-180,W+180,ease(p)),0,48*Math.sin(p*Math.PI),H)}
+ return {typedCharacters:chars,totalCharacters:IMPORT.length};
+}
+function endCard(t){
+ const p=ease(interval(t,11.95,12.6));
+ ctx.save();ctx.globalAlpha=p;ctx.translate(0,mix(35,0,p));
+ wide('CDK',W/2,610,355,1.18);
+ const headline='Integrate Faster';
+ type(headline,W/2,744,67,600,LIME,'center');
+ corners(490,272,940,511,LIME,8);
+ ctx.restore();brand(p);
+}
+window.renderFrame=t=>{
+ background(t);let detail={};
+ if(t<2.26)intro(t);
+ if(t>=2.12&&t<3.64)productTitle(t);
+ if(t>=3.33&&t<12.26)detail=codeScene(t);
+ if(t>=11.95)endCard(t);
+ // Film ends on a readable lockup, rather than a fade to an empty frame.
+ return {time:t,scene:t<2.24?'intro':t<3.5?'CDK':t<12.05?'import':'end',...detail};
+};
+window.ready=Promise.all([document.fonts.load('900 126px Inter'),document.fonts.load('500 44px Inter'),logo.decode()]).then(()=>{
+ pattern=ctx.createPattern(noise,'repeat');window.renderFrame(0);
+ return {width:W,height:H,fontLoaded:document.fonts.check('900 126px Inter'),import:IMPORT};
+});
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,3 @@
+.overview-growth-dial { position: absolute; right: 26px; top: 50%; z-index: 2; width: clamp(152px,12vw,190px); aspect-ratio: 466 / 473; transform: translateY(-50%); pointer-events: none; }
+.growth-dial-core { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 25.5%; corner-shape: squircle; background: var(--growth-glow,radial-gradient(125% 88% at 50% 105%,#fff5e6 0%,#f8a83f 11%,#eb5a04 24%,#b82101 40%,#4a0804 58%,#120201 74%,#040c08 90%)); mask-image: radial-gradient(ellipse 66% 66% at 50% 50%,#000 55%,transparent 79%); }
+.growth-dial-core svg { display: block; position: relative; width: 100%; height: 100%; }

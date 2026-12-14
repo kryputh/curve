@@ -1,0 +1,77 @@
+/* Page chrome belongs to the banner; its lower edge dissolves into the canvas. */
+@property --curve-mist-a { syntax:'<length>'; inherits:false; initial-value:0px; }
+@property --curve-mist-b { syntax:'<length>'; inherits:false; initial-value:0px; }
+.navbar-free-workspace { --page-canvas:#f4f6f7; }
+.navbar-free-workspace .curve-main-area { position:relative; }
+.reference-workspace.navbar-free-workspace .curve-scroll-content { padding-top:8px; }
+.navbar-free-workspace .page-container :is(.hero-banner,.web-analytics-cta .fcb-banner) {
+  position:relative;
+  box-shadow:none;
+  isolation:isolate;
+}
+.navbar-free-workspace .page-container .overview-ribbed-banner {
+  border:0;
+  border-bottom-left-radius:0;
+}
+.navbar-free-workspace .page-container .overview-ribbed-banner::after {
+  content:"";
+  position:absolute;
+  inset:auto auto -1px 0;
+  width:var(--banner-blend-end, 55%);
+  height:64px;
+  z-index:3;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 26% 42% at 14% calc(100% - 8px + var(--curve-mist-a)), rgb(244 246 247 / .17), rgb(244 246 247 / .065) 38%, transparent 76%),
+    radial-gradient(ellipse 30% 52% at 51% calc(100% - 14px + var(--curve-mist-b)), rgb(244 246 247 / .22), rgb(244 246 247 / .075) 40%, transparent 78%),
+    radial-gradient(ellipse 22% 34% at 79% calc(100% - 6px + var(--curve-mist-a)), rgb(244 246 247 / .14), transparent 76%),
+    linear-gradient(0deg,
+    var(--page-canvas) 0%,
+    rgb(244 246 247 / .78) 2px,
+    rgb(244 246 247 / .28) 7px,
+    rgb(244 246 247 / .07) 13px,
+    rgb(244 246 247 / 0) 25px);
+  mask-image:linear-gradient(90deg, #000 0%, #000 calc(100% - 80px), transparent 100%);
+  animation:curve-mist-drift 22s ease-in-out infinite;
+}
+@keyframes curve-mist-drift {
+  0%,100% { --curve-mist-a:0px; --curve-mist-b:0px; }
+  35% { --curve-mist-a:-8px; --curve-mist-b:5px; }
+  70% { --curve-mist-a:3px; --curve-mist-b:-6px; }
+}
+.navbar-free-workspace .hero-banner > .hero-content,
+.navbar-free-workspace .hero-banner > .hero-right,
+.navbar-free-workspace .fcb-banner > .fcb-copy { z-index:4; }
+.workspace-notifications { position:absolute; top:14px; right:18px; z-index:8; display:flex; align-items:center; }
+.workspace-notification-button {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid #d7ef8e;
+  border-radius:10px;
+  corner-shape:squircle;
+  color:#0a1005;
+  background:#c3e648;
+  box-shadow:inset 0 1px 0 #ffffff60,0 2px 7px #0003;
+  cursor:pointer;
+  transition:background 140ms ease,border-color 140ms ease;
+}
+.workspace-notification-button:hover,
+.workspace-notification-button[data-state=open] { background:#d4ef7b; border-color:#e2f5a7; }
+.workspace-notification-button:focus-visible { outline:2px solid #c3e648; outline-offset:3px; }
+.workspace-notification-count { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; display:grid; place-items:center; border:1.5px solid #ef4444; border-radius:6px; corner-shape:squircle; background:#dc2626; color:#fff; font:600 9px/1 Inter,sans-serif; box-shadow:0 0 0 2px #081009; font-variant-numeric:tabular-nums; }
+.navbar-free-workspace .overview-growth-dial { right:66px; top:44%; width:clamp(145px,11.5vw,182px); }
+.page-corner-controls { position:absolute; right:28px; top:20px; z-index:12; }
+.page-corner-controls .workspace-notifications { position:static; }
+.page-corner-controls .workspace-notification-button { color:#000; background:#c3e648; border-color:#adc935; box-shadow:inset 0 1px 0 #ffffff60,0 2px 4px #0001; }
+.page-corner-controls .workspace-notification-button:hover { background:#d4ef7b; border-color:#a9bb72; }
+.page-corner-controls .workspace-notification-count { box-shadow:0 0 0 2px #f4f6f7; }
+.navbar-free-workspace .banner-free-page :is(.api-directory-heading,.app-page-heading) { padding-right:48px; }
+.navbar-free-workspace .banner-free-page .app-page-heading { min-height:60px; }
+@media (prefers-reduced-motion:reduce) {
+  .workspace-notification-button { transition:none; }
+  .navbar-free-workspace .page-container .overview-ribbed-banner::after { animation:none; }
+}

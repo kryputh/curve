@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 156" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wave"><stop stop-color="#6c8f4b" stop-opacity=".1"/><stop offset=".65" stop-color="#bbdc85"/><stop offset="1" stop-color="#6f8e5d" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="cover" x2=".6" y2="1"><stop stop-color="#9aaf87"/><stop offset=".23" stop-color="#637c61"/><stop offset=".66" stop-color="#314c39"/><stop offset="1" stop-color="#162d1e"/></linearGradient>
+    <linearGradient id="leaf" x2="1" y2=".8"><stop stop-color="#91a966"/><stop offset=".5" stop-color="#597944"/><stop offset="1" stop-color="#283d2e"/></linearGradient>
+    <linearGradient id="ink"><stop stop-color="#566e41"/><stop offset=".55" stop-color="#bedb93"/><stop offset="1" stop-color="#445e38"/></linearGradient>
+    <clipPath id="book"><rect width="153" height="168" rx="7"/></clipPath>
+  </defs>
+  <g fill="none" stroke="url(#wave)"><path d="M208 132C314 113 361 165 424 110S508 39 587 43" opacity="0.77"/><path d="M208 130.5C314 110 361 163 424 107S508 36.8 587 40.2" opacity="0.75"/><path d="M208 129C314 107 361 161 424 104S508 34.6 587 37.4" opacity="0.73"/><path d="M208 127.5C314 104 361 159 424 101S508 32.4 587 34.6" opacity="0.71"/><path d="M208 126C314 101 361 157 424 98S508 30.2 587 31.8" opacity="0.69"/><path d="M208 124.5C314 98 361 155 424 95S508 28 587 29" opacity="0.67"/><path d="M208 123C314 95 361 153 424 92S508 25.799999999999997 587 26.200000000000003" opacity="0.64"/><path d="M208 121.5C314 92 361 151 424 89S508 23.599999999999998 587 23.400000000000002" opacity="0.62"/><path d="M208 120C314 89 361 149 424 86S508 21.4 587 20.6" opacity="0.60"/><path d="M208 118.5C314 86 361 147 424 83S508 19.2 587 17.8" opacity="0.58"/><path d="M208 117C314 83 361 145 424 80S508 17 587 15" opacity="0.56"/><path d="M208 115.5C314 80 361 143 424 77S508 14.799999999999997 587 12.200000000000003" opacity="0.54"/><path d="M208 114C314 77 361 141 424 74S508 12.599999999999998 587 9.400000000000006" opacity="0.52"/><path d="M208 112.5C314 74 361 139 424 71S508 10.399999999999999 587 6.600000000000001" opacity="0.50"/><path d="M208 111C314 71 361 137 424 68S508 8.199999999999996 587 3.8000000000000043" opacity="0.48"/><path d="M208 109.5C314 68 361 135 424 65S508 6 587 1" opacity="0.46"/></g>
+  <g transform="translate(176 61) skewX(-20)"><rect width="153" height="156" rx="7" fill="url(#leaf)" stroke="#7f975e"/></g>
+  <g transform="translate(149 37) skewX(-20)"><rect width="153" height="162" rx="7" fill="url(#leaf)" stroke="#a0b78a"/></g>
+  <g transform="translate(122 9) skewX(-20)">
+    <rect width="153" height="168" rx="7" fill="url(#cover)" stroke="#b8c9ac" stroke-width="1.2"/>
+    <path d="M18 32a10 10 0 0 0 11-13 8 8 0 0 1-11 13Z" fill="#e2edcb"/>
+    <text x="20" y="72" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#f2f5e9">Curve Report</text>
+    <text x="20" y="89" font-family="Arial, sans-serif" font-size="6.5" fill="#dbe5d6">Project usage &amp; API</text>
+    <text x="20" y="98" font-family="Arial, sans-serif" font-size="6.5" fill="#dbe5d6">performance</text>
+    <g clip-path="url(#book)" fill="none" stroke="url(#ink)" stroke-width=".65"><path d="M-10 160C66 164 68 111 105 106S157 118 176 76"/><path d="M-10 162C66 166 68 112.5 105 108S157 120 176 79"/><path d="M-10 164C66 168 68 114 105 110S157 122 176 82"/><path d="M-10 166C66 170 68 115.5 105 112S157 124 176 85"/><path d="M-10 168C66 172 68 117 105 114S157 126 176 88"/><path d="M-10 170C66 174 68 118.5 105 116S157 128 176 91"/><path d="M-10 172C66 176 68 120 105 118S157 130 176 94"/><path d="M-10 174C66 178 68 121.5 105 120S157 132 176 97"/><path d="M-10 176C66 180 68 123 105 122S157 134 176 100"/><path d="M-10 178C66 182 68 124.5 105 124S157 136 176 103"/></g>
+  </g>
+</svg>

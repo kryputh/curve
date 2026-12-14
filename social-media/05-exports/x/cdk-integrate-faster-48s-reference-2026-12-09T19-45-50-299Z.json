@@ -1,0 +1,107 @@
+{
+  "name": "cdk-integrate-faster-48s-reference-2026-12-09T19-45-50-299Z",
+  "durationSeconds": 48,
+  "containerDurationSeconds": 48.02,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "decodedFrames": 1440,
+  "bytes": 16837587,
+  "fullName": "Core Development Kit",
+  "scenes": [
+    {
+      "start": 0,
+      "end": 2.67,
+      "name": "Introducing"
+    },
+    {
+      "start": 2.67,
+      "end": 3.9,
+      "name": "CDK"
+    },
+    {
+      "start": 3.9,
+      "end": 7,
+      "name": "Core Development Kit / API telemetry"
+    },
+    {
+      "start": 7,
+      "end": 11.5,
+      "name": "OpenTelemetry setup"
+    },
+    {
+      "start": 11.5,
+      "end": 16.8,
+      "name": "Connection configuration"
+    },
+    {
+      "start": 16.8,
+      "end": 20,
+      "name": "Install CDK"
+    },
+    {
+      "start": 20,
+      "end": 23,
+      "name": "One import"
+    },
+    {
+      "start": 23,
+      "end": 29.3,
+      "name": "Type the register import"
+    },
+    {
+      "start": 29.3,
+      "end": 33.1,
+      "name": "Actual request run"
+    },
+    {
+      "start": 33.1,
+      "end": 37.5,
+      "name": "Measured results"
+    },
+    {
+      "start": 37.5,
+      "end": 43,
+      "name": "No separate Collector"
+    },
+    {
+      "start": 43,
+      "end": 48,
+      "name": "Integrate Faster"
+    }
+  ],
+  "audio": {
+    "source": "x-twitter-legendtrade-2123477535673520143-launching-legend-capital-detail.mp4",
+    "start": 0,
+    "end": 48,
+    "fadeOutSeconds": 0.6,
+    "correlation": 0.9992777670203856,
+    "privateReviewDraft": true
+  },
+  "reference": {
+    "posts": "https://posts.design/we-re-launching-legend-capital-2026-11-19",
+    "source": "https://x.com/legendtrade/status/2123477535673520143",
+    "borrowed": "Title energy, contrast cuts, scene-specific camera moves and lighting. Original CDK visuals."
+  },
+  "proof": {
+    "requestCount": 12,
+    "errorCount": 1,
+    "meanLatencyMs": 59,
+    "exportedBatches": 1
+  },
+  "code": {
+    "shown": "import '@curve-analytics/cdk/register';",
+    "note": "Current package installs from a tarball; configure endpoint, project write key and service name before startup."
+  },
+  "checks": {
+    "fontLoaded": true,
+    "browserErrors": [],
+    "fullDecode": "passed",
+    "frameCount": "passed",
+    "resolution": "passed",
+    "sourceAudioMatch": "passed",
+    "sceneBoundaryRender": "passed"
+  },
+  "output": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\cdk-integrate-faster-48s-reference-2026-12-09T19-45-50-299Z.mp4",
+  "poster": "C:\\Users\\HP\\Desktop\\curve\\social-media\\05-exports\\x\\cdk-integrate-faster-48s-reference-2026-12-09T19-45-50-299Z-poster.png"
+}

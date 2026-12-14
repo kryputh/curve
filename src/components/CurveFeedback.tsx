@@ -1,0 +1,7 @@
+import { useEffect,useState } from 'react';
+import { Notification,NotificationViewport } from './base/notification/notification';
+import type { CurveNotice } from './WorkspaceNotifications';
+export function CurveFeedback(){const[items,setItems]=useState<(CurveNotice&{id:number})[]>([]);useEffect(()=>{let counter=0;const handle=(event:Event)=>{const detail=(event as CustomEvent<CurveNotice>).detail;if(detail?.title)setItems(current=>[...current,{...detail,id:Date.now()+counter++}].slice(-4));};window.addEventListener('curve:notice',handle);return()=>window.removeEventListener('curve:notice',handle);},[]);return <NotificationViewport position="bottom-right" className="boardui-team-scope">{items.map(item=><Notification key={item.id} title={item.title} description={item.description} status={item.kind==='info'?'information':item.kind==='warning'?'neutral':item.kind} autoDismissDuration={6000} onDismiss={()=>setItems(current=>current.filter(row=>row.id!==item.id))}/>)}</NotificationViewport>}
+
+/** Surface existing page results through BoardUI; no timers synthesize activity. */
+export function useCurveFeedback(message:string){useEffect(()=>{if(!message)return;const kind=/failed|error|unavailable|invalid/i.test(message)?'error':/paused|removed|deleted|warning/i.test(message)?'warning':/not connected|configuration|preview|sample|draft/i.test(message)?'info':'success';window.dispatchEvent(new CustomEvent('curve:notice',{detail:{kind,title:message}}));},[message]);}

@@ -1,0 +1,12 @@
+/* Curve's owner-approved base palette. Do not replace with muted skill defaults. */
+:root {
+  --curve-ink: #000000;
+  --curve-white: #ffffff;
+  --curve-lime: #c3e648;
+  --curve-deep-green: #10271d;
+  --curve-green: #15803d;
+  --curve-blue: #2563eb;
+  --curve-amber: #f59e0b;
+  --curve-red: #dc2626;
+  --curve-page: #f4f6f7;
+}

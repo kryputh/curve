@@ -1,0 +1,11 @@
+@media (min-width: 1000px) {
+  .analytics-page .clean-data-table { font-variant-numeric: tabular-nums; }
+  .analytics-page .clean-data-table :is(td, th):not(:first-child) { white-space: nowrap; }
+  .reference-workspace .analytics-page .legend-row + .legend-row,
+  .reference-workspace .analytics-page .percentile-row + .percentile-row { border-top: 1px solid #e8e9e1; }
+  .analytics-page :is(.legend-pct, .p-val, .live-time) { text-align: right; font-variant-numeric: tabular-nums; }
+  .reference-workspace .web-analytics-view .grid-row-kpis { background: transparent; border-color: transparent; border-radius: 0; }
+  .reference-workspace .web-analytics-view .grid-row-kpis .kpi-card { background: transparent; }
+  .analytics-page .kpi-sparkline { width: clamp(44px,4.2vw,74px); }
+  .analytics-page .volume-chart { font-variant-numeric: tabular-nums; }
+}

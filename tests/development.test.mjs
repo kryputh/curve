@@ -2,6 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createApp} from '../server/app.mjs';
 
+test('live development redirects UI requests to Vite and serves APIs locally', async () => {
+  const service = await createApp({mode: 'development', frontendDevOrigin: 'http://127.0.0.1:5173'});
+  const server = service.app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const ui = await fetch(base + '/?view=projects', {redirect: 'manual'});
+    assert.equal(ui.status, 302);
+    assert.equal(ui.headers.get('location'), 'http://127.0.0.1:5173/?view=projects');
+    assert.equal(ui.headers.get('cache-control'), 'no-store');
+    assert.equal((await fetch(base + '/api/projects')).status, 200);
+    const missing = await fetch(base + '/api/not-a-route', {redirect: 'manual'});
+    assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get('location'), null);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await service.close();
+  }
+});
+
 test('development opens empty with operator access and no account or demo login', async()=>{
   const service=await createApp({mode:'development'});
   const server=service.app.listen(0,'127.0.0.1');

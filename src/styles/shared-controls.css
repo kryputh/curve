@@ -1,0 +1,44 @@
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/Inter.woff2') format('woff2'); }
+.curve-select-trigger, .curve-date-trigger { display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid #dce1e4; border-radius: 10px; corner-shape: squircle; background: #e1e5e8; color: #000; font: 400 12px/1.3 'Inter',sans-serif; cursor: pointer; }
+.curve-select-trigger > span, .curve-date-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.curve-select-trigger > svg, .curve-date-trigger > svg { flex: none; }
+.curve-select-chevron, .curve-date-trigger > svg:last-child { margin-left: auto; }
+.curve-select-trigger[data-state='open'] .curve-select-chevron { transform: rotate(180deg); }
+.curve-select-chevron { transition: transform 160ms ease; }
+.curve-select-menu { z-index: 5000; min-width: var(--radix-dropdown-menu-trigger-width); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; padding: 5px; border: 1px solid #d9dfe3; border-radius: 13px; corner-shape: squircle; background: #F4F6F7; color: #000; box-shadow: 0 7px 24px #00000020,inset 0 1px #fff; font: 400 12px/1.4 'Inter',sans-serif; animation: curve-menu-in 150ms ease-out; transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+.curve-select-option { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 32px; padding: 6px 9px; border-radius: 8px; corner-shape: squircle; cursor: pointer; outline: none; user-select: none; }
+.curve-select-option[data-highlighted] { background: #e1e5e8; }
+.curve-select-option[data-state='checked'] { background: #C3E648; color: #000; font-weight: 500; }
+.curve-select-option[data-disabled] { opacity: .4; cursor: default; }
+.curve-date-trigger { height: 30px; background: #ffffffb8; border-color: #fff; box-shadow: 0 2px 6px #00000010,inset 0 1px #fff; backdrop-filter: blur(12px); }
+.curve-select-trigger:focus-visible,.curve-date-trigger:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.curve-calendar { position: fixed; inset: auto; z-index: 5000; width: 304px; margin: 0; padding: 16px; border: 1px solid #fff; border-radius: 24px; corner-shape: squircle; background: #ffffffeb; color: #000; box-shadow: 0 14px 40px #00000020,inset 0 1px #fff; backdrop-filter: blur(22px) saturate(1.25); font: 400 13px/1.4 'Inter',sans-serif; }
+.curve-calendar:popover-open { animation: curve-menu-in 150ms ease-out; }
+.curve-calendar header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.curve-calendar header strong { font-size: 14px; font-weight: 600; }
+.curve-calendar header > div { display: flex; gap: 4px; }
+.curve-calendar header button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; corner-shape: squircle; color: #000; }
+.curve-calendar header button:hover { background: #e7ebed; }
+.curve-calendar-weekdays,.curve-calendar-grid { display: grid; grid-template-columns: repeat(7,1fr); }
+.curve-calendar-weekdays span { text-align: center; font-size: 11px; padding-bottom: 9px; color: #000; }
+.curve-calendar-day { display: grid; place-items: center; width: 34px; height: 34px; margin: 2px auto; border: 0; border-radius: 11px; corner-shape: squircle; background: transparent; color: #000; font: inherit; }
+.curve-calendar-day.in-range { background: #edf3d4; }
+.curve-calendar-day.range-edge { background: #C3E648; box-shadow: inset 0 1px #ffffffaa,0 2px 5px #0000000d; font-weight: 600; }
+.curve-calendar-day.outside-month { opacity: .35; }
+.curve-calendar-day:hover { box-shadow: inset 0 0 0 1px #000; }
+.curve-calendar-day:focus-visible { outline: 2px solid #000; outline-offset: 1px; }
+.curve-calendar-presets { display: flex; justify-content: space-between; gap: 4px; border-top: 1px solid #e1e5e8; margin-top: 10px; padding-top: 10px; }
+.curve-calendar-presets button { padding: 5px 7px; font: 400 10px/1.4 'Inter',sans-serif; color: #000; border: 1px solid #e1e5e8; border-radius: 7px; corner-shape: squircle; }
+.curve-calendar-presets button:hover { background: #C3E648; }
+.curve-calendar footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; font-size: 11px; }
+.curve-calendar footer button { padding: 6px 12px; font: 500 11px/1.4 'Inter',sans-serif; background: #000; color: #fff; border-radius: 9px; corner-shape: squircle; }
+.curve-calendar footer button:disabled { opacity: .4; }
+@keyframes curve-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) { .curve-select-menu,.curve-calendar:popover-open { animation: none; }.curve-select-chevron { transition: none; } }
+
+.report-field-select { width: 100%; }
+.curve-date-menu-separator { height:1px; margin:4px 5px; background:#dce1e4; }
+.reference-workspace .curve-main-area .evidence-room-view .evidence-dropdowns { display: flex; gap: 8px; margin-left: 0; }
+.reference-workspace .curve-main-area .evidence-room-view .evidence-search-box { flex-basis: 23%; }
+.reference-workspace .curve-main-area .reports-view .report-field-select { width: 100%; }
+.reference-workspace .curve-main-area .integrations-view .subnav-actions { gap: 8px; }

@@ -1,0 +1,16 @@
+.layout-preview .app-dialog:has(.workspace-options){width:min(560px,95vw);padding:22px;background:white;color:#000;border-radius:18px}
+.layout-preview .app-dialog:has(.workspace-options) .app-dialog-header{padding:0 0 14px}
+.layout-preview .app-dialog:has(.workspace-options) .app-dialog-header p{color:#000}
+.layout-preview .workspace-options{background:white;color:black;max-width:680px;margin:auto;font:550 14px Inter,Arial,sans-serif}
+main .workspace-options{padding:24px;border-radius:14px}
+.workspace-options h1{font-size:23px;padding-bottom:16px}
+.workspace-options label,.workspace-options .workspace-connections{display:grid;grid-template-columns:20px 1fr 40%;align-items:center;gap:12px;padding:17px 0;border-top:1px solid #e2e8eb;text-align:left;width:100%}
+.workspace-options small{display:block;font:400 12px/1.45 Inter,Arial,sans-serif;margin-top:4px;color:#000}
+.workspace-options svg{width:17px;height:17px}
+.workspace-options :is(input,select){min-width:0;width:100%;padding:8px;border:1px solid #d4dbdc;border-radius:8px;color:black;background:#fff;font:450 13px Inter,sans-serif}
+.workspace-options .workspace-connections{grid-template-columns:20px 1fr auto;cursor:pointer}
+.workspace-options .workspace-connections:hover{color:#15803d}
+.workspace-options footer{border-top:1px solid #e2e8eb;padding-top:17px;display:flex;justify-content:flex-end;gap:8px}
+.workspace-options footer button{padding:9px 14px;font-size:13px;border:1px solid #d4dbdc;border-radius:8px;cursor:pointer}
+.workspace-options footer button[type=submit]{background:#10271d;color:white;border-color:#10271d}
+.workspace-options footer button:disabled{background:#606060;cursor:default}

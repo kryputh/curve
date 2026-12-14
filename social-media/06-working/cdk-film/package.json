@@ -1,0 +1,13 @@
+﻿{
+    "name":  "cdk-launch-film-tools",
+    "private":  true,
+    "version":  "1.0.0",
+    "scripts":  {
+                    "render":  "node render.cjs --reference",
+                    "preview":  "node render.cjs --reference --preview"
+                },
+    "devDependencies":  {
+                            "@ffmpeg-installer/win32-x64":  "4.1.0",
+                            "@fontsource/unbounded":  "^5.3.1"
+                        }
+}

@@ -1,0 +1,24 @@
+﻿{
+  "name": "CDK — Integrate Faster",
+  "fullName": "Core Development Kit",
+  "duration": 48,
+  "posterTime": 45.8,
+  "previewTimes": [1.5, 5.4, 9.7, 13.7, 16.8, 21.4, 26.8, 31.5, 36.4, 41, 46.4],
+  "scenes": [
+    {"start":0,"end":3.2,"name":"Why API telemetry","surface":"white"},
+    {"start":3.2,"end":7.2,"name":"The OpenTelemetry setup","surface":"black"},
+    {"start":7.2,"end":11.6,"name":"Meet CDK","surface":"lime"},
+    {"start":11.6,"end":15.2,"name":"What the kit does","surface":"midnight blue"},
+    {"start":15.2,"end":18.2,"name":"Install the package","surface":"black"},
+    {"start":18.2,"end":23.2,"name":"Configure your connection","surface":"white"},
+    {"start":23.2,"end":29,"name":"Add the import","surface":"black"},
+    {"start":29,"end":33.2,"name":"Send requests","surface":"white"},
+    {"start":33.2,"end":38,"name":"See the measurements","surface":"deep green"},
+    {"start":38,"end":43,"name":"What you no longer deploy","surface":"white"},
+    {"start":43,"end":48,"name":"Integrate Faster","surface":"black"}
+  ],
+  "reference": "https://posts.design/we-re-launching-legend-capital-2026-11-19",
+  "originalSource": "https://x.com/legendtrade/status/2123477535673520143",
+  "audio": "Owner-supplied reference audio; original full 48-second timeline, 0.6-second final fade.",
+  "scope": "Node.js HTTP/HTTPS and Express API request metrics. No browser tracking, traces or universal framework claims."
+}

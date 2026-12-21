@@ -2,11 +2,12 @@
 # Complete the origin with the HTTPS URL assigned to this service before launch.
 services:
   - type: web
-    name: curve-api
+    name: curvein-api
     runtime: docker
     plan: free
     repo: https://github.com/kryputh/curve
-    branch: master
+    branch: curve-launch-20261221
+    region: ohio
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:

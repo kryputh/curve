@@ -2,11 +2,25 @@
 
 ## Current package status
 
-`@curve-analytics/cdk` is version `0.1.0` and is currently delivered as a
-tarball. The package is MIT licensed. The npm organization is controlled by kryputh. The package requires Node.js `>=22.15.0` and ships CommonJS,
+`@curve-analytics/cdk@0.1.0` is publicly published on npm with the MIT
+license. The npm organization is controlled by kryputh. The package requires
+Node.js `>=22.15.0` and ships CommonJS,
 ESM, and TypeScript declaration entry points.
 
-## Build and consume the tarball
+## Install from npm
+
+Install the published package in the application that will run the server:
+
+```sh
+npm install @curve-analytics/cdk@0.1.0
+```
+
+The release was verified from a fresh consumer using both CommonJS and ESM
+entry points before publication. The public registry reports the same
+SHA-1 (`5b51bf5e4e62e2e2cbff1c5bbd1b09650d193ef3`) and SHA-512 integrity as
+the verified archive.
+
+## Build and consume a local tarball
 
 From the repository root, create a tarball in a local output directory:
 
@@ -15,8 +29,8 @@ mkdir -p output/cdk
 npm pack ./packages/cdk --pack-destination ./output/cdk
 ```
 
-Install that file from the application that will run the server (the path is
-relative to the consumer, not the Curve repository):
+Install that file from the application when testing an unreleased local build
+(the path is relative to the consumer, not the Curve repository):
 
 ```sh
 npm install /path/to/curve-analytics-cdk-0.1.0.tgz
@@ -58,7 +72,7 @@ graceful shutdown, close the HTTP server first and then await the handle's
 
 ## Verify a packed consumer
 
-After installing the tarball into a fresh consumer directory, run this from
+After installing the package into a fresh consumer directory, run this from
 the Curve repository:
 
 ```sh
@@ -72,7 +86,7 @@ instance, or modify repository data.
 
 ## Owner release checklist
 
-Authenticate locally with npm login. From the repository
+For a subsequent release, authenticate locally with npm. From the repository
 root, review the packed contents and version, run the consumer verification,
 and publish only after those checks pass:
 
@@ -82,8 +96,7 @@ node packages/cdk/scripts/verify-consumer.cjs /path/to/fresh-consumer
 npm publish ./output/cdk/curve-analytics-cdk-0.1.0.tgz --access public
 ```
 
-For a scoped public package, npm may require `--access public`; use the
-organization's release policy and credentials. Bump `version` before each
-subsequent release and verify the generated filename before publishing. No
-registry publication, account setup, secret handling, or deployment is part
-of this setup work.
+For a scoped public package, use `--access public` and the organization's
+release credentials. Bump `version` before each subsequent release and verify
+the generated filename and registry integrity after publishing. Never put
+registry credentials or `CURVE_API_KEY` in source control.

@@ -1,0 +1,8 @@
+{
+  "projects": {"default": "curvedapp"},
+  "targets": {
+    "curvedapp": {
+      "hosting": {"curvein": ["curvein"]}
+    }
+  }
+}

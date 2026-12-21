@@ -1,5 +1,15 @@
 # Logic delivery ledger
 
+## 2026-12-21 - Hosted authentication and persistence launch gate
+
+Additional checks: existing tests/service.test.mjs passed against the isolated hosted branch, verifying enrollment, authenticated intake, duplicate handling, project authorization and operator permissions. Added configurable service session cookie with an allowlist of curve_session and __session. Re-ran hosted restart test with __session and passed. This supports Firebase Hosting's cookie forwarding requirement while preserving the existing default. Prepared Firebase Hosting rewrites to an as-yet undeployed curve-api Cloud Run service and made the existing container listen on all interfaces. Firebase CLI project enumeration is blocked by expired OAuth credentials (HTTP 401); reauthentication is pending. Cloud Run billing and Umami hosting are still unresolved. These preparations do not establish a live deployment.
+
+Acceptance passed against the existing Curve Neon project on isolated verification branch `br-rapid-tree-bdban3q1`. Added `tests/launch-persistence.test.mjs` which runs only with `CURVE_LAUNCH_TEST_DATABASE_URL`. It registers a real tenant, creates a project, closes and reopens the application, confirms persisted session and project, denies a second tenant access, checks invalid credentials, logs out and confirms session revocation, then signs in again. One test passed with hosted PostgreSQL. No existing accounts or data were reset. Verification records remain isolated on that branch.
+
+Added `scripts/initialize-service.mjs` to reuse existing schema upgrades without listening, fixture seeding or background retention. Executed against initially empty production branch `br-misty-water-bd4zzsgi`, returning schema initialized, PostgreSQL storage, zero accounts and fixtures false. Connections are kept only in ignored server-side output files. Added a credential-free production environment example.
+
+Cloudflare account inspection found one unrelated Worker, zero Pages projects and zero DNS zones. Hosting selection is pending for the existing Node container and private Umami instance. No public release or production website collection has been verified. Antigravity's UI work and final deployed auth flow remain separate acceptance gates.
+
 This is the single execution ledger for application logic. Follow AGENTS.md.
 The full owner goal remains the scope; this ledger does not declare completion.
 Frontend, infrastructure migration and UI connection are separate boundaries.

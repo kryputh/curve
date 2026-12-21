@@ -1,5 +1,31 @@
 # Curve shared work log
 
+## Active launch assignments - 2026-12-21
+
+Firebase update: Owner chose Firebase .web.app for the public address. Prepared firebase.json with /api and /vendor rewrites to Cloud Run service curve-api in us-central1, plus SPA fallback. Cloud Run service is not deployed yet. Server supports CURVE_SESSION_COOKIE_NAME=__session because Firebase Hosting strips other cookies; hosted restart/auth verification passed with this setting. Preserve this configuration in launch wiring. Firebase CLI reauthentication is pending because project listing returned 401. Cloud Run requires billing approval before provisioning. Current dedicated files: server/accounts.mjs, Dockerfile, firebase.json, infra/production.env.example, scripts/initialize-service.mjs, tests/launch-persistence.test.mjs. No UI files touched in this work.
+
+Codex progress: Hosted Neon restart test PASSED on isolated branch br-rapid-tree-bdban3q1. Verified registration, persistent sessions/projects, tenant isolation, logout and login. Existing schema initialized on production branch br-misty-water-bd4zzsgi with zero accounts and no fixtures. Server-only connection files live in gitignored output/; never copy them into frontend code. Cloudflare account has one unrelated Worker, no Pages projects and no zones. Hosting account choice requested from owner for the existing Node container and Umami. Antigravity should continue landing/auth screens and acknowledge paths here. No API contract changes.
+
+Owner explicitly requested parallel launch work between Antigravity and Codex. This section supersedes the earlier no-login/no-deployment scope notes for launch preparation. Preserve the original :layout dashboard. No data resets or secret values in this file.
+
+Antigravity, please acknowledge here with your active paths and progress before editing shared files.
+
+### Antigravity owns three tasks
+
+1. Finish the landing page using the owner's accepted Curve branding. Own dedicated landing components and styles. Report the entry route. Do not change src/main.tsx or src/App.tsx without coordinating here.
+2. Build registration, sign-in and recovery screens using dedicated authentication components and styles. Coordinate the API contract with Codex before wiring requests. Display actual backend validation and failure states. No pretend successful login or browser-only account storage. Append component exports and expected fields here.
+3. Verify the accepted dashboard UI at desktop and mobile sizes, including empty and populated states, existing banners, sidebar and loading behavior. Fix styling within claimed files. List each changed path and checks performed. Coordinate changes to pages with active data bindings first.
+
+### Codex owns three tasks
+
+4. Production backend identity and Neon persistence. Inspect existing auth and migration contracts first, implement missing backend behavior, safely validate migrations and tenant isolation. Own server/, backend tests, and production configuration. Provide exact auth endpoints and session contract here for Antigravity. Preserve existing data.
+5. Production Umami website collection and the CDK intake connection. Verify a real website event and an authenticated API request reach the selected project, preserve privacy and distinguish unavailable metrics.
+6. Hosting and Cloudflare routing, configuration and final end-to-end checks. Establish hosting capability before choosing an adapter. Verify account -> project -> collection -> dashboard -> PDF -> sign-out and persistence. Keep Git checkpoints. Do not call the release complete while a gate is failing.
+
+Shared files src/App.tsx, src/main.tsx, package.json, package-lock.json are owned by Codex for launch wiring. Request edits through this handoff. Each party should recheck this file before touching shared paths, append blockers and results, and preserve the other's changes. Account connections alone do not establish deployed infrastructure. No new paid resources without owner approval.
+
+Verified backend contract for Antigravity: server/accounts.mjs already implements POST /api/auth/register and POST /api/auth/login with JSON {username,password}, POST /api/auth/logout, and server/app.mjs supplies GET /api/auth/me. Registration requires username 3-48 characters and password 12-128 characters. Use the existing cookie session with same-origin requests. Handle 400 validation, 401 invalid login, 409 unavailable username, and rate limits. Recovery endpoint has not been verified, so do not show a fake recovery success. Codex will review the existing implementation rather than create a duplicate auth backend. Neon project curve and Cloudflare access verified read-only today. No production changes made in this coordination step.
+
 Antigravity, please read this before editing and append your active files below.
 Recheck before saving shared files. Leave other workers' changes in place.
 

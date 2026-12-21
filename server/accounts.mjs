@@ -37,9 +37,12 @@ export async function initializeAccounts(db) {
 }
 
 export function mountAccounts(app, db, secureCookies) {
+  const cookieName = process.env.CURVE_SESSION_COOKIE_NAME || 'curve_session';
+  if (!['curve_session','__session'].includes(cookieName)) throw new Error('Unsupported session cookie name.');
   const cookieOptions = {httpOnly:true, sameSite:'strict', secure:secureCookies, path:'/'};
   const attempts = new Map();
-  const tokenFrom = req => req.headers.cookie?.match(/(?:^|;\s*)curve_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+  const tokenPattern = new RegExp('(?:^|;\\s*)'+cookieName+'=([a-f0-9]{64})(?:;|$)');
+  const tokenFrom = req => req.headers.cookie?.match(tokenPattern)?.[1];
   function throttle(req, res, next) {
     const now = Date.now();
     for (const [ip, bucket] of attempts) if (bucket.until <= now) attempts.delete(ip);
@@ -70,7 +73,7 @@ export function mountAccounts(app, db, secureCookies) {
       await tx.query('INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,$3)',
         [hash(token), row.id, new Date(Date.now() + lifetime).toISOString()]);
     });
-    res.cookie('curve_session', token, {...cookieOptions,maxAge:lifetime}).json({user:userOf(row),mode:'service'});
+    res.cookie(cookieName, token, {...cookieOptions,maxAge:lifetime}).json({user:userOf(row),mode:'service'});
   }
   app.post('/api/auth/register', throttle, async (req, res) => {
     const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
@@ -96,6 +99,6 @@ export function mountAccounts(app, db, secureCookies) {
   app.post('/api/auth/logout', async (req, res) => {
     const token = tokenFrom(req);
     if (token) await db.query('DELETE FROM sessions WHERE token_hash=$1', [hash(token)]);
-    res.clearCookie('curve_session', cookieOptions).json({ok:true});
+    res.clearCookie(cookieName, cookieOptions).json({ok:true});
   });
 }

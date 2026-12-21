@@ -1,5 +1,6 @@
+import {periodQuery,useProjectResource,type Metrics} from '../connected/workspace';
 import { BoardTabs } from '../components/BoardUIControls';
-import { lazy, Suspense } from "react";
+
 import {
   ArrowDownToLine,
   ChartNoAxesColumnIncreasing,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import "../styles/geo-visitors.css";
 import { GlassDatePicker, lastDays, rangeDays, rangeLabel } from "../components/ui/glass-date-picker";
-import { WebAnalyticsPanels, webAnalyticsExport } from "../components/WebAnalyticsPanels";
+import { WebAnalyticsPanels } from "../components/WebAnalyticsPanels";
 import { WebAnalyticsBanner } from "../components/WebAnalyticsBanner";
 import { downloadAnalytics } from "../components/AnalyticsInspector";
 import { useAnalyticsPreference } from "../components/useAnalyticsPreference";
@@ -22,7 +23,6 @@ interface WebAnalyticsPageProps {
   onAction?: (action: string) => void;
 }
 
-const GeoVisitors = lazy(() => import("../components/ui/geo-visitors"));
 
 const tabs = [
   { name: "Traffic", icon: ChartNoAxesColumnIncreasing },
@@ -35,12 +35,15 @@ const tabs = [
 
 export function WebAnalyticsPage({ onAction }: WebAnalyticsPageProps) {
   const [activeTab, setActiveTab] = useAnalyticsPreference("web-tab", "Traffic");
-  const stream = useSampleAnalyticsStream(activeTab === 'Traffic' || activeTab === 'Technology');
-  const fallback = lastDays(30, new Date(2026, 10, 21));
-  const [storedRange, setStoredRange] = useAnalyticsPreference("web-range", { from: fallback.from.toISOString(), to: fallback.to.toISOString(), label: "Last 30 days" });
+  const stream = useSampleAnalyticsStream(false);
+  const fallback = lastDays(30, new Date());
+  const [storedRange, setStoredRange] = useAnalyticsPreference("web-range-connected", { from: fallback.from.toISOString(), to: fallback.to.toISOString(), label: "Last 30 days" });
   const dateRange = { from: new Date(storedRange.from), to: new Date(storedRange.to) };
   const dateLabel = storedRange.label;
   const days = rangeDays(dateRange);
+  const query=periodQuery(dateRange,dateLabel);
+  const {data,error}=useProjectResource<Metrics>('overview?'+query,30000);
+  const rows=[['UTC date','Page views','Requests'],...(data?.series??[]).map(d=>[d.date,d.web??'',d.api??''])];
   const endTime = Date.UTC(dateRange.to.getFullYear(), dateRange.to.getMonth(), dateRange.to.getDate());
 
   return (
@@ -62,34 +65,16 @@ export function WebAnalyticsPage({ onAction }: WebAnalyticsPageProps) {
           ))}
         </BoardTabs>
         <div className="subnav-actions">
-          {activeTab !== "Geography" && <button type="button" className="analytics-export-trigger" aria-label={`Export ${activeTab.toLowerCase()} CSV`} onClick={() => downloadAnalytics(`curve-web-${activeTab.toLowerCase()}.csv`, webAnalyticsExport(activeTab, days, endTime, stream.tick))}><ArrowDownToLine size={13}/>Export</button>}
-          {activeTab !== "Geography" && activeTab !== "Behaviour" && (
+          {activeTab === "Traffic" && data && <button type="button" className="analytics-export-trigger" aria-label={`Export ${activeTab.toLowerCase()} CSV`} onClick={() => downloadAnalytics(`curve-web-${activeTab.toLowerCase()}.csv`, rows)}><ArrowDownToLine size={13}/>Export</button>}
+          {activeTab !== "Geography" && (
             <GlassDatePicker value={dateRange} label={dateLabel} onChange={(range, preset) => setStoredRange({ from: range.from.toISOString(), to: range.to.toISOString(), label: preset ?? rangeLabel(range) })}/>
           )}
         </div>
       </div>
-      {activeTab === 'Traffic' && <AnalyticsWidgetBoard mode="web" widgets={['activity','quality']} group="traffic" {...stream} onRunningChange={stream.setRunning} days={days} onNavigate={tab => { setActiveTab(tab); if(tab==='Traffic')document.querySelector('.cct-root')?.scrollIntoView({behavior:'smooth',block:'center'}); }}/>} 
-      {activeTab !== "Geography" && (
-        <WebAnalyticsPanels key={activeTab} tab={activeTab} days={days} endTime={endTime} revision={stream.tick} widgetStream={stream} />
-      )}
-      {activeTab === "Geography" && (
-        <section className="geo-visitors-scope" aria-label="Visitor geography">
-          <Suspense
-            fallback={
-              <div className="geo-visitors-loading" role="status">
-                Loading visitor map...
-              </div>
-            }
-          >
-            <GeoVisitors
-              title="Visitor geography"
-              maxFeed={7}
-              projection="equirectangular"
-            />
-          </Suspense>
-          <p className="geo-visitors-sample-note">Sample visitor activity</p>
-        </section>
-      )}
+      {activeTab === 'Traffic' && <AnalyticsWidgetBoard snapshot={data} mode="web" widgets={['activity','quality']} group="traffic" {...stream} onRunningChange={stream.setRunning} days={days} onNavigate={tab => { setActiveTab(tab); if(tab==='Traffic')document.querySelector('.cct-root')?.scrollIntoView({behavior:'smooth',block:'center'}); }}/>}
+
+      {error&&<p role="alert">{error}</p>}
+      <WebAnalyticsPanels key={activeTab+query} tab={activeTab} days={days} endTime={endTime} query={query} data={data} widgetStream={stream}/>
     </div>
   );
 }

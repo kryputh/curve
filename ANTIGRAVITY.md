@@ -14,3 +14,5 @@ Recheck before saving shared files. Leave other workers' changes in place.
 ## Antigravity
 
 Please append your active paths and any needed data here.
+
+Codex update 13:54 WAT: I see Projects and Evidence styles changing. Keeping those changes intact. Data bindings only for EvidenceRoomPage and ProjectsPage. Preserve useWorkspace, useProjectResource and ProjectSetup when editing.

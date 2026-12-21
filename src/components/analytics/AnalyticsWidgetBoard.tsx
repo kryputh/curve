@@ -1,3 +1,4 @@
+import type {Metrics} from '../../connected/workspace';
 import { useMemo, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, GripVertical } from "lucide-react";
@@ -49,6 +50,7 @@ type Props = {
   running: boolean;
   onRunningChange: (value: boolean) => void;
   days?: number;
+  snapshot?: Metrics;
   endpoints?: MetricEndpoint[];
   onNavigate?: (tab: string) => void;
   onEndpoint?: (id: string) => void;
@@ -60,6 +62,7 @@ export function AnalyticsWidgetBoard({
   group = "main",
   tick,
   days = 30,
+  snapshot:traffic,
   endpoints = [],
   onNavigate,
   onEndpoint,
@@ -86,29 +89,27 @@ export function AnalyticsWidgetBoard({
     value: number;
   } | null>(null);
   const reducedMotion = useReducedMotion();
-  const web = useMemo(() => {
-    const snapshot=webWidgetSample(tick,days);
-    // Advance the current preview day in 45-minute buckets without rewriting earlier days.
-    const today=webWidgetSample(0,days).heatmap[4];
-    const cursor=Math.min(31,25+Math.floor(tick/2));
-    for(let i=25;i<=cursor;i++){
-      today[i]=(today[i]??0)+13*(Math.min(tick,2*(i-24)) - 2*(i-25));
-    }
-    if(tick>14)today[31]=(today[31]??0)+(tick-14)*13;
-    snapshot.heatmap[4]=today;
-    return {...snapshot,checks:snapshot.checks.map((row,i)=>({...row,value:i===2?row.value:+(row.value-(i ? .36:.88)*Math.sin(tick*(i ? .93:.7))).toFixed(1)}))};
-  }, [tick, days]);
+  const web=useMemo(()=>{
+    const share=(items:unknown)=>{
+      const rows=(items as {name:string;events:number}[]??[]);
+      const total=rows.reduce((sum,row)=>sum+row.events,0);
+      return rows.map(row=>({name:row.name,count:row.events,share:total?100*row.events/total:0}));
+    };
+    const series=traffic?.series??[];
+    const visible=series.slice(-160);
+    const columns=Math.max(1,Math.ceil(visible.length/5));
+    const at=(day:number,slot:number)=>visible[day*columns+slot];
+    const heatmap=Array.from({length:5},(_,day)=>Array.from({length:32},(_,slot)=>slot<columns?at(day,slot)?.web??null:null));
+    const date=(day:number,slot=0)=>slot<columns?at(day,slot)?.date??'':'';
+    const checks=[{name:'Web source',value:traffic?.sourceStatus.web==='connected'?100:0},{name:'API source',value:traffic?.sourceStatus.api==='connected'?100:0},{name:'Days with traffic',value:series.length?Math.round(100*(traffic?.metrics.activeDays??0)/series.length):0}];
+    return {date,heatmap,checks,views:traffic?.metrics.pageviews??0,visitors:traffic?.metrics.visitors??0,sources:share(traffic?.web?.referrers),browsers:share(traffic?.web?.browsers)};
+  },[traffic]);
   const api = useMemo(() => apiWidgetSummary(endpoints), [endpoints]);
   const traces = endpoints
     .filter((row) => row.lifecycle === "Active")
     .slice()
     .sort((a, b) => b.requests - a.requests);
-  const recent = traces.length
-    ? Array.from(
-        { length: group === "requests" ? Math.min(9, traces.length) : 3 },
-        (_, index) => traces[(tick + index) % traces.length],
-      )
-    : [];
+  const recent=traces.slice().sort((a,b)=>String(('lastSeenAt' in b && b.lastSeenAt)||'').localeCompare(String(('lastSeenAt' in a && a.lastSeenAt)||''))).slice(0,9);
   const reset = () => {
     setSavedOrder([...keys]);
     setHidden([]);
@@ -125,10 +126,10 @@ export function AnalyticsWidgetBoard({
   ) =>
     setDetail({
       title,
-      context: "Sample stream snapshot",
+      context: "Project measurements",
       description:
         description ??
-        "Illustrative observations from the current workspace preview. No live collection is implied.",
+        "Based on the selected project and reporting period.",
       values,
     });
   const link = (text: string, action: () => void) => (
@@ -142,28 +143,23 @@ export function AnalyticsWidgetBoard({
       return (
         <>
           <div className="aw-value">
-            {fmt(
-              web.heatmap[4].reduce<number>(
-                (sum, value) => sum + (value ?? 0),
-                0,
-              ),
-            )}
-            <small>Page views today</small>
+            {fmt(traffic?.series.at(-1)?.web??0)}
+            <small>Page views · last day</small>
           </div>
           <div
             className="aw-heatmap" onMouseLeave={()=>setHeatCell(null)} onBlur={()=>setHeatCell(null)}
-            aria-label="Five-day activity; each cell is a 45-minute sample interval"
+            aria-label="Daily activity, up to 160 days"
           >
             {web.heatmap.map((row, d) => (
               <div className="aw-heat-row" key={d}>
-                <span>{["Day 1", "Day 2", "Day 3", "Day 4", "Today"][d]}</span>
+                <span>{web.date(d).slice(5)}</span>
                 <div>
                   {row.map((value, s) => (
                     <button
                       type="button"
                       key={s}
                       disabled={value === null}
-                      aria-label={`${d === 4 ? "Today" : `Day ${d + 1}`}, ${Math.floor((s * 45) / 60)}:${String((s * 45) % 60).padStart(2, "0")}, ${value ?? "future"} page views`}
+                      aria-label={web.date(d,s)+" · "+(value??"unavailable")+" page views"}
                       style={{
                         background:
                           value === null
@@ -183,11 +179,7 @@ export function AnalyticsWidgetBoard({
                         inspect("Activity interval", [
                           {
                             label: "Day",
-                            value: d === 4 ? "Today" : `Day ${d + 1}`,
-                          },
-                          {
-                            label: "Start (UTC)",
-                            value: `${Math.floor((s * 45) / 60)}:${String((s * 45) % 60).padStart(2, "0")}`,
+                            value: web.date(d,s),
                           },
                           { label: "Page views", value },
                         ])
@@ -199,8 +191,7 @@ export function AnalyticsWidgetBoard({
             ))}
           </div>
           <div className="aw-heat-hours">
-            {heatCell ? <strong>{heatCell.day===4?'Today':'Day '+(heatCell.day+1)} · {String(Math.floor(heatCell.slot*45/60)).padStart(2,'0')}:{String(heatCell.slot*45%60).padStart(2,'0')} UTC · {heatCell.value} views</strong>
-             : <>{['00:00','06:00','12:00','18:00'].map(hour=><span key={hour}>{hour}</span>)}</>}
+            {heatCell?<strong>{web.date(heatCell.day,heatCell.slot)} · {heatCell.value} views</strong>:<span>Daily page views · UTC</span>}
           </div>
           {link("Explore traffic", () => onNavigate?.("Traffic"))}
         </>
@@ -233,7 +224,7 @@ export function AnalyticsWidgetBoard({
                 label: row.name,
                 value: `${row.value}%`,
               })),
-              "These independent sample checks describe coverage, accepted schema and privacy controls. They are not a certification of live tracking.",
+              "The first two checks indicate whether each source has reported. Days with traffic shows activity across the period.",
             ),
           )}
         </>
@@ -246,7 +237,7 @@ export function AnalyticsWidgetBoard({
             <small>page views</small>
           </div>
           <div className="aw-rankings">
-            {web.sources.slice(0, 3).map((row, index) => (
+            {web.sources.length ? web.sources.slice(0, 3).map((row, index) => (
               <button
                 type="button"
                 key={row.name}
@@ -268,9 +259,11 @@ export function AnalyticsWidgetBoard({
                 </i>
                 <strong>{fmt(row.count)}</strong>
               </button>
-            ))}
+            )) : (
+              <p className="aw-empty-note">Traffic channels appear here once website tracking captures visits.</p>
+            )}
           </div>
-          {link("Inspect all sources", () =>
+          {web.sources.length > 0 && link("Inspect all sources", () =>
             inspect(
               "Traffic sources",
               web.sources.map((row) => ({
@@ -289,7 +282,7 @@ export function AnalyticsWidgetBoard({
             <small>visitors by browser</small>
           </div>
           <div className="aw-mix">
-            {web.browsers.map((row, index) => (
+            {web.browsers.length ? web.browsers.map((row, index) => (
               <button
                 type="button"
                 key={row.name}
@@ -304,17 +297,21 @@ export function AnalyticsWidgetBoard({
                 <span>{row.name}</span>
                 <strong>{Math.round(row.share)}%</strong>
               </button>
-            ))}
+            )) : (
+              <p className="aw-empty-note aw-empty-span">Browser share will appear here once website tracking captures visitor sessions.</p>
+            )}
           </div>
-          <div className="aw-stacked" aria-label="Browser share">
-            {web.browsers.map((row, index) => (
-              <span
-                key={row.name}
-                style={{ width: `${row.share}%`, background: colors[index] }}
-              />
-            ))}
-          </div>
-          {link("Inspect browsers", () =>
+          {web.browsers.length > 0 && (
+            <div className="aw-stacked" aria-label="Browser share">
+              {web.browsers.map((row, index) => (
+                <span
+                  key={row.name}
+                  style={{ width: `${row.share}%`, background: colors[index] }}
+                />
+              ))}
+            </div>
+          )}
+          {web.browsers.length > 0 && link("Inspect browsers", () =>
             inspect(
               "Browser mix",
               web.browsers.map((row) => ({
@@ -326,46 +323,56 @@ export function AnalyticsWidgetBoard({
         </>
       );
     if (id === "latency") {
-      const ranked = endpoints.filter(row=>row.lifecycle==='Active' && row.requests>0)
+      const ranked = endpoints.filter(row=>row.lifecycle==='Active' && row.requests>0 && Number.isFinite(row.p95))
         .sort((a,b)=>b.p95-a.p95);
       const peak = ranked[0];
       return <>
-        <div className="aw-value">{peak ? fmt(peak.p95)+' ms' : '—'}<small>Response time by endpoint</small></div>
+        <div className="aw-value">{peak ? fmt(peak.p95)+' ms' : '0 ms'}<small>Response time by endpoint</small></div>
         {peak ? <div className="aw-latency">{ranked.slice(0,3).map(row=>
           <button type="button" key={row.id} onClick={()=>onEndpoint?.(row.id)}>
             <span>{row.name}</span><i><b style={{width:(row.p95/Math.max(1,peak.p95))*100+'%'}}/></i>
-            <strong>{row.p95} ms</strong>
+            <strong>{Number.isFinite(row.p95)?row.p95+" ms":"—"}</strong>
           </button>)}</div> : <small>No active traffic</small>}
         {peak && link("Compare latencies",()=>inspect("Endpoint latency",ranked.map(row=>({
           label:row.name,value:row.p95+' ms'
         })),"95th percentile response time per active endpoint, highest first."))}
       </>;
     }
-    if (id === "health")
+    if (id === "health") {
+      const activeEndpoints = endpoints.filter(row=>row.lifecycle==='Active');
       return (
         <>
           <div className="aw-value">
-            {api.success === null ? "—" : api.success.toFixed(2) + "%"}
+            {api.success === null ? "0%" : api.success.toFixed(2) + "%"}
             <small>Successful requests</small>
           </div>
           <p className="aw-state">
             <i className={`aw-dot ${api.attention ? "warn" : ""}`} />
             {api.attention
               ? `${api.attention} endpoints need attention`
-              : "No flagged endpoints"}
+              : activeEndpoints.length
+                ? "No flagged endpoints"
+                : "Awaiting endpoint telemetry"}
           </p>
-          <MetricMiniChart points={endpoints.filter(row=>row.lifecycle==='Active').map(row=>({label:row.name,value:100-row.errorRate}))} variant="pills" label="Service health" unit="% success" color="#2563eb"/>
-          {link("Review slow endpoints", () => onFilter?.("slow"))}
+          {activeEndpoints.length ? (
+            <MetricMiniChart points={activeEndpoints.map(row=>({label:row.name,value:100-row.errorRate}))} variant="pills" label="Service health" unit="% success" color="#2563eb"/>
+          ) : (
+            <p className="aw-empty-note">Success rates across active endpoints appear here once API requests arrive.</p>
+          )}
+          {activeEndpoints.length > 0 && link("Review slow endpoints", () => onFilter?.("slow"))}
         </>
       );
+    }
     if (id === "volume") {
-      const bars = requestSampleIntervals(api.requests,40);
-      bars.push(...bars.splice(0,tick%bars.length));
+      const bars=endpoints.map(row=>({label:row.name,value:row.requests}));
+
       return (
         <>
-          <div className="aw-value">{fmt(api.requests)}<small>Requests · 24h preview</small></div>
-          {api.requests?<MetricMiniChart points={bars.map((value,index)=>({label:`Sample interval ${index+1}`,value}))} variant="histogram" label="Request volume" unit="requests" color="#187c4c"/>:<span className="api-summary-no-data">No requests in this selection</span>}
-          {link("Inspect volume", () =>
+          <div className="aw-value">{fmt(api.requests)}<small>Requests · today UTC</small></div>
+          {api.requests
+            ? <MetricMiniChart points={bars} variant="histogram" label="Request volume" unit="requests" color="#187c4c"/>
+            : <p className="aw-empty-note">Hourly and per-endpoint request distribution will populate as services send telemetry.</p>}
+          {endpoints.length > 0 && link("Inspect volume", () =>
             inspect(
               "Request volume",
               endpoints.map((row) => ({
@@ -388,59 +395,66 @@ export function AnalyticsWidgetBoard({
                 : "No requests in selection"}
             </small>
           </div>
-          <div className="aw-error-list">
-            {api.errors.slice(0, 3).map((row) => (
-              <button
-                type="button"
-                key={row.id}
-                onClick={() => onEndpoint?.(row.id)}
-              >
-                <i className="aw-dot error" />
-                <span>{row.name}</span>
-                <strong>{fmt(row.count)}</strong>
-              </button>
-            ))}
-          </div>
-          {link("Review errors", () => onFilter?.("errors"))}
+          {api.errors.length ? (
+            <div className="aw-error-list">
+              {api.errors.slice(0, 3).map((row) => (
+                <button
+                  type="button"
+                  key={row.id}
+                  onClick={() => onEndpoint?.(row.id)}
+                >
+                  <i className="aw-dot error" />
+                  <span>{row.name}</span>
+                  <strong>{fmt(row.count)}</strong>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="aw-empty-note">4xx and 5xx error counts per endpoint appear here when failed requests are detected.</p>
+          )}
+          {api.errors.length > 0 && link("Review errors", () => onFilter?.("errors"))}
         </>
       );
     return (
       <>
         <div className="aw-value">
-          {recent.length
-            ? Math.round(
-                recent.reduce((sum, row) => sum + row.p50, 0) / recent.length,
-              ) + " ms"
-            : "—"}
-          <small>Mean p50 · p95 by endpoint</small>
+          {fmt(recent.length)}
+          <small>Recent endpoints · p95</small>
         </div>
-        <div className="aw-traces">
-          {recent.map((row, index) => (
-            <button
-              type="button"
-              key={`${row.id}-${index}`}
-              onClick={() => onEndpoint?.(row.id)}
-            >
-              <i
-                className={`aw-dot ${row.health === "errors" ? "error" : row.health === "slow" ? "warn" : ""}`}
-              />
-              <span>
-                <b>{row.name}</b>
-                <small>{row.service}</small>
-              </span>
-              <i className="aw-trace-bar">
-                <b
-                  style={{
-                    width: `${Math.min(100, (row.p95 / 500) * 100)}%`,
-                    background: index === 0 ? "#2563ff" : "#111",
-                  }}
+        {recent.length ? (
+          <div className="aw-traces">
+            {recent.map((row, index) => (
+              <button
+                type="button"
+                key={`${row.id}-${index}`}
+                onClick={() => onEndpoint?.(row.id)}
+              >
+                <i
+                  className={`aw-dot ${row.health === "errors" ? "error" : row.health === "slow" ? "warn" : ""}`}
                 />
-              </i>
-              <strong>{row.p95} ms</strong>
-            </button>
-          ))}
-        </div>
-        {link("Inspect endpoint snapshot", () => inspect('Endpoint snapshot',endpoints.map(row=>({label:row.name,value:`${fmt(row.requests)} requests / p95 ${row.p95} ms`})) ))}
+                <span>
+                  <b>{row.name}</b>
+                  <small>{row.service}</small>
+                </span>
+                <i className="aw-trace-bar">
+                  <b
+                    style={{
+                      width: `${Math.min(100, ((row.p95||0) / 500) * 100)}%`,
+                      background: index === 0 ? "#2563ff" : "#111",
+                    }}
+                  />
+                </i>
+                <strong>{row.p95} ms</strong>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="aw-card-empty">
+            <strong>No recent traces</strong>
+            <p>Incoming API endpoints and p95 response latencies will stream here as traffic arrives.</p>
+          </div>
+        )}
+        {(recent.length > 0 || endpoints.length > 0) && link("Inspect endpoint snapshot", () => inspect('Endpoint snapshot',endpoints.map(row=>({label:row.name,value:`${fmt(row.requests)} requests / p95 ${row.p95} ms`})) ))}
       </>
     );
   };

@@ -1,3 +1,5 @@
+import {useWorkspace,useProjectResource,periodQuery,type Metrics} from '../connected/workspace';
+import '../components/overview-systems.css';
 import { OverviewMetricDrawer } from '../components/OverviewMetricDrawer';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, Activity, Info } from 'lucide-react';
@@ -25,29 +27,12 @@ const OverviewRibbedArt = lazy(() => import('../components/OverviewRibbedArt'));
 const OverviewSystems = lazy(() => import('../components/OverviewSystems'));
 const compactNumber = new Intl.NumberFormat('en-US', { notation:'compact',maximumFractionDigits:0 });
 
-/** Deterministic 15-week activity field matching Curve's sample telemetry cadence. */
-function sampleActivityLevel(week: number, day: number) {
-  const s = Math.sin(week * 12.9898 + day * 78.233) * 43758.5453;
-  const r = s - Math.floor(s);
-  return day >= 5 ? Math.max(0, r - 0.45) * 1.35 : r;
-}
-
-const HEATMAP_WEEKS = 15;
-const activityValues = Array.from({ length: HEATMAP_WEEKS }, (_, w) =>
-  Array.from({ length: 7 }, (_, d) => sampleActivityLevel(w, d)),
-);
-
-const visitorBars = [42, 34, 28, 36, 46, 32, 38, 26, 44, 52, 68, 40, 35, 48, 30, 38, 44, 56, 36, 32, 46, 54, 64];
-const pageViewPills = [1040,1128,1265,1190,1382,1440,1234,1578,1496,1640,1428,1340,1675,1730,1580,1810,1692,1844,1780,1910,1860,2040];
-const apiTrend = [64, 52, 38, 44, 29, 74, 42, 36, 54, 46, 31, 49, 41, 35, 46, 58, 40, 72, 34, 44, 30, 56, 48, 66];
-
+const HEATMAP_WEEKS=15;
 const metricCards = [
   {
     name: 'Visitors',
     subtitle: 'Last 30 days',
-    value: '21,119',
     unit: '',
-    change: '+14.2%',
     caption: 'Unique web visitors',
     icon: UsersThree,
     view: 'Web Analytics' as const,
@@ -59,9 +44,7 @@ const metricCards = [
   {
     name: 'Page views',
     subtitle: 'Web properties',
-    value: '29,332',
     unit: 'views',
-    change: '+18.7%',
     caption: 'Across tracked pages',
     icon: Browsers,
     view: 'Web Analytics' as const,
@@ -73,10 +56,8 @@ const metricCards = [
   {
     name: 'API requests',
     subtitle: 'Last 30 days',
-    value: '274,971',
     unit: 'reqs',
-    change: '+22.9%',
-    caption: '99.2% success rate',
+    caption: 'Authenticated requests',
     icon: ArrowsLeftRight,
     view: 'API Analytics' as const,
     accent: '#d97706',
@@ -94,36 +75,40 @@ interface OverviewPageProps {
 export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
   const exportTheme=import.meta.env.DEV?new URLSearchParams(window.location.search).get('bannerTheme'):null;
   const bannerTheme:GrowthTheme=exportTheme==='frost'||exportTheme==='solar'?exportTheme:'ember';
-  const exportGrowth=import.meta.env.DEV?new URLSearchParams(window.location.search).get('bannerGrowth'):null;
-  const parsedGrowth=exportGrowth!==null?Number(exportGrowth):NaN;
-  const bannerGrowth=Number.isFinite(parsedGrowth)?Math.max(-99.9,Math.min(99.9,parsedGrowth)):18.7;
   const [detailCard,setDetailCard]=useState<number|null>(null);
   const [detailOpen,setDetailOpen]=useState(false);
-  const openDetail=(index:number)=>{setDetailCard(index);setDetailOpen(true);};
+  const openDetail=(index:number)=>{setDetailCard(index);setDetailOpen(true)};
   const page = useRef<HTMLDivElement>(null);
   const [period, setPeriod] = useState({ range:rollingPreviewRange(30), label:'1 month' });
-  const samples = useMemo(() => {
-    const anchor = new Date();
-    return [visitorBars,pageViewPills,apiTrend].map((profile,index) => makeOverviewPreview(profile,Number(metricCards[index].value.replaceAll(',','')),parseFloat(metricCards[index].change),anchor,index === 2));
-  }, []);
-  const readings = useMemo(() => samples.map(series => previewForRange(series,period.range)), [samples,period.range]);
-  const apiSparkline = useMemo(() => {
-    const observations = samples[2].filter(point => point.at >= period.range.from.getTime() && point.at <= period.range.to.getTime());
-    const bucketSize = Math.max(1, Math.ceil(observations.length / 240));
-    return Array.from({ length: Math.ceil(observations.length / bucketSize) }, (_, i) => {
-      const bucket = observations.slice(i * bucketSize, (i + 1) * bucketSize);
-      const label = new Date(bucket[0].at).toLocaleString('en-US', { month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'UTC' });
-      return { label:`${label} · UTC`,value:bucket.reduce((sum, point) => sum + point.value, 0) };
+
+  const {project}=useWorkspace();
+  const query=periodQuery(period.range,period.label);
+  const {data,error,refresh}=useProjectResource<Metrics>('overview?'+query,30000);
+  const {data:growth}=useProjectResource<{metrics:Record<string,{relativeChangePercent:number|null}>}>(
+    query.startsWith('days=')?'growth?'+query:null);
+  const bannerGrowth=growth?.metrics.pageviews?.relativeChangePercent;
+  const days=data?.series??[];
+  const readings=['visitors','pageviews','apiRequests'].map((key,index)=>{
+    const total=data?.metrics[key];
+    const points=index===0?[]:days.flatMap(day=>{
+      const value=index===1?day.web:day.api;
+      return value==null?[]:[{label:day.date,value}];
     });
-  }, [samples,period.range]);
+    return {hasData:total!=null,total:total??0,change:growth?.metrics[key]?.relativeChangePercent??null,points,cadence:'Daily' as const};
+  });
+  const counts=days.map(d=>d.web==null&&d.api==null?null:(d.api??0)+(d.web??0)).slice(-105);
+  const measured=counts.filter((n):n is number=>n!=null);
+  const maxCount=Math.max(1,...measured);
+  const cells=[...Array(105-counts.length).fill(null),...counts];
+  const activityValues=Array.from({length:15},(_,i)=>cells.slice(i*7,i*7+7).map(n=>(n??0)/maxCount));
+  const activeDays=measured.filter(n=>n>0).length;
+  const activeShare=measured.length?Math.round(activeDays/measured.length*100)+'%':'0%';
+  const samples=[...readings.map((reading,i)=>i===0?(reading.hasData?[{at:period.range.to.getTime(),value:reading.total}]:[]):reading.points.map(p=>({at:Math.max(period.range.from.getTime(),Date.parse(p.label)),value:p.value}))),
+    days.flatMap((d,i)=>counts[i]==null?[]:[{at:Math.max(period.range.from.getTime(),Date.parse(d.date)),value:counts[i]??0}])];
   const choosePeriod = (range:DateRange, preset?:string) => {
     if (!preset) { const end = new Date(range.to); end.setHours(23,59,59,999); range = { from:range.from,to:end }; }
     setPeriod({ range, label:preset ?? rangeLabel(range) });
   };
-  const [selectedActivity, setSelectedActivity] = useState<HeatCalendarSelection | null>(null);
-  const activeDays = activityValues.flat().filter(value => Math.round(value * 14) > 0).length;
-  const activeShare = Math.round(activeDays / (HEATMAP_WEEKS * 7) * 100);
-
   useEffect(() => {
     const banner = page.current?.querySelector<HTMLElement>('.overview-ribbed-banner');
     const subtitle = banner?.querySelector<HTMLElement>('.hero-subtitle');
@@ -163,14 +148,14 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
             <Suspense fallback={<div className="overview-ribbed-art" aria-hidden="true" />}>
               <OverviewRibbedArt theme={bannerTheme}/>
             </Suspense>
-            <GrowthDial theme={bannerTheme} value={bannerGrowth} />
+            <GrowthDial theme={bannerTheme} value={bannerGrowth??0} />
           </>
         }
       />
 
       <div className="overview-summary-heading">
         <span>
-          Performance <span title="Illustrative preview data; not live collection"><Info size={12} aria-label="Illustrative preview data"/></span>
+          Performance {project?.name}
         </span>
         <GlassDatePicker value={period.range} onChange={choosePeriod} label={period.label} quickSelect showIcon={false} className="overview-period-picker" presets={[{days:1,label:'24 hours'},{days:7,label:'7 days'},{days:30,label:'1 month'}]}/>
       </div>
@@ -179,7 +164,7 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
         {metricCards.map((card, cardIndex) => {
           const Icon = card.icon;
           const reading = readings[cardIndex];
-          const change = reading.change === null || !reading.hasData ? '—' : `${reading.change >= 0 ? '+' : ''}${Math.round(reading.change)}%`;
+          const change = reading.change === null || !reading.hasData ? '0%' : `${reading.change >= 0 ? '+' : ''}${Math.round(reading.change)}%`;
           return (
             <CornerFrame
               asChild
@@ -208,7 +193,7 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
                     </div>
                   </div>
                   <div className="overview-card-header-actions">
-                  <span className={`overview-card-change-value${reading.change !== null && reading.change < 0 ? ' is-negative' : ''}`} title={reading.change === null ? 'Not enough comparison data' : `${change} versus the previous equal period`}>{change}</span>
+                  <span className={`overview-card-change-value${reading.change !== null && reading.change < 0 ? ' is-negative' : ''}`} title={reading.change === null ? 'Not enough comparison data' : `${change} versus the previous equal period of completed UTC days`}>{change}</span>
                   <button
                     type="button"
                     className="overview-card-arrow"
@@ -225,16 +210,16 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
 
                 <div className="overview-card-reading">
                   <div className="overview-card-value-line">
-                    <strong title={reading.hasData ? reading.total.toLocaleString('en-US') : 'No observations in this range'}>{reading.hasData ? compactNumber.format(reading.total) : '—'}</strong>
+                    <strong title={reading.hasData ? reading.total.toLocaleString('en-US') : 'No observations in this range'}>{reading.hasData ? compactNumber.format(reading.total) : '0'}</strong>
                     <span>{card.unit}</span>
                   </div>
                   <p className="overview-card-caption">{card.caption}</p>
                 </div>
 
                 <div className="overview-card-visual">
-                  <MetricMiniChart key={`${period.range.from.getTime()}-${period.range.to.getTime()}`} variant={card.visual} points={cardIndex === 2 ? apiSparkline : reading.points} label={`${cardIndex === 2 ? 'Request volume' : reading.cadence} ${card.name.toLowerCase()}`} unit={cardIndex === 0 ? 'visitors' : cardIndex === 1 ? 'views' : 'requests'} color={card.badgeBg}/>
+                  <MetricMiniChart key={`${period.range.from.getTime()}-${period.range.to.getTime()}`} variant={card.visual} points={reading.points} label={`${cardIndex === 2 ? 'Request volume' : reading.cadence} ${card.name.toLowerCase()}`} unit={cardIndex === 0 ? 'visitors' : cardIndex === 1 ? 'views' : 'requests'} color={card.badgeBg}/>
                 </div>
-                <aside className={`overview-card-change${!reading.hasData || reading.change === null ? ' is-unavailable' : reading.change < 0 ? ' is-negative' : ''}`} aria-label={`${change} versus previous period, sample data`} title={reading.change === null ? 'Not enough comparison data for this range' : `${change} compared with the previous equal period (sample)`}>{reading.hasData && reading.change !== null && <svg className="overview-growth-arrow" width="23" height="29" viewBox="0 0 24 30" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={reading.change >= 0 ? 'M12 27V5M5 12l7-7 7 7' : 'M12 3v22M5 18l7 7 7-7'}/></svg>}</aside>
+                <aside className={`overview-card-change${!reading.hasData || reading.change === null ? ' is-unavailable' : reading.change < 0 ? ' is-negative' : ''}`} aria-label={`${change} versus previous period, completed UTC days`} title={reading.change === null ? 'Not enough comparison data for this range' : `${change} compared with the previous equal period of completed UTC days (completed UTC days)`}>{reading.hasData && reading.change !== null && <svg className="overview-growth-arrow" width="23" height="29" viewBox="0 0 24 30" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={reading.change >= 0 ? 'M12 27V5M5 12l7-7 7 7' : 'M12 3v22M5 18l7 7 7-7'}/></svg>}</aside>
               </article>
             </CornerFrame>
           );
@@ -263,10 +248,10 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
                 </span>
                 <div className="overview-card-titles">
                   <strong>Activity pulse</strong>
-                  <span>Last {HEATMAP_WEEKS} weeks</span>
+                  <span>{measured.length} measured days</span>
                 </div>
               </div>
-              <div className="overview-heatmap-actions"><span className="overview-activity-share" title={`${activeDays} of ${HEATMAP_WEEKS * 7} sample days with activity`} aria-label={`${activeShare}% of sample days have activity`}>{activeShare}%</span><button type="button" className="overview-card-arrow" aria-label="Open Evidence Room" onClick={() => openDetail(3)}><ArrowRight size={13}/></button></div>
+              <div className="overview-heatmap-actions"><span className="overview-activity-share" title={`${activeDays} of ${measured.length} measured days with activity`} aria-label={`${activeShare} of measured days have activity`}>{activeShare}</span><button type="button" className="overview-card-arrow" aria-label="Open Evidence Room" onClick={() => openDetail(3)}><ArrowRight size={13}/></button></div>
             </header>
 
             <div className="overview-heatmap-fit">
@@ -274,13 +259,13 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
                 compact
                 unit="events"
                 weeks={HEATMAP_WEEKS}
-                maxCount={14}
+                maxCount={maxCount}
                 values={activityValues}
-                onSelect={setSelectedActivity}
+
                 className="w-full"
               >
                 <HeatCalendarGrid>
-                  <HeatCalendarTooltip />
+
                 </HeatCalendarGrid>
                 <HeatCalendarLegend />
               </HeatCalendar>
@@ -288,13 +273,15 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
           </article>
         </CornerFrame>
       </section>
-      <Suspense fallback={<div className="overview-systems-loading" role="status">Loading activity…</div>}><OverviewSystems range={period.range} readings={readings} samples={samples} onNavigate={onNavigate} onRangeChange={choosePeriod}/></Suspense>
-      <AnalyticsInspector detail={selectedActivity ? { title:selectedActivity.dateLabel, context:'Activity pulse · Sample data', description:'Selected activity in the 15-week preview. This is a sample observation, not a live traffic claim.', values:[{label:'Events',value:selectedActivity.count.toLocaleString()},{label:'Week',value:String(selectedActivity.week + 1)},{label:'Active days in preview',value:`${activeDays} of ${HEATMAP_WEEKS * 7}`}] } : null} onClose={() => setSelectedActivity(null)}/>
+
+      {error&&<p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+      {!project&&<div className="overview-summary-heading"><button className="wu-button primary" onClick={()=>onAction?.('add-project')}>Create project</button></div>}
+      <Suspense fallback={null}><OverviewSystems snapshot={data} range={period.range} readings={readings} samples={samples} onNavigate={onNavigate} onRangeChange={choosePeriod}/></Suspense>
       {detailCard!==null&&<OverviewMetricDrawer key={detailCard} open={detailOpen} onOpenChange={setDetailOpen}
        name={detailCard===3?'Activity pulse':metricCards[detailCard].name}
        source={detailCard===3?'Workspace activity':detailCard===2?'API telemetry':'Website analytics'}
        icon={detailCard===3?<Activity size={24}/>:detailCard===0?<UsersThree size={24}/>:detailCard===1?<Browsers size={24}/>:<ArrowsLeftRight size={24}/>}
-       observations={detailCard===3?activityValues.flat().map((value,index)=>({at:period.range.to.getTime()-(104-index)*86400000,value:Math.round(value*14)})):samples[detailCard]}
+       observations={samples[detailCard]}
        range={period.range} pulse={detailCard===3} destination={detailCard===3?'Evidence Room':metricCards[detailCard].view}
        onExplore={()=>{setDetailOpen(false);onNavigate(detailCard===3?'Evidence Room':metricCards[detailCard].view);}}/>}
 

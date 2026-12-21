@@ -66,20 +66,20 @@ export function PagePerformanceTable({ data }: { data: PagePerformanceRow[] }) {
       },
       { id: 'page', accessorKey: 'title', header: 'Page', enableHiding: false,
         cell: ({ row: { original: page } }) => <button type="button" className="page-table-name page-table-open" aria-label={`Inspect ${page.title} page`} onClick={() => setDetail({ title: page.title, context: 'Page performance', description: page.path,
-          values: [{ label: 'Views', value: number(page.views) }, { label: 'Visitors', value: number(page.visitors) }, { label: 'Average time', value: `${Math.floor(page.seconds / 60)}m ${page.seconds % 60}s` }, { label: 'Bounce rate', value: `${page.bounce.toFixed(1)}%` }] })}>{page.title}</button>,
+          values: [{ label: 'Views', value: number(page.views) }, { label: 'Visitors', value: Number.isFinite(page.visitors)?number(page.visitors):"—" }, { label: 'Average time', value: Number.isFinite(page.seconds)?`${Math.floor(page.seconds / 60)}m ${page.seconds % 60}s`:"—" }, { label: 'Bounce rate', value: Number.isFinite(page.bounce)?`${page.bounce.toFixed(1)}%`:"—" }] })}>{page.title}</button>,
       },
       { accessorKey: 'views', header: 'Views', cell: ({ getValue }) => {
           const value = Number(getValue());
           return <div className="page-view-cell"><span>{number(value)}</span><span className="page-view-track" aria-hidden="true"><span style={{ '--view-share': `${value / maxViews * 100}%` } as CSSProperties} /></span></div>;
         },
       },
-      { accessorKey: 'visitors', header: 'Visitors', cell: ({ getValue }) => number(Number(getValue())) },
+      { accessorKey: 'visitors', header: 'Visitors', cell: ({ getValue }) => Number.isFinite(getValue())?number(Number(getValue())):"—" },
       { accessorKey: 'seconds', header: 'Avg. time', cell: ({ getValue }) => {
-          const seconds = Number(getValue());
+          const seconds = Number(getValue()); if(!Number.isFinite(seconds))return "—";
           return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
         },
       },
-      { accessorKey: 'bounce', header: 'Bounce rate', cell: ({ getValue }) => `${Number(getValue()).toFixed(1)}%` },
+      { accessorKey: 'bounce', header: 'Bounce rate', cell: ({ getValue }) => Number.isFinite(getValue())?Number(getValue()).toFixed(1)+"%":"—" },
     ];
   }, [data]);
   const table = useReactTable({
@@ -139,7 +139,7 @@ export function PagePerformanceTable({ data }: { data: PagePerformanceRow[] }) {
           </th>;
         })}</tr>)}</thead>
         <tbody>{table.getRowModel().rows.length === 0 ? <tr><td colSpan={table.getVisibleLeafColumns().length} className="page-table-empty">
-          <Inbox size={24} strokeWidth={1.5} /><strong>No matching pages</strong><span>Try a different page name.</span><button type="button" onClick={clearSearch}>Clear search</button>
+          <Inbox size={24} strokeWidth={1.5} /><strong>{data.length === 0 ? 'No pages recorded yet' : 'No matching pages'}</strong><span>{data.length === 0 ? 'Page views, unique visitors, and bounce rates will populate here once web tracking collects visits.' : 'Try a different page name.'}</span>{search && <button type="button" onClick={clearSearch}>Clear search</button>}
         </td></tr> : table.getRowModel().rows.map(row => <tr key={row.id}>{row.getVisibleCells().map(cell => <td key={cell.id}
           data-column={cell.column.id} data-numeric={cell.column.id !== 'page' && cell.column.id !== 'pageIcon' || undefined}>
           {flexRender(cell.column.columnDef.cell, cell.getContext())}

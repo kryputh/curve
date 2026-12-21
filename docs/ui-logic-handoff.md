@@ -1,8 +1,10 @@
 # UI connection handoff
 
-The owner controls `:layout`. This document maps existing logic to connection
-points; it does not authorize design changes. Development API: port 3001;
-normal development frontend: port 5173. Layout preview remains separately owned.
+Production builds use the owner's layout (`src/main.tsx`). Run `npm run dev:layout`
+on localhost:5174 with the isolated, unseeded API on 3002. This uses temporary
+storage. `npm run dev` on 5173 remains a separate test client on port 3001.
+The table inventories server capabilities. A route listed here does not by
+itself mean every control for it is present in the dashboard.
 
 Project-scoped paths below use `/api/projects/:id` as their base.
 
@@ -69,9 +71,9 @@ required for real acceptance. Without it, acceptance explicitly returns 503;
 client-supplied email is not identity proof. GitHub/Slack/Datadog logic now exists;
 real use requires provider-issued credentials and a server encryption key.
 Slack delivery is explicit, not an automatic inbox subscription. Server-generated
-PDF is unavailable; use printable HTML.
+PDF is unavailable; the report reader exports PDF in the browser.
 
-Owner UI is not connected by this logic work. Final combined backend
+Historical combined backend
 verification passed237/237 across53 files with unchanged source. Fixtures and
 compatible temporary stores were used; this is not a live Umami/provider,
 production scale or hosted-service verification claim. See the logic ledger

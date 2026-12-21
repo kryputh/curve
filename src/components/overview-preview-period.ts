@@ -52,7 +52,7 @@ export function previewForRange(observations: PreviewObservation[], range: DateR
   const previous = observations.filter(point => point.at >= from - span && point.at < from);
   const total = selected.reduce((sum, point) => sum + point.value, 0);
   const prior = previous.reduce((sum, point) => sum + point.value, 0);
-  const hasComparison = from - span >= observations[0].at - hour && prior > 0;
+  const hasComparison = observations.length>0 && from - span >= observations[0].at - hour && prior > 0;
   const buckets = new Map<number, PreviewObservation[]>();
   selected.forEach(point => { const index = Math.floor((point.at - from) / size); buckets.set(index, [...(buckets.get(index) ?? []), point]); });
   const points: MetricChartPoint[] = [...buckets.values()].map(bucket => {

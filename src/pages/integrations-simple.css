@@ -21,3 +21,467 @@
 @media(max-width:920px){.integration-mesh-area{flex-direction:column;gap:16px}.integration-mesh-copy{max-width:260px;text-align:center}}
 @media(max-width:860px){.simple-integration-catalogue{grid-template-columns:minmax(0,1fr)}.simple-integration-card{justify-self:center}.integration-mesh-area{padding:20px 0}}
 .integrations-view .simple-integration-row .integration-coming-soon{gap:4px;padding:0 6px;font-size:10px;line-height:14px;color:#384049;background:#f5f6f7;border-color:#e1e4e7;opacity:1;cursor:not-allowed}
+
+/* Open blank-canvas integration setup */
+.iflow-open-layout{
+  display:grid;
+  grid-template-columns:236px minmax(0,1fr);
+  align-items:stretch;
+  min-height:332px;
+  padding-top:4px;
+}
+
+.iflow-bare-logo-zone{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 16px 8px 4px;
+}
+
+/* 2/3/2 leveled tile mesh that dissolves at its outer edges like IntegrationBannerTiles */
+.iflow-leveled-mesh{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px;
+  mask-image:radial-gradient(ellipse 68% 68% at center, #000 46%, transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 68% 68% at center, #000 46%, transparent 80%);
+}
+
+.iflow-leveled-mesh::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  backdrop-filter:blur(1.5px);
+  -webkit-backdrop-filter:blur(1.5px);
+  mask-image:radial-gradient(ellipse 68% 68% at center, transparent 36%, rgba(0,0,0,.55) 68%, #000 90%);
+  -webkit-mask-image:radial-gradient(ellipse 68% 68% at center, transparent 36%, rgba(0,0,0,.55) 68%, #000 90%);
+}
+
+.iflow-leveled-row{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+}
+
+.iflow-leveled-tile{
+  display:grid;
+  place-items:center;
+  width:56px;
+  height:56px;
+  border-radius:13px;
+  corner-shape:squircle;
+  border:1px solid rgba(16,39,29,.12);
+  background:rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+}
+
+.iflow-leveled-tile.is-center{
+  position:relative;
+  z-index:2;
+  width:62px;
+  height:62px;
+  margin:-3px;
+  border-radius:15px;
+  background:#ffffff;
+  border:1px solid rgba(21,128,61,.26);
+  box-shadow:
+    0 10px 26px -10px rgba(16,39,29,.18),
+    0 0 24px rgba(21,128,61,.09),
+    inset 0 1px 0 #ffffff;
+}
+
+.iflow-bare-logo{
+  width:34px;
+  height:34px;
+  object-fit:contain;
+  display:block;
+}
+.iflow-bare-logo.is-web{
+  color:#2563eb;
+}
+
+.iflow-process-zone{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  padding:4px 4px 4px 16px;
+  color:#000000;
+}
+
+.iflow-stepper-root{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+}
+
+.iflow-process-head{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  margin-bottom:6px;
+}
+
+/* Horizontal ReUI Stepper anchored at top-right */
+.iflow-horizontal-stepper[data-slot="stepper-nav"]{
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  width:auto !important;
+  max-width:100%;
+  gap:6px;
+}
+
+.iflow-hstep-item[data-slot="stepper-item"]{
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  flex:0 0 auto !important;
+  gap:6px;
+}
+
+.iflow-hstep-trigger[data-slot="stepper-trigger"]{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:3px 6px 3px 3px;
+  border-radius:999px;
+  background:transparent;
+  border:0;
+  cursor:pointer;
+  transition:background-color 150ms;
+}
+
+.iflow-hstep-trigger[data-slot="stepper-trigger"]:hover{
+  background:rgba(0,0,0,.045);
+}
+
+.iflow-hstep-indicator[data-slot="stepper-indicator"]{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:25px;
+  height:25px;
+  border-radius:999px;
+  flex-shrink:0;
+  background:#e8eee9;
+  border:1px solid #cbd5ce;
+  color:#000000;
+  font-size:11.5px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  transition:background-color 200ms,border-color 200ms,color 200ms;
+}
+
+.iflow-hstep-indicator[data-slot="stepper-indicator"][data-state="active"]{
+  background:#000000;
+  border-color:#000000;
+  color:#ffffff;
+}
+
+.iflow-hstep-indicator[data-slot="stepper-indicator"][data-state="completed"]{
+  background:#15803d;
+  border-color:#15803d;
+  color:#ffffff;
+}
+
+.iflow-hstep-title[data-slot="stepper-title"]{
+  margin:0;
+  font-size:12.5px;
+  font-weight:560;
+  line-height:1;
+  color:#000000;
+  white-space:nowrap;
+}
+
+.iflow-hstep-title[data-slot="stepper-title"][data-state="active"]{
+  font-weight:700;
+}
+
+.iflow-hstep-sep[data-slot="stepper-separator"]{
+  width:68px;
+  height:2px;
+  flex:0 1 68px !important;
+  min-width:36px;
+  margin:0 6px;
+  border-radius:999px;
+  background:#d2dcd5;
+  transition:background-color 220ms;
+}
+
+.iflow-hstep-item[data-state="completed"] .iflow-hstep-sep[data-slot="stepper-separator"]{
+  background:#15803d;
+}
+
+.iflow-panel-body{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+
+/* Shifted-down content zone across Install, Initialize, Configure */
+.iflow-step-shifted,
+.iflow-panel-body.is-shifted{
+  padding-top:34px;
+}
+
+.iflow-panel-body h3{
+  margin:0 0 14px;
+  font-size:17.5px;
+  font-weight:650;
+  letter-spacing:-.025em;
+  color:#000000;
+}
+
+.iflow-one-line{
+  margin:-6px 0 14px !important;
+  font-size:12.5px;
+  line-height:1.45;
+  color:#000000;
+  white-space:nowrap;
+}
+
+/* Install row: short Geist snippet on left + AI agent selector right beside it */
+.iflow-install-bar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+/* Geist Snippet (@shugar/components/snippet) */
+.geist-snippet{
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  width:fit-content;
+  max-width:100%;
+  min-height:40px;
+  padding:6px 8px 6px 14px;
+  border:1px solid #d5ddd8;
+  border-radius:6px;
+  background:#ffffff;
+  color:#000000;
+}
+
+.geist-snippet.is-multiline{
+  align-items:flex-start;
+  padding-top:10px;
+  padding-bottom:10px;
+}
+
+.geist-snippet-pre{
+  margin:0;
+  font:12.5px/1.55 "Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:#000000;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  user-select:text;
+}
+
+.geist-snippet-prefix{
+  user-select:none;
+  color:#000000;
+  font-weight:600;
+}
+
+.geist-snippet-copy{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  flex:none;
+  border:0;
+  border-radius:5px;
+  background:transparent;
+  color:#000000;
+  cursor:pointer;
+  transition:background-color 140ms,color 140ms;
+}
+
+.geist-snippet-copy:hover{
+  background:#eef3ef;
+}
+
+.geist-snippet-copy.is-copied{
+  color:#15803d;
+  background:#e8f6e0;
+}
+
+.iflow-short-snippet{
+  min-width:300px;
+  max-width:420px;
+}
+
+.iflow-prompt-snippet{
+  width:520px;
+  max-width:100%;
+}
+
+.iflow-env-snippet{
+  min-width:360px;
+  max-width:540px;
+}
+
+/* Codex / Claude / Gemini selector strip on the right */
+.iflow-agent-strip{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px;
+  border:1px solid #d5ddd8;
+  border-radius:6px;
+  background:#ffffff;
+}
+
+.iflow-agent-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:32px;
+  padding:0 11px;
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  color:#000000;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background-color 140ms,color 140ms;
+}
+
+.iflow-agent-chip:hover{
+  background:#eef3ef;
+}
+
+.iflow-agent-chip.is-active{
+  background:#000000;
+  color:#ffffff;
+}
+
+/* Verify page: centered title + Check for data button above the bottom bar */
+.iflow-verify-stage[data-slot="stepper-content"]{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:12px;
+  padding:38px 0 18px;
+}
+
+.iflow-verify-stage h3{
+  margin:0;
+}
+
+.iflow-check-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  height:36px;
+  padding:0 18px;
+  border-radius:0;
+  border:1px solid #000000;
+  background:#000000;
+  color:#ffffff;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background-color 140ms;
+}
+
+.iflow-check-btn svg{
+  color:#c3e648;
+}
+
+.iflow-check-btn:hover:not(:disabled){
+  background:#10271d;
+}
+
+.iflow-details{
+  margin-top:10px;
+  padding:8px 12px;
+  width:fit-content;
+  max-width:540px;
+  border:1px solid #d8e0db;
+  border-radius:6px;
+  background:#ffffff;
+}
+.iflow-details summary{cursor:pointer;font-size:12px;font-weight:600;color:#000000}
+.iflow-key-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* Bottom navigation bar: square-corner Previous / Next buttons consistently anchored at bottom */
+.iflow-stage-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:auto;
+  padding-top:12px;
+  border-top:1px solid #dde4df;
+}
+
+.iflow-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  height:34px;
+  padding:0 16px;
+  border-radius:0 !important;
+  corner-shape:square;
+  border:1px solid #c6d0c9;
+  background:#ffffff;
+  color:#000000;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background-color 140ms,border-color 140ms;
+}
+
+.iflow-btn:hover:not(:disabled){
+  background:#eef3ef;
+  border-color:#000000;
+}
+
+.iflow-btn.is-primary{
+  background:#000000;
+  border-color:#000000;
+  color:#ffffff;
+}
+
+.iflow-btn.is-primary svg{
+  color:#c3e648;
+}
+
+.iflow-btn.is-primary:hover:not(:disabled){
+  background:#10271d;
+}
+
+.iflow-btn.is-danger{
+  border-color:#fecaca;
+  color:#dc2626;
+  background:#fef2f2;
+}
+
+.iflow-btn:disabled{
+  opacity:.5;
+  cursor:default;
+}
+
+@media(max-width:860px){
+  .iflow-open-layout{grid-template-columns:1fr}
+  .iflow-bare-logo-zone{padding:10px 0}
+  .iflow-process-head{justify-content:flex-start;overflow-x:auto}
+  .iflow-process-zone{padding:8px 0 4px}
+  .iflow-one-line{white-space:normal}
+}

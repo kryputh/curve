@@ -19,7 +19,7 @@ export function ReportHeader({tab=0}:{tab?:number}){
     heading={{label:'Reports',title:['Report studio','Saved reports','Scheduled reports'][tab],
       subtitle:['Choose your sources and shape the report as you go.','Reopen, edit or download a saved snapshot.','Manage recurring reports and upcoming runs.'][tab]}}/>;
 }
-export function ReportInbox({studio,start,onStart}:{studio:Studio;start?:boolean;onStart?:()=>void}){
+export function ReportInbox({studio,start,onStart,layout=false}:{studio:Studio;layout?:boolean;start?:boolean;onStart?:()=>void}){
   const [tab,setTab]=useState(0);
   const [items,setItems]=useState<Entry[]>([]);
   const [selected,setSelected]=useState('');
@@ -141,13 +141,13 @@ export function ReportInbox({studio,start,onStart}:{studio:Studio;start?:boolean
     <button disabled={busy} className="ri-button ri-primary">Save schedule</button>
   </form>:<p>This preview has no scheduler. Open a connected project to schedule a report.</p>;
   return <>
-    {studio.sample?<ReportHeader tab={tab}/>:<CurveFeedback/>}
+    {layout||studio.sample?<ReportHeader tab={tab}/>:<CurveFeedback/>}
     <div className="ri" aria-busy={busy||loading}>
     <div className="ri-nav"><BoardTabs label="Report views">{tabs.map((name,i)=><button key={name} disabled={busy} role="tab" className={i===tab?'active':''} aria-selected={i===tab} onClick={()=>changeTab(i)}>{name}</button>)}</BoardTabs>
       {tab!==0&&canGenerate&&<button className="ri-button ri-primary" onClick={()=>open('generate')}><Plus/>New report</button>}
     </div>
     {!panel&&error&&<div className="ri-message">{message}<button onClick={()=>{if(!items.length)reload(n=>n+1);setError('')}}>{items.length?'Dismiss':'Retry'}</button></div>}
-    {tab!==0?<ReportTables scheduled={tab===2} schedules={schedules} items={items.filter(r=>r.origin!=='preview')} editable={studio.editable}
+    {tab!==0?<ReportTables scheduled={tab===2} schedules={schedules} items={items.filter(r=>r.origin!=='preview')} editable={studio.editable||!studio.name}
       onView={r=>{setTab(0);select(r)}} onDownload={pdf}
       onEdit={r=>{open('generate');setDraft(scheduleDraft(r.document))}}
       onShare={r=>perform(async()=>{const link=new URL(location.href);link.searchParams.set('report',r.id);await navigator.clipboard.writeText(link.href);setNotice('Report link copied. Access is required.')})}
@@ -172,7 +172,23 @@ export function ReportInbox({studio,start,onStart}:{studio:Studio;start?:boolean
           {r.origin!=='manual'&&<em>{r.origin==='scheduled'?'Scheduled':'Unsaved'}</em>}</span>
         </button>)}
         {offset!=null&&<button className="ri-button" onClick={()=>perform(async()=>{const page=await studio.list(offset);setItems(old=>[...old,...page.items]);setOffset(page.next)})}>Load more</button>}</div>
-        {!list.length&&<p>{loading?'Loading reports…':canGenerate?'Choose your dates and sources to get started.':'No reports available.'}</p>}
+        {!list.length&&(
+          <div className="ri-aside-empty">
+            <div className="ri-aside-skeleton" aria-hidden="true">
+              {[0,1,2].map(index=>(
+                <div className="ri-ghost-row" key={index}>
+                  <span className="ri-ghost-icon"><FileText size={14} strokeWidth={1.75}/></span>
+                  <span className="ri-ghost-lines">
+                    <i/>
+                    <b/>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <h3>{loading?'Loading reports':'No reports available'}</h3>
+            <p>{loading?'Checking for saved snapshots and schedules…':canGenerate?'Choose dates and sources to generate a report.':'Reports generated for this project will appear here.'}</p>
+          </div>
+        )}
       </aside>
       <article ref={reader} tabIndex={-1} className="ri-reader" aria-label="Report reader">
         {doc&&current?<><button className="ri-back ri-button" onClick={()=>setReader(false)}><ArrowLeft/>Back to reports</button>

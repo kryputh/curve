@@ -1,0 +1,129 @@
+.glide-pill-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 9999px;
+  border: 1px solid #d4ddd7;
+  background: #edf2ee;
+  padding: 4px;
+  scrollbar-width: none;
+}
+
+.glide-pill-track::-webkit-scrollbar {
+  display: none;
+}
+
+.glide-pill-track.is-sm {
+  padding: 3px;
+}
+
+.glide-pill-hover {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: block;
+  width: 0;
+  height: 0;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.065);
+  opacity: 0;
+  transition:
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    width 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    height 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms ease;
+}
+
+.glide-pill-hover[data-visible] {
+  opacity: 1;
+}
+
+.glide-pill-indicator {
+  pointer-events: none;
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 0;
+  display: block;
+  width: 0;
+  border-radius: 9999px;
+  background: #000000;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  opacity: 0;
+  transition:
+    transform 360ms cubic-bezier(0.32, 0.72, 0, 1),
+    width 360ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms ease;
+}
+
+.glide-pill-track.is-sm .glide-pill-indicator {
+  top: 3px;
+  bottom: 3px;
+}
+
+.glide-pill-indicator[data-visible] {
+  opacity: 1;
+}
+
+.glide-pill-btn {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #000000;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glide-pill-track.is-sm .glide-pill-btn {
+  height: 26px;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+.glide-pill-btn:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 1px;
+}
+
+.glide-pill-btn[data-selected] {
+  color: #ffffff;
+}
+
+.glide-pill-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.glide-pill-icon.is-done {
+  color: #15803d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide-pill-hover,
+  .glide-pill-indicator {
+    transition: opacity 150ms ease;
+  }
+}

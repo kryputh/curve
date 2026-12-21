@@ -1,3 +1,5 @@
+import {api} from '../connected/api';
+import {useWorkspace,useProjectResource} from '../connected/workspace';
 import { createPortal } from "react-dom";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Bell, Check, X } from 'lucide-react';
@@ -17,9 +19,17 @@ const initialNotifications: WorkspaceNotification[] = [
 type NotificationContextValue = { notifications: WorkspaceNotification[]; markRead: (id?: string) => void; onNavigate: (view: AppView) => void };
 export const NotificationContext = createContext<NotificationContextValue | null>(null);
 export function WorkspaceNotificationsProvider({ children, onNavigate }: { children: ReactNode; onNavigate: (view: AppView) => void }) {
-  const [storedNotifications, setStoredNotifications] = useBrowserState<StoredNotification[]>('curve.ui.notifications.v1', initialNotifications);
-  const notifications = useMemo<WorkspaceNotification[]>(() => storedNotifications.map(item => ({ ...item, category: item.category ?? 'activity', group: item.group ?? 'workspace', title: item.title ?? 'Workspace notification', description: item.description ?? item.body ?? '', timestamp: item.timestamp ?? 'Earlier', unread: typeof item.unread === 'boolean' ? item.unread : item.read !== true } as WorkspaceNotification)), [storedNotifications]);
-  const markRead = (id?: string) => setStoredNotifications(current => current.map(item => !id || item.id === id ? { ...item, unread: false, read: true } : item));
+  const [storedNotifications, setStoredNotifications] = useState<StoredNotification[]>([]);
+  const local = useMemo<WorkspaceNotification[]>(() => storedNotifications.map(item => ({ ...item, category: item.category ?? 'activity', group: item.group ?? 'workspace', title: item.title ?? 'Workspace notification', description: item.description ?? item.body ?? '', timestamp: item.timestamp ?? 'Earlier', unread: typeof item.unread === 'boolean' ? item.unread : item.read !== true } as WorkspaceNotification)), [storedNotifications]);
+  const {project}=useWorkspace();
+  const feed=useProjectResource<{items:{id:string;title:string;description:string;createdAt:string;read:boolean;view:AppView}[]}>('notifications',30000);
+  const notifications:WorkspaceNotification[]=[...local,...(feed.data?.items??[]).map(item=>({...item,timestamp:new Date(item.createdAt).toLocaleDateString(),unread:!item.read,group:'workspace' as const,category:'activity' as const,status:'information' as const,actions:[{id:'open',label:'Open'}]}))];
+  const markRead = (id?:string)=>{
+    if(project&&(!id||feed.data?.items.some(n=>n.id===id))){
+      void api('/api/projects/'+project.id+'/notifications/'+(id?encodeURIComponent(id)+'/read':'read-all'),{method:'POST'}).then(feed.refresh).catch(()=>emitCurveNotice({kind:'error',title:'Could not mark notification read'}));
+    }
+    setStoredNotifications(current => current.map(item => !id || item.id === id ? { ...item, unread: false, read: true } : item));
+  };
   useEffect(() => { const onNotice = (event: Event) => { const notice = (event as CustomEvent<CurveNotice>).detail; if (!notice?.title) return; const id = `notice-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; const status: NotificationCenterItem['status'] = notice.kind === 'info' ? 'information' : notice.kind === 'warning' ? 'neutral' : notice.kind; setStoredNotifications(current => [{ id, category: 'activity' as const, group: 'feedback', title: notice.title, description: notice.description ?? '', timestamp: 'Just now', status, unread: true }, ...current].slice(0, 30)); }; window.addEventListener('curve:notice', onNotice); return () => window.removeEventListener('curve:notice', onNotice); }, [setStoredNotifications]);
   return <NotificationContext.Provider value={{ notifications, markRead, onNavigate }}>{children}</NotificationContext.Provider>;
 }

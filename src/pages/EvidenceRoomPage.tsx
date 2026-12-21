@@ -1,3 +1,5 @@
+import {useWorkspace,useProjectResource} from '../connected/workspace';
+import {api} from '../connected/api';
 import { BoardTabs, CommandSearch } from '../components/BoardUIControls';
 import { useMemo, useState } from 'react';
 import { Activity, AlertTriangle, BarChart2, Check, Clock, Code2, Download, Eye, FileText, Globe2, Layers3, Pencil, Search, Share2, ShieldCheck, Trash2, Users, X, Zap } from 'lucide-react';
@@ -10,7 +12,7 @@ import { EvidenceGlassFolder } from '../components/records/EvidenceGlassFolder';
 import { csvText, displayDate, downloadRecord, readEvidenceFile, removeEvidenceFile, useRecordStorage } from '../components/records/record-utils';
 import './records-workspace.css';
 
-type Evidence = { id: string; title: string; type: string; source: string; confidence: number | null; date: string; notes: string; status: string; filename?: string; size?: number; history: string[] };
+type Evidence = { version?:number; id: string; title: string; type: string; source: string; confidence: number | null; date: string; notes: string; status: string; filename?: string; size?: number; history: string[] };
 const evidenceTabs = [
   { name: 'All evidence', icon: Layers3 },
   { name: 'Reports', icon: FileText },
@@ -55,7 +57,17 @@ function EvidenceIcon({ type, size = 17, color }: { type: string; size?: number;
 }
 
 export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => void }) {
-  const [records, setRecords] = useRecordStorage<Evidence[]>('curve.ui.evidence.v2', initialEvidence);
+  const {project}=useWorkspace();
+  const {data,refresh,error:loadError}=useProjectResource<{items:(Evidence & {createdAt:string})[]}>('evidence-items?limit=50');
+  const records=useMemo(()=>data?.items.map(item=>({...item,date:item.createdAt,status:'Uploaded',history:['Uploaded '+displayDate(item.createdAt)]}))??[],[data]);
+  const resource=(record:Evidence)=>'/api/projects/'+project?.id+'/evidence-items/'+encodeURIComponent(record.id);
+  async function change(record:Evidence,title?:string){
+    try{
+      await api(resource(record),{method:title?'PATCH':'DELETE',body:JSON.stringify({expectedVersion:record.version,title})});
+      if(!title&&selectedId===record.id)setSelectedId('');
+      refresh();close();setFeedback(title?'Evidence renamed.':'Evidence deleted.');
+    }catch(e){setError((e as Error).message)}
+  }
   const displayRecords = useMemo(
     () => records.map((r) => (r.id === 'monthly-usage' && r.title === 'Monthly Usage Report' ? { ...r, title: 'Evidence Report' } : r)),
     [records],
@@ -77,15 +89,14 @@ export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => 
   const reset = () => { setTab('All evidence'); setQuery(''); setRange(lastDays(3650)); };
   const open = (mode: NonNullable<typeof dialog>['mode'], record?: Evidence) => { setError(''); setDialog({ mode, record }); };
   const close = () => { setDialog(null); setError(''); };
-  async function download(record: Evidence) {
-    if (record.filename) {
-      try { const file = await readEvidenceFile(record.id); if (file) { downloadRecord(record.filename, file); setFeedback(`Downloaded ${record.filename}`); return; } } catch { /* Keep the metadata available if original storage is unavailable. */ }
-      setFeedback('Original file unavailable. Downloading its metadata snapshot.');
-    }
-    if (record.type === 'Data export' && record.status === 'Sample') downloadRecord(`${record.title}.csv`, csvText([['Metric', 'Value', 'Dataset'], ...metrics.map(metric => [metric.label, metric.value, 'Sample'])]), 'text/csv;charset=utf-8');
-    else downloadRecord(`${record.title}.json`, JSON.stringify({ ...record, dataset: record.status === 'Sample' ? 'Sample data; not live verification' : 'User-uploaded document; not independently verified', metrics: record.status === 'Sample' ? Object.fromEntries(metrics.map(m => [m.label, m.value])) : undefined }, null, 2), 'application/json');
+  async function download(record:Evidence){
+    try{
+      const response=await fetch(resource(record)+'/content');
+      if(!response.ok)throw new Error('Could not download this evidence.');
+      downloadRecord(record.filename??record.title,await response.blob());
+    }catch(e){setFeedback((e as Error).message)}
   }
-  const shareUrl = (record: Evidence) => { const url = new URL(location.href); url.hash = 'evidence-room'; url.searchParams.set('evidence', record.id); return url.href; };
+  const shareUrl = (record: Evidence) => { const url = new URL(location.href); url.hash = 'evidence-room'; if(project)url.searchParams.set('project',project.id); url.searchParams.set('evidence', record.id); return url.href; };
   const swipeItems: SwipeableListItem[] = useMemo(
     () =>
       filtered.map((record) => {
@@ -202,6 +213,7 @@ export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => 
         )}
       </CommandSearch>
     </div>
+    {loadError&&<p role="alert">{loadError}</p>}
     {feedback && <div className="records-feedback" role="status"><span>{feedback}</span><button className="records-icon-button" aria-label="Dismiss notification" onClick={() => setFeedback('')}><X size={13}/></button></div>}
     <div className="records-layout" data-filters={false} data-detail={!!selected}>
       <section className="records-panel" aria-label="Evidence list">
@@ -214,8 +226,11 @@ export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => 
             items={swipeItems}
             actionWidth={48}
             classNames={{
-              root: "gap-2",
-              title: "text-[13.5px] font-medium tracking-[-0.01em] text-black leading-snug",
+              root: "gap-2.5",
+              surface: "px-3.5 py-2.5",
+              leading: "h-[34px] w-[34px]",
+              title: "text-[13.5px] font-semibold tracking-[-0.01em] text-black leading-snug",
+              description: "mt-0.5 leading-tight",
             }}
             onItemClick={(item) => {
               setSelectedId(item.id);
@@ -238,16 +253,17 @@ export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => 
                 </span>
                 <div>
                   <h2>{selected.title}</h2>
-                  <p>
-                    {selected.status === 'Sample'
-                      ? 'Sample evidence · Aggregated web and API metrics'
-                      : `${selected.filename} · ${((selected.size ?? 0) / 1024).toFixed(1)} KB`}
-                  </p>
+                  {selected.status !== 'Sample' && selected.filename && (
+                    <p>{`${selected.filename} · ${((selected.size ?? 0) / 1024).toFixed(1)} KB`}</p>
+                  )}
                 </div>
               </div>
               <div className="inspector-header-actions">
                 <button className="records-button inspector-download-btn" onClick={() => void download(selected)}>
                   <Download size={12} />Download
+                </button>
+                <button className="records-button inspector-download-btn" onClick={() => open('share', selected)}>
+                  <Share2 size={12} />Share
                 </button>
                 <button className="records-icon-button" aria-label="Close evidence details" onClick={() => setSelectedId('')}>
                   <X size={14} />
@@ -391,9 +407,6 @@ export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => 
               <button className="records-button primary" onClick={() => open('view', selected)}>
                 <Eye size={13} />View document
               </button>
-              <button className="records-button" onClick={() => open('share', selected)}>
-                <Share2 size={13} />Share
-              </button>
             </footer>
           </section>
         );
@@ -401,9 +414,9 @@ export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => 
     </div>
     {dialog && <RecordsDialog title={dialog.mode === 'view' ? 'Evidence document' : dialog.mode === 'share' ? 'Share evidence' : dialog.mode === 'rename' ? 'Rename evidence' : 'Delete evidence'} onClose={close} wide={dialog.mode === 'view'}>
       {dialog.mode === 'view' && dialog.record && <><article className="records-document"><div className="records-document-brand">curve.</div><h2>{dialog.record.title}</h2><p>{dialog.record.notes || 'No description added.'}</p><dl className="records-facts"><div><dt>Added</dt><dd>{displayDate(dialog.record.date)}</dd></div><div><dt>Type</dt><dd>{dialog.record.type}</dd></div><div><dt>Source</dt><dd>{dialog.record.source}</dd></div><div><dt>Status</dt><dd>{dialog.record.status}</dd></div></dl>{dialog.record.status === 'Sample' ? metricTable : <EvidenceFilePreview id={dialog.record.id}/>}<p className="records-note">{dialog.record.filename ? `Attached original: ${dialog.record.filename}. Download to inspect the original file.` : 'Illustrative sample data, not independently verified usage.'}</p></article><div className="records-dialog-actions"><button className="records-button primary" onClick={() => void download(dialog.record!)}><Download size={13}/>Download {dialog.record.filename ? 'original' : 'snapshot'}</button></div></>}
-      {dialog.mode === 'share' && dialog.record && <><p>Open this evidence in the same browser workspace. Locally saved documents are not published by sharing this link.</p><label className="records-share-link"><input readOnly aria-label="Evidence link" value={shareUrl(dialog.record)}/><button className="records-button primary" onClick={async () => { try { await navigator.clipboard.writeText(shareUrl(dialog.record!)); setFeedback('Evidence link copied.'); close(); } catch { setError('Select and copy the link above.'); } }}>Copy link</button></label>{error && <p role="alert">{error}</p>}</>}
-      {dialog.mode === 'rename' && dialog.record && <form onSubmit={event => { event.preventDefault(); const title = String(new FormData(event.currentTarget).get('title')).trim(); if (!title) return; setRecords(items => items.map(record => record.id === dialog.record!.id ? { ...record, title, history: [...record.history, 'Document renamed'] } : record)); close(); setFeedback('Evidence renamed.'); }}><label>Document title<input name="title" defaultValue={dialog.record.title} required maxLength={120}/></label><div className="records-dialog-actions"><button type="button" className="records-button" onClick={close}>Cancel</button><button className="records-button primary"><Check size={13}/>Save name</button></div></form>}
-      {dialog.mode === 'delete' && dialog.record && <><p>Delete <strong>{dialog.record.title}</strong> and its locally stored file? This cannot be undone.</p><div className="records-dialog-actions"><button className="records-button" onClick={close}>Cancel</button><button className="records-button primary" onClick={async () => { try { if (dialog.record!.filename) await removeEvidenceFile(dialog.record!.id); setRecords(items => items.filter(record => record.id !== dialog.record!.id)); if (selectedId === dialog.record!.id) setSelectedId(''); setFeedback('Evidence deleted.'); close(); } catch { setError('Could not delete the stored file. Try again.'); } }}><Trash2 size={13}/>Delete evidence</button></div>{error && <p role="alert">{error}</p>}</>}
+      {dialog.mode === 'share' && dialog.record && <><p>Only members with access to this project can open this link.</p><label className="records-share-link"><input readOnly aria-label="Evidence link" value={shareUrl(dialog.record)}/><button className="records-button primary" onClick={async () => { try { await navigator.clipboard.writeText(shareUrl(dialog.record!)); setFeedback('Evidence link copied.'); close(); } catch { setError('Select and copy the link above.'); } }}>Copy link</button></label>{error && <p role="alert">{error}</p>}</>}
+      {dialog.mode === 'rename' && dialog.record && <form onSubmit={event => { event.preventDefault(); const title = String(new FormData(event.currentTarget).get('title')).trim(); if (!title) return; void change(dialog.record!,title); }}><label>Document title<input name="title" defaultValue={dialog.record.title} required maxLength={120}/></label><div className="records-dialog-actions"><button type="button" className="records-button" onClick={close}>Cancel</button><button className="records-button primary"><Check size={13}/>Save name</button></div></form>}
+      {dialog.mode === 'delete' && dialog.record && <><p>Delete <strong>{dialog.record.title}</strong> and its stored file? This cannot be undone.</p><div className="records-dialog-actions"><button className="records-button" onClick={close}>Cancel</button><button className="records-button primary" onClick={async () => { await change(dialog.record!); }}><Trash2 size={13}/>Delete evidence</button></div>{error && <p role="alert">{error}</p>}</>}
     </RecordsDialog>}
   </div>;
 }

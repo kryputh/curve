@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig(({mode}) => {
+export default defineConfig(({mode,command}) => {
   const layout = mode === 'layout';
   const api = layout ? 'http://127.0.0.1:3002' : 'http://127.0.0.1:3001';
   return {
@@ -13,7 +13,7 @@ export default defineConfig(({mode}) => {
         transformIndexHtml: {
           order: 'pre',
           handler(html) {
-            return layout ? html : html.replace('src="/src/main.tsx"', 'src="/src/dev/main.tsx"');
+            return layout || command === 'build' ? html : html.replace('src="/src/main.tsx"', 'src="/src/dev/main.tsx"');
           },
         },
       },

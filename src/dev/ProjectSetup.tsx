@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, Copy, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
-import { api, type Project } from './DevelopmentApp';
+import {api} from "../connected/api";
+import { type Project } from './DevelopmentApp';
 import { ProjectSteps,type ProjectInput } from '../components/ProjectSteps';
 export {hostFor} from '../components/ProjectSteps';
 export type Source = 'web' | 'api';

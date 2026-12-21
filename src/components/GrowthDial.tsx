@@ -59,7 +59,7 @@ export function GrowthDial({ value = 18.7,theme='ember' }: { value?: number;them
   const angle = -72 + Math.min(1, Math.abs(value) / 50) * 144;
   const point = (degrees: number, radius: number) => ({ x: 233.5 + Math.sin(degrees * Math.PI / 180) * radius, y: 358 - Math.cos(degrees * Math.PI / 180) * radius });
   const needleStart = point(angle, 135), needleEnd = point(angle, 222);
-  return <div className="overview-growth-dial" role="img" aria-label={`Sample page-view growth: ${Math.abs(value)} percent ${positive ? 'increase' : 'decrease'}`}>
+  return <div className="overview-growth-dial" role="img" aria-label={`Page-view growth: ${Math.abs(value)} percent ${positive ? 'increase' : 'decrease'}`}>
     <div className="growth-dial-core" style={{'--growth-glow':palette.glow} as CSSProperties}>
       <svg viewBox="0 0 466 473" aria-hidden="true">
         <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor={palette.white}/><stop offset=".5" stopColor={palette.mid}/><stop offset=".8" stopColor={palette.tint}/><stop offset="1" stopColor={palette.end} stopOpacity=".35"/></linearGradient></defs>

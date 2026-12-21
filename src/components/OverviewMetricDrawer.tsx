@@ -36,7 +36,7 @@ export function OverviewMetricDrawer({open,onOpenChange,name,source,icon,observa
   {value:number.format(Math.max(0,...selected.map(p=>p.value))),label:pulse?'Peak daily activity':'Peak hourly volume'},
   {value:number.format(recordedDays?Math.round(reading.total/recordedDays):0),label:'Daily average'},
   {value:number.format(activeDays),label:'Active days'},
-  {value:pulse?coverage+'%':number.format(selected.length),label:pulse?'Activity coverage':'Recorded hours'},
+  {value:pulse?coverage+'%':number.format(selected.length),label:pulse?'Activity coverage':'Observations'},
  ];
  return <Drawer isOpen={open} onOpenChange={onOpenChange} className="boardui-team-scope" size="md" aria-label="Metric details">
   <DrawerHeader title="Metric overview"/>
@@ -52,8 +52,8 @@ export function OverviewMetricDrawer({open,onOpenChange,name,source,icon,observa
    </div>
    <div className="flex flex-col gap-2.5">
     <div className="flex items-center justify-between ps-0.5"><p className="text-body-2-medium text-text-secondary">Activity</p><SegmentedControl variant="plain" aria-label="Activity period" selectedKeys={[String(days)]} onSelectionChange={keys=>{const next=Number([...(keys as Set<string>)][0]);if(next){setSelectedRange(rollingPreviewRange(next,range.to));setSelectedCell(null);}}}><SegmentedControlItem id="1">24h</SegmentedControlItem><SegmentedControlItem id="7">7 days</SegmentedControlItem><SegmentedControlItem id="30">30 days</SegmentedControlItem></SegmentedControl></div>
-    <div className="metric-drawer-heatmap" aria-label="Sample activity intervals">{cells.map((cell,index)=><button type="button" key={index} aria-label={`${cell.label}: ${number.format(cell.value)} sample events`} aria-pressed={selectedCell===index} title={`${cell.label}: ${number.format(cell.value)}`} onClick={()=>setSelectedCell(index)} style={{backgroundColor:colors[cell.value===0?0:Math.min(5,1+Math.floor(cell.value/max*4))]}}/>)}</div>
-    <p className="text-caption-1-regular text-text-secondary" aria-live="polite">{selectedCell===null?'Sample observations. Hover or select an interval to inspect.':`${cells[selectedCell].label}: ${number.format(cells[selectedCell].value)} sample events`}</p>
+    <div className="metric-drawer-heatmap" aria-label="Recorded activity intervals">{cells.map((cell,index)=><button type="button" key={index} aria-label={`${cell.label}: ${number.format(cell.value)} sample events`} aria-pressed={selectedCell===index} title={`${cell.label}: ${number.format(cell.value)}`} onClick={()=>setSelectedCell(index)} style={{backgroundColor:colors[cell.value===0?0:Math.min(5,1+Math.floor(cell.value/max*4))]}}/>)}</div>
+    <p className="text-caption-1-regular text-text-secondary" aria-live="polite">{selectedCell===null?'Hover or select an interval to inspect.':`${cells[selectedCell].label}: ${number.format(cells[selectedCell].value)} sample events`}</p>
    </div>
   </div></DrawerBody>
   <DrawerFooter><MetricSharePopover metric={{name,value:pulse?coverage+'%':number.format(reading.total),source,period:`${selectedRange.from.toLocaleDateString()} - ${selectedRange.to.toLocaleDateString()}`,change:pulse?null:reading.change,sample:true,points:reading.points.map(point=>point.value)}}/><Button onClick={onExplore}>Open {destination}</Button></DrawerFooter>

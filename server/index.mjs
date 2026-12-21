@@ -11,7 +11,7 @@ if (mode === 'layout') {
 if (runtime.temporary) console.log('Curve development uses temporary in-memory storage; projects reset when the API restarts.');
 let app, db, close;
 try {
-  ({app,db,close}=await createApp({mode,frontendDevOrigin,dataDir,databaseUrl,publicOrigin,enrollmentMode}));
+  ({app,db,close}=await createApp({mode,seed:mode === 'local-demo',frontendDevOrigin,dataDir,databaseUrl,publicOrigin,enrollmentMode}));
 } catch (e) {
   if (mode === 'local-demo' && !process.env.CURVE_DATA_DIR) {
     console.warn('Falling back to in-memory database for local-demo:', e.message);

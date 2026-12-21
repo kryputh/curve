@@ -104,6 +104,7 @@ export interface GeoVisitorsProps extends Omit<
    * Your visits. Ids that appear after the first render drop onto the map; ids that leave the list leave the map and
    * the feed. Without it a seeded demo stream runs. An empty array shows an empty feed.
    */
+  countryTotals?: {name:string;visits:number}[];
   events?: readonly VisitorEvent[];
   /** Count shown as online now. Default: the visits of the last five minutes. */
   online?: number;
@@ -146,6 +147,7 @@ export function GeoVisitors(props: GeoVisitorsProps) {
 }
 
 function VisitorsPanel({
+  countryTotals,
   events,
   online,
   decay: decayProp = 300,
@@ -194,6 +196,7 @@ function VisitorsPanel({
   const [view, setView] = React.useState<'stats' | 'live'>('live');
   const [countryVisits, setCountryVisits] = React.useState(initial.visits);
   const countries = React.useMemo(() => {
+    if(countryTotals)return countryTotals;
     const groups = new Map<string, number>();
     for (const visit of countryVisits) {
       const name = visit.country?.trim() || countryAt(visit.lat, visit.lon)?.name || 'Unknown location';
@@ -201,7 +204,7 @@ function VisitorsPanel({
     }
     return [...groups].map(([name, visits]) => ({ name, visits }))
       .sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name));
-  }, [countryVisits]);
+  }, [countryVisits,countryTotals]);
 
   const [rowActive, setRowActive] = React.useState<string | null>(null);
   const [mapHover, setMapHover] = React.useState<MapHover | null>(null);

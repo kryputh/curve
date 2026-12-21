@@ -401,8 +401,8 @@ export function Connections({
               ) : (
                 <>
                   <h3>Load CDK before your HTTP server</h3>
-                  <p>Install the CDK archive from your Curve distribution. Replace the path with its location.</p>
-                  {code('npm install /path/to/curve-analytics-cdk-0.1.0.tgz')}
+                  <p>Install CDK in your Node.js service (Node 22.15 or later).</p>
+                  {code('npm install @curve-analytics/cdk')}
                   <p>Add this as the first import in your Node.js entry point, then restart your service.</p>
                   {code("import '@curve-analytics/cdk/register';")}
                   <details>

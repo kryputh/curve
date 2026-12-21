@@ -10,7 +10,7 @@ export interface CurveSettingsModalProps {
 }
 
 export function CurveSettingsModal({isOpen,onClose,...props}:CurveSettingsModalProps) {
-  return <AppDialog open={isOpen} title="Workspace settings" onClose={onClose} description="Preferences for this browser">
+  return <AppDialog open={isOpen} title="Workspace settings" onClose={onClose} description="Workspace and browser preferences">
     <WorkspaceAdminPage {...props} view="Settings" onClose={onClose}/>
   </AppDialog>
 }

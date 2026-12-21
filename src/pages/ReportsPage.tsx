@@ -1,3 +1,6 @@
+import {useWorkspace} from '../connected/workspace';
+import {projectStudio} from '../components/reports/studio';
+import {api} from '../connected/api';
 import { useMemo } from 'react';
 import { ArrowRight, Code2, FileText, ShieldCheck } from 'lucide-react';
 import { ReportInbox } from '../components/reports/ReportInbox';
@@ -63,7 +66,13 @@ function previewStudio():Studio{
     }
   };
 }
+const unavailable=async():Promise<never>=>{throw new Error('No reports available.')};
+const emptyStudio:import('../components/reports/studio').Studio={
+  name:'',editable:false,list:async()=>({items:[],next:null}),schedules:async()=>({items:[],next:null}),
+  generate:unavailable,save:unavailable,download:unavailable
+};
 export function ReportsPage(_: {onAction?:(action:string)=>void}){
-  const studio=useMemo(previewStudio,[]);
-  return <div className="page-container reports-view"><ReportInbox studio={studio}/></div>;
+  const {project}=useWorkspace();
+  const studio=useMemo(()=>project?projectStudio(project,api):emptyStudio,[project]);
+  return <div className="page-container reports-view"><ReportInbox studio={studio} layout/></div>;
 }

@@ -125,19 +125,8 @@ const number = (n?: number | null) =>
 const percent = (n?: number | null) => (n === undefined || n === null ? '—' : `${number(n)}%`);
 const dateText = (s?: string | null) =>
   s ? new Date(s).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'No events yet';
-export async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-  });
-  if (response.status === 401) window.dispatchEvent(new window.Event('curve:expired'));
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(data.error || data.message || `Request failed (${response.status})`);
-  }
-  return response.json();
-}
-
+import {api} from '../connected/api';
+export {api};
 const BreakdownCard = memo(function BreakdownCard({
   title,
   data,

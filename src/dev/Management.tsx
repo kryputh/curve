@@ -19,7 +19,8 @@ import {
   BookOpen,
   Map,
 } from 'lucide-react';
-import { api, type Project, type Overview } from './DevelopmentApp';
+import {api} from "../connected/api";
+import { type Project, type Overview } from './DevelopmentApp';
 import type { Source } from './ProjectSetup';
 type Props = { project: Project; open: boolean; setOpen: (state: boolean) => void };
 function useTask() {

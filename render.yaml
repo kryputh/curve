@@ -1,0 +1,24 @@
+# Existing Neon database is supplied as a secret; no Render database is created.
+# Complete the origin with the HTTPS URL assigned to this service before launch.
+services:
+  - type: web
+    name: curve-api
+    runtime: docker
+    plan: free
+    repo: https://github.com/kryputh/curve
+    branch: master
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CURVE_LISTEN_HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "3001"
+      - key: CURVE_DATABASE_URL
+        sync: false
+      - key: CURVE_PUBLIC_ORIGIN
+        sync: false
+      - key: CURVE_ENROLLMENT
+        value: open

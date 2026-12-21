@@ -2,7 +2,7 @@
   "name": "@curve-analytics/cdk",
   "version": "0.1.0",
   "description": "Curve Development Kit: automatic privacy-minimized HTTP metrics for Node.js",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "commonjs",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",

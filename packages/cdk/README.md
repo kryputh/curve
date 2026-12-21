@@ -4,7 +4,7 @@ Automatically collect incoming Node.js HTTP/HTTPS request counts, status codes a
 
 ## Install and start
 
-The package is currently delivered as a tarball, **not published to npm**. `@curve-analytics/cdk` is the working package name; registry ownership has not been established.
+Install the public release with `npm install @curve-analytics/cdk` once published. For pre-release testing, install the packed tarball as shown below.
 
 ```sh
 npm install /path/to/curve-analytics-cdk-0.1.0.tgz
@@ -104,3 +104,7 @@ npm pack ./packages/cdk --pack-destination ./output/cdk
 ```
 
 The integration check sends real instrumented HTTP traffic through Curve's existing intake and reads the resulting report using its isolated temporary database adapter. It does not provision a hosted database or touch existing project data. See `docs/cdk-contract.md` in the repository for the intake contract.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

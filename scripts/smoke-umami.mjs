@@ -10,7 +10,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createApp } from '../server/app.mjs';
 import { createAccount } from '../server/accounts.mjs';
 
-// Run against a dedicated local Umami test instance. The website is temporary.
+// Local by default. The explicit hosted mode allows only Curve's deployed Umami.
+// Curve uses isolated test storage and the created website is temporary.
 const base = new URL(process.env.UMAMI_BASE_URL || 'http://127.0.0.1:3100');
 if (process.env.CURVE_UMAMI_HOSTED_SMOKE === '1') {
   assert.equal(base.origin,'https://curvein-umami.onrender.com');

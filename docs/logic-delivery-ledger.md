@@ -1,5 +1,15 @@
 # Logic delivery ledger
 
+## 2026-12-22 - Hosted Umami deployment and browser collection
+
+Final deployed verification: Curve deploy dep-dcks6s3l550s73fdoe90 is live. Its tracker endpoint returned 200 with byte-for-byte SHA384 matching the pinned source, web challenge route rejected an invalid request with 403, and health returned persistent PostgreSQL storage. Production connection settings and tracker delivery are verified. Browser measurement verification used the isolated Curve test service as documented below.
+
+Created separate umami database in existing Neon project/production branch. Deployed free Render service srv-dcks23i9lscs73aa6ou0 in Ohio from the reviewed official Umami 3.5.0 image digest b64f40400d77bcadd39cf5c62a1e368c99524ca442024f96e1133355a19a5dbc. Added container startup wrapper that migrates, secures the admin, and starts the server only after success. The first attempt correctly stopped because standalone image lacked bcryptjs; supplied an isolated pinned bcryptjs dependency and redeployed successfully. Default admin login returns 401.
+
+Extended the existing smoke test with an explicit exact-origin hosted mode. Real Chromium page -> isolated Curve API -> hosted Umami -> Curve project overview passed. Test property deleted by the existing cleanup; a hosted SQL check confirmed zero websites and zero default-admin accounts afterward. No test account/project was added to Curve's production database. The initial provisioning request timed out on the free instance; direct provisioning succeeded after startup. Added bounded optional UMAMI_REQUEST_TIMEOUT_MS (default unchanged at 5 seconds) and configured production to 30 seconds. Existing Umami adapter test passed.
+
+Pinned tracker signal-3.5.0-673c7f43732f4b1b.js with SRI metadata and included it in Docker builds. Set production backend's server-only Umami and collection-gate settings via a merge and triggered deploy dep-dcks6s3l550s73fdoe90. These results verify the hosted Umami/browser adapter path with isolated Curve storage. Full production user signup, project provisioning and collection still require deployed user-flow verification. Free services may sleep; continuous collection reliability is not established.
+
 ## 2026-12-21 - Hosted authentication and persistence launch gate
 
 Render checkpoint: owner authorized Kryputh's workspace and free service creation. Pushed committed source e088589 to curve-launch-20261221 without changing master. Created free Docker web service curvein-api in Ohio with production Neon configured server-side, healthCheckPath /api/health and auto-deploy off. Deploy dep-dckrhkjl550s73fautm0 became live. External verification returned 200 HTML at /, 200 PostgreSQL persistent health at /api/health, and 401 at unauthenticated /api/auth/me. This verifies deployed application/database reachability and the basic auth boundary. It does not verify customer signup UI, deployed telemetry collection, Umami, scheduled jobs on sleeping free instances, or Firebase routing. ProductionReady remains false. Existing local uncommitted UI changes were not uploaded or included in the deployment.

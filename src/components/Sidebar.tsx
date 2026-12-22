@@ -34,6 +34,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ currentView, onNavigate, account, projectMenu, projectName = 'Stellar ecosystem' }: SidebarProps) {
+  const accountLabel = account?.role === 'operator' ? 'Operator' : 'Account owner';
   const [expanded, expand] = React.useState(false);
   const { bodyRef, indicatorRef, select } = useSidebarSelection(currentView, onNavigate);
   const workspaceItems: { name: MainNavView; label: string; icon: React.ElementType; hasDot?: boolean }[] = [
@@ -167,11 +168,11 @@ export function Sidebar({ currentView, onNavigate, account, projectMenu, project
         <AccountPhoto account={account}/>
         <div className="session-text">
           <span className="session-title">{account?.name ?? 'Kryputh'}</span>
-          <span className="session-subtitle">{account?.role ?? 'Account owner'}</span>
+          <span className="session-subtitle">{accountLabel}</span>
         </div>
         <Menu.Root><Menu.Trigger className="session-more-btn" aria-label="Session options">
           <MoreHorizontal size={15} />
-        </Menu.Trigger><Menu.Portal><Menu.Content className="curve-select-menu" side="right" sideOffset={10}><Menu.Label className="app-menu-label">{account?.name ?? 'Kryputh'} ? {account?.role ?? 'Account owner'}</Menu.Label>{account?.signOut && <Menu.Item className="curve-select-option" onSelect={account.signOut}>Sign out</Menu.Item>}<Menu.Item className="curve-select-option" onSelect={() => onNavigate('Settings')}>Workspace settings</Menu.Item><Menu.Item className="curve-select-option" onSelect={() => onNavigate('Support')}>Get support</Menu.Item></Menu.Content></Menu.Portal></Menu.Root>
+        </Menu.Trigger><Menu.Portal><Menu.Content className="curve-select-menu" side="right" sideOffset={10}><Menu.Label className="app-menu-label">{account?.name ?? 'Kryputh'} · {accountLabel}</Menu.Label>{account?.signOut && <Menu.Item className="curve-select-option" onSelect={account.signOut}>Sign out</Menu.Item>}<Menu.Item className="curve-select-option" onSelect={() => onNavigate('Settings')}>Workspace settings</Menu.Item><Menu.Item className="curve-select-option" onSelect={() => onNavigate('Support')}>Get support</Menu.Item></Menu.Content></Menu.Portal></Menu.Root>
       </div>
     </aside>
   );

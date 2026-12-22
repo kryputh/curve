@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import {api} from './api';
 import type {Project} from '../dev/DevelopmentApp';
 
-type Account = {name:string; role:string; id:string};
+type Account = {signOut?:()=>void; name:string; role:string; id:string};
 type Directory = {projects:Project[]; account:Account};
 type Workspace = Directory & {
   project?:Project;
@@ -18,7 +18,7 @@ export function useWorkspace(){
   if(!value) throw new Error('Workspace provider required');
   return value;
 }
-export function WorkspaceProvider({children}:{children:ReactNode}){
+export function WorkspaceProvider({children,signOut}:{children:ReactNode;signOut?:()=>void}){
   const [directory,setDirectory]=useState<Directory>();
   const [id,select]=useState(()=>new URL(location.href).searchParams.get('project')??'');
   const [error,fail]=useState('');
@@ -29,9 +29,9 @@ export function WorkspaceProvider({children}:{children:ReactNode}){
     const {user}=await api<{user:Account}>('/api/auth/me');
     const {projects}=await api<{projects:Project[]}>('/api/projects');
     if(current!==version.current)return;
-    setDirectory({account:user,projects:projects.filter(p=>!p.isDemo)});
+    setDirectory({account:{...user,signOut},projects:projects.filter(p=>!p.isDemo)});
     fail('');
-  },[]);
+  },[signOut]);
   useEffect(()=>{
     const expired=()=>{version.current++;setDirectory(undefined);select('');fail('Sign in to access this workspace.')};
     window.addEventListener('curve:expired',expired);

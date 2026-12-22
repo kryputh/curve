@@ -1,3 +1,4 @@
+import {curveFetch} from '@/connected/api';
 import {useWorkspace,useProjectResource} from '../connected/workspace';
 import {api} from '../connected/api';
 import { BoardTabs, CommandSearch } from '../components/BoardUIControls';
@@ -91,7 +92,7 @@ export function EvidenceRoomPage({ onAction }: { onAction?: (action: string) => 
   const close = () => { setDialog(null); setError(''); };
   async function download(record:Evidence){
     try{
-      const response=await fetch(resource(record)+'/content');
+      const response=await curveFetch(resource(record)+'/content');
       if(!response.ok)throw new Error('Could not download this evidence.');
       downloadRecord(record.filename??record.title,await response.blob());
     }catch(e){setFeedback((e as Error).message)}

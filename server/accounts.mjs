@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID, scrypt as derive, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import {mountFirebaseAccounts} from './firebase-accounts.mjs';
 
 const scrypt = promisify(derive);
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -33,6 +34,10 @@ export async function initializeAccounts(db) {
       expires_at TIMESTAMPTZ NOT NULL
     );
     CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS account_profiles (
+      account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+      firebase_uid TEXT NOT NULL UNIQUE, goal TEXT NOT NULL, referral TEXT NOT NULL
+    );
   `);
 }
 
@@ -65,6 +70,7 @@ export function mountAccounts(app, db, secureCookies) {
     }
     next();
   });
+  mountFirebaseAccounts(app, db);
   async function signIn(req, res, row) {
     const token = randomBytes(32).toString('hex');
     const oldToken = tokenFrom(req);
@@ -89,7 +95,7 @@ export function mountAccounts(app, db, secureCookies) {
     const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
     const password = req.body?.password;
     if (!usernamePattern.test(username) || !passwordValid(password)) return res.status(401).json({error:'Invalid credentials.'});
-    const {rows:[row]} = await db.query('SELECT * FROM accounts WHERE username=$1', [username]);
+    const {rows:[row]} = await db.query('SELECT * FROM accounts WHERE username=$1 AND length(password_hash)=128', [username]);
     const candidate = await passwordHash(password, row?.salt ?? dummySalt);
     if (!timingSafeEqual(candidate, Buffer.from(row?.password_hash ?? '00'.repeat(64), 'hex')) || !row) {
       return res.status(401).json({error:'Invalid credentials.'});

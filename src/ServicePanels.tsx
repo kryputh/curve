@@ -1,7 +1,8 @@
+import {curveFetch} from '@/connected/api';
 import { useEffect, useState } from 'react';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(path, options);
+  const response = await curveFetch(path, options);
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'Request failed');
   return body;

@@ -1,25 +1,42 @@
-import React from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import DevelopmentApp from './DevelopmentApp';
-import './development.css';
+import { LandingPage } from '../pages/LandingPage';
 import '../index.css';
-import '../styles.css';
-import '../reference-desktop.css';
-import '../pages/integrations-panels.css';
-import '../pages/project-directory.css';
-import '../styles/workspace-system.css';
-import '../styles/shared-controls.css';
-import '../styles/black-sidebar.css';
-import '../styles/app-shell.css';
-import '../styles/banner-chrome.css';
-import '../styles/workspace-motion.css';
-import '../styles/sidebar-motion.css';
-import './workspace.css';
-import './setup.css';
-import './first-visit.css';
+
+const Auth=lazy(()=>import('../pages/AccountEntry'));
+const DevWorkspaceShell = lazy(() => import('./DevWorkspaceShell'));
+
+function isLandingRoute() {
+  const hash = window.location.hash.toLowerCase();
+  const path = window.location.pathname.toLowerCase();
+  return path === '/landing' || hash === '' || hash === '#landing';
+}
+
+function DevRoot() {
+  const [landing, setLanding] = useState(isLandingRoute);
+
+  useEffect(() => {
+    const sync = () => setLanding(isLandingRoute());
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  if(['/login','/signup','/app'].includes(location.pathname))return <Suspense fallback={null}><Auth/></Suspense>
+  if (landing) return <LandingPage/>;
+
+  return (
+    <Suspense fallback={<div style={{ padding: 24 }}>Loading workspace…</div>}>
+      <DevWorkspaceShell />
+    </Suspense>
+  );
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <DevelopmentApp />
+    <DevRoot />
   </React.StrictMode>,
 );

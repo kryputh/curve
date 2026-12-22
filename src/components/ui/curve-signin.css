@@ -1,0 +1,85 @@
+@keyframes floo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes floo-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floo-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: .9;
+  }
+  100% {
+    transform: scale(3.3);
+    opacity: 0;
+  }
+}
+
+@keyframes floo-in-a {
+  from {
+    transform: rotate(-140deg) scale(.6);
+    opacity: 0;
+  }
+}
+
+@keyframes floo-in-b {
+  from {
+    transform: rotate(140deg) scale(.6);
+    opacity: 0;
+  }
+}
+
+@keyframes floo-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes floo-sweep {
+  0%, 60% {
+    left: -50%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+.floo-signin{position:fixed;inset:0;overflow:auto;isolation:isolate;background:#f8faff;color:#08090c;display:grid;place-items:center;font:500 14px/1.45 "DM Sans",sans-serif;padding:88px 20px 48px}
+.floo-signin .glow,.floo-signin .rings{position:fixed;pointer-events:none;left:50%;top:50%;translate:calc(-50% + var(--tx,0px)) calc(-50% + var(--ty,0px));z-index:-1}
+.floo-signin .glow{width:100vw;height:100vh;background:radial-gradient(ellipse at 50% 48%,white 20%,#f4f8ff 43%,#e1eaff 65%,#dae4ff00 85%),linear-gradient(120deg,#d7faff,#e2e5ff)}
+.floo-signin .rings{width:max(130vw,1500px);height:auto;max-width:none;fill:none;stroke-width:1.2;mask-image:radial-gradient(circle,transparent 15%,black 33%)}
+.floo-signin .base{stroke:#7081c03b}
+.floo-signin .arc,.floo-signin .wave{transform-origin:center;stroke:url(#floo-arc-gradient);animation:floo-orbit var(--duration) linear infinite;stroke-width:2}
+.floo-signin .arc.reverse{animation-direction:reverse}
+.floo-signin .wave{animation:floo-wave 10s ease-out infinite;stroke-width:.6}
+.floo-signin .wave-b{animation-delay:-5s}
+.floo-signin header{position:absolute;inset:18px 4% auto;display:flex;align-items:center;justify-content:space-between}
+.floo-signin a,.floo-signin button{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit;cursor:pointer;font:inherit;text-decoration:none}
+.floo-signin header :last-child:not(img):not(svg):is(a,button){background:white;border:1px solid #d8dfea;padding:9px 15px;border-radius:24px}
+.floo-signin main{text-align:center;width:min(100%,404px);animation:floo-rise .38s ease-out}
+.floo-signin .curve-auth-mark{display:block;width:58px;height:58px;padding:12px;margin:0 auto 24px;background:#090b10;border-radius:17px;box-shadow:0 6px 14px #19203b26,inset 0 1px 3px #ffffff52}
+.floo-signin h1{font:700 clamp(30px,4vw,40px)/1.1 "DM Sans",sans-serif;letter-spacing:-.055em;margin:8px 0 12px}
+.floo-signin p{margin:0 0 26px;font-size:15px}
+.floo-signin .social,.floo-signin .continue,.floo-signin input{width:100%;min-height:50px;border-radius:14px;background:white;box-shadow:0 3px 8px #111b4010;border:1px solid #ced5de;margin:0 0 12px;gap:12px;font-weight:600;font-size:15px}
+.floo-signin .github{background:#101014;color:white;border-color:#101014}
+.floo-signin .github img{filter:brightness(0) invert(1)}
+.floo-signin .continue{background:#c3e648;border-color:#abc838;color:black}
+.floo-signin label,.floo-signin fieldset{display:block;text-align:left;font-weight:600;margin:18px 0;padding:0;border:0}
+.floo-signin input{margin-top:6px;padding:0 16px;font-weight:500}
+.floo-signin .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.floo-signin .choices button{padding:8px 11px;background:white;border:1px solid #ccd3e2;border-radius:10px;font-size:13px}
+.floo-signin .choices button[aria-pressed=true]{background:black;color:white}
+.floo-signin button:disabled{opacity:.55;cursor:default}
+.floo-signin button:hover:not(:disabled){box-shadow:0 4px 16px #30418c24}
+.floo-signin :focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.floo-signin [role=alert]{color:#aa1414;margin:14px 0}
+@media(prefers-reduced-motion:reduce){.floo-signin *{animation:none!important}}

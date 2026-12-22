@@ -4,6 +4,7 @@ import { ApiEndpointQueryError, buildApiEndpoints, parseEndpointQuery } from './
 import { ApiServiceQueryError, apiServiceFilter, apiServiceKey, buildApiServices, filterApiServices, parseApiService, UNATTRIBUTED_SERVICE } from './api-services.mjs';
 import { readProjectPermissions, projectAccessFailure, ProjectAccessError, validateMemberId, validateMembership } from './project-access.mjs';
 import { initializeAccounts, mountAccounts } from './accounts.mjs';
+import { browserOrigin } from './firebase-accounts.mjs';
 import { openDatabase } from './database.mjs';
 import { InstrumentConflict, ReplayConflict, storeMetrics } from './ingestion.mjs';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
@@ -206,6 +207,7 @@ export async function createApp({dataDir='memory://',databaseUrl,mode=databaseUr
     const hostname=req.hostname;
     if(hostname!==origin?.hostname && !['localhost','127.0.0.1','::1','[::1]'].includes(hostname)) return res.status(403).json({error:'Host is not configured for this service.'});
     if (webSecret && umamiBase && ['/api/web-challenge','/api/send'].includes(req.path)) return next();
+    if(service && browserOrigin(req,res,next)) return;
     if(service && req.headers.origin && req.headers.origin !== (publicOrigin || `http://${req.headers.host}`)) return res.status(403).json({error:'Cross-origin requests are not allowed'});
     if(!service && req.headers.origin) {let origin;try{origin=new URL(req.headers.origin);}catch{return res.status(403).json({error:'Invalid origin'});} if(!['localhost','127.0.0.1','[::1]'].includes(origin.hostname)) return res.status(403).json({error:'Cross-origin requests are not allowed'});}
     next();

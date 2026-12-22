@@ -1,3 +1,4 @@
+import {curveFetch} from '@/connected/api';
 import type { ReportDraft } from '../records/report-model';
 
 export type Metric = {value:number|null; unit:string};
@@ -80,7 +81,7 @@ export function projectStudio(project:{id:string;name:string;permissions?:Record
       return (await api<{schedule:Schedule}>(path,{method:'PATCH',body})).schedule;
     },
     async download(item,format){
-      const res=await fetch(base+'/report-library/export?format='+format,{...post(selected(item)),headers:{'Content-Type':'application/json'}});
+      const res=await curveFetch(base+'/report-library/export?format='+format,{...post(selected(item)),headers:{'Content-Type':'application/json'}});
       if(!res.ok)throw Error((await res.json().catch(()=>null))?.error||'Download failed.');
       const href=URL.createObjectURL(await res.blob());
       const link=document.createElement('a');

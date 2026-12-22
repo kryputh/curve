@@ -1,3 +1,4 @@
+import {Spinner} from '@/components/ui/spinner-1'
 import {curveFetch} from '@/connected/api';
 import { useEffect, useState } from 'react';
 
@@ -27,7 +28,7 @@ export function WebHistory({projectId, days}: {projectId: string; days: number})
   }, [projectId, days]);
   return <section className="panel">
     <div className="panel-header"><div><h2>Stored daily history</h2><p>Completed UTC days in this period, retained for 24 months.</p></div></div>
-    {error ? <p className="error-message" role="alert">{error}</p> : !data ? <p className="empty-small">Loading stored history…</p> : <>
+    {error ? <p className="error-message" role="alert">{error}</p> : !data ? <Spinner size={28} className="mx-auto my-6"/> : <>
       <div className="comparison-controls">
         <span>{format(data.pageviews)} recorded page views</span>
         <span>{format(data.visitorDays)} visitor-days</span>

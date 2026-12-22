@@ -1,3 +1,4 @@
+import {LoadingScreen} from '@/components/ui/spinner-1'
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { LandingPage } from '../pages/LandingPage';
@@ -25,11 +26,11 @@ function DevRoot() {
     };
   }, []);
 
-  if(['/login','/signup','/app'].includes(location.pathname))return <Suspense fallback={null}><Auth/></Suspense>
+  if(['/login','/signup','/app'].includes(location.pathname))return <Suspense fallback={<LoadingScreen/>}><Auth/></Suspense>
   if (landing) return <LandingPage/>;
 
   return (
-    <Suspense fallback={<div style={{ padding: 24 }}>Loading workspace…</div>}>
+    <Suspense fallback={<LoadingScreen/>}>
       <DevWorkspaceShell />
     </Suspense>
   );

@@ -1,3 +1,4 @@
+import {AccountPhoto} from '../connected/profile'
 import React from 'react';
 import SimpleBar from 'simplebar-react';
 import * as Menu from '@radix-ui/react-dropdown-menu';
@@ -163,7 +164,7 @@ export function Sidebar({ currentView, onNavigate, account, projectMenu, project
 
       {/* Bottom User / Session Card */}
       <div className="sidebar-bottom-card">
-        <div className="session-avatar">{account ? account.name.slice(0,2).toUpperCase() : <img src="/avatars/kryputh.png" alt="Kryputh" width="30" height="30"/>}</div>
+        <AccountPhoto account={account}/>
         <div className="session-text">
           <span className="session-title">{account?.name ?? 'Kryputh'}</span>
           <span className="session-subtitle">{account?.role ?? 'Account owner'}</span>

@@ -38,6 +38,7 @@ export async function initializeAccounts(db) {
       account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
       firebase_uid TEXT NOT NULL UNIQUE, goal TEXT NOT NULL, referral TEXT NOT NULL
     );
+    ALTER TABLE account_profiles ADD COLUMN IF NOT EXISTS photo TEXT;
   `);
 }
 

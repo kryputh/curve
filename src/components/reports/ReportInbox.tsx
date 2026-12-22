@@ -1,3 +1,4 @@
+import {Spinner} from '@/components/ui/spinner-1'
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {ArrowLeft,CalendarClock,Check,Download,FileText,Plus,Bookmark} from 'lucide-react';
 import {BoardTabs} from '../BoardUIControls';
@@ -147,7 +148,7 @@ export function ReportInbox({studio,start,onStart,layout=false}:{studio:Studio;l
       {tab!==0&&canGenerate&&<button className="ri-button ri-primary" onClick={()=>open('generate')}><Plus/>New report</button>}
     </div>
     {!panel&&error&&<div className="ri-message">{message}<button onClick={()=>{if(!items.length)reload(n=>n+1);setError('')}}>{items.length?'Dismiss':'Retry'}</button></div>}
-    {tab!==0?<ReportTables scheduled={tab===2} schedules={schedules} items={items.filter(r=>r.origin!=='preview')} editable={studio.editable||!studio.name}
+    {loading&&!items.length?<Spinner size={32} className="mx-auto my-8"/>:tab!==0?<ReportTables scheduled={tab===2} schedules={schedules} items={items.filter(r=>r.origin!=='preview')} editable={studio.editable||!studio.name}
       onView={r=>{setTab(0);select(r)}} onDownload={pdf}
       onEdit={r=>{open('generate');setDraft(scheduleDraft(r.document))}}
       onShare={r=>perform(async()=>{const link=new URL(location.href);link.searchParams.set('report',r.id);await navigator.clipboard.writeText(link.href);setNotice('Report link copied. Access is required.')})}
@@ -185,8 +186,8 @@ export function ReportInbox({studio,start,onStart,layout=false}:{studio:Studio;l
                 </div>
               ))}
             </div>
-            <h3>{loading?'Loading reports':'No reports available'}</h3>
-            <p>{loading?'Checking for saved snapshots and schedules…':canGenerate?'Choose dates and sources to generate a report.':'Reports generated for this project will appear here.'}</p>
+            <h3>No reports available</h3>
+            <p>{canGenerate?'Choose dates and sources to generate a report.':'Reports generated for this project will appear here.'}</p>
           </div>
         )}
       </aside>
@@ -200,7 +201,7 @@ export function ReportInbox({studio,start,onStart,layout=false}:{studio:Studio;l
           </div></header>
           <div className="ri-sources">{(['web','api'] as const).map(k=><span key={k} data-state={doc.sourceStatus[k]}>{k==='web'?'Web':'API'} · {doc.draft[k]?(status[doc.sourceStatus[k]??'']??'Unavailable'):'Excluded'}</span>)}</div>
           <ReportReader doc={doc}/>
-        </>:<div className="ri-empty"><FileText/><h2>{loading?'Loading reports…':'No reports yet'}</h2><p>{canGenerate?'Generate a report to see your project’s traffic and API performance.':'A project administrator can generate the first report.'}</p></div>}
+        </>:<div className="ri-empty"><FileText/><h2>No reports yet</h2><p>{canGenerate?'Generate a report to see your project’s traffic and API performance.':'A project administrator can generate the first report.'}</p></div>}
       </article>
     </div>}
     <AppDialog open={panel!==null} title={panel==='generate'?'Generate Report':'Schedule report'} onClose={()=>{if(!busy)open(null)}}>

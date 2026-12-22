@@ -1,9 +1,11 @@
+import {Spinner,LoadingScreen} from '@/components/ui/spinner-1'
+import {ProfileProvider} from '../connected/profile'
 ﻿import {lazy,useEffect,useState} from 'react'
 import {initializeApp} from 'firebase/app'
 import {getAuth,GoogleAuthProvider,GithubAuthProvider,onAuthStateChanged,signInWithPopup,signOut} from 'firebase/auth'
 import {ArrowRight,Check} from 'lucide-react'
 import config from '../connected/firebase-web.json'
-import {Portal} from '../components/ui/pro-sign-in-animation'
+import {Portal} from '../components/ui/modern-login-signup'
 import {WorkspaceProvider} from '../connected/workspace'
 import {curveFetch,useIdentityToken} from '../connected/api'
 
@@ -27,6 +29,8 @@ export default function AccountEntry(){
  const signup=location.pathname==='/signup'
  const [step,setStep]=useState<'loading'|'auth'|'name'|'preferences'|'workspace'|'retry'>('loading')
  const [busy,setBusy]=useState(false)
+ const [provider,setProvider]=useState('')
+ const [photo,setPhoto]=useState<string|null>(null)
  const [error,setError]=useState('')
  const [name,setName]=useState('')
  const [goal,setGoal]=useState('')
@@ -53,6 +57,7 @@ export default function AccountEntry(){
        if(!res.ok)throw Error()
        const data=await res.json()
        if(id!==generation)return
+       setPhoto(data.photo??null)
        if(data.user)enter()
        else setStep('name')
      }catch{
@@ -62,7 +67,7 @@ export default function AccountEntry(){
    return ()=>{generation++;stop();window.removeEventListener('curve:expired',expire)}
  },[])
  async function login(provider:'google'|'github'){
-   setBusy(true);setError('')
+   setProvider(provider);setBusy(true);setError('')
    try{await signInWithPopup(auth,provider==='google'?new GoogleAuthProvider():new GithubAuthProvider())}
    catch(e){setBusy(false);setError(messages[(e as {code:string}).code]??'Sign-in failed. Please try again.')}
  }
@@ -75,20 +80,28 @@ export default function AccountEntry(){
      enter()
    }catch{setError('Could not reach Curve. Please try again.')}finally{setBusy(false)}
  }
- if(step==='workspace')return <WorkspaceProvider signOut={logout}><Dashboard/></WorkspaceProvider>
+ if(step==='loading')return <LoadingScreen/>
+ if(step==='workspace')return <ProfileProvider key={auth.currentUser?.uid} initial={photo} fallback={auth.currentUser?.photoURL??null}>
+   <WorkspaceProvider signOut={logout}><Dashboard/></WorkspaceProvider>
+ </ProfileProvider>
  const setup=step==='name'||step==='preferences'
  return <Portal>
-  <header><a href="/" aria-label="Curve home"><img src="/curve-wordmark.svg" alt="Curve" width="110"/></a>
-  {setup||step==='retry'?<button onClick={logout}>Switch account</button>:<a href={signup?'/login':'/signup'}>{signup?'Sign in':'Create account'} <ArrowRight size={16}/></a>}</header>
+
   <main key={step}>
    <img className="curve-auth-mark" src="/curve-mark.svg" alt=""/>
-   {step==='loading'&&<p role="status">Opening Curve…</p>}
+
    {step==='retry'&&<button className="continue" onClick={()=>location.reload()}>Retry</button>}
    {step==='auth'&&<>
-    <h1>{signup?'Create your account.':'Welcome back.'}</h1>
+    <h1>{signup?'Create your account':'Sign in to Curve'}</h1>
     <p>{signup?'Start measuring your Stellar project for free.':'Sign in to your Curve workspace.'}</p>
-    <button className="social" disabled={busy} onClick={()=>login('google')}><svg width="20" height="20" viewBox="0 0 24 24"><use href="#floo-google"/></svg>Continue with Google</button>
-    <button className="social github" disabled={busy} onClick={()=>login('github')}><img width="20" src="/brands/github.svg" alt=""/>Continue with GitHub</button>
+    <button className="social" disabled={busy} onClick={()=>login('google')}>{busy&&provider==='google'?<Spinner size={18} invert/>:<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.5Z" />
+          <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.6c-.9.6-2.1 1-3.4 1a5.9 5.9 0 0 1-5.5-4.1H3.1v2.7A10 10 0 0 0 12 22Z" />
+          <path fill="#FBBC05" d="M6.5 13.9a6 6 0 0 1 0-3.8V7.4H3.1a10 10 0 0 0 0 9.2l3.4-2.7Z" />
+          <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.8 9.8 0 0 0 3.1 7.4l3.4 2.7A5.9 5.9 0 0 1 12 6Z" />
+        </svg>}Continue with Google</button>
+    <button className="social github" disabled={busy} onClick={()=>login('github')}>{busy&&provider==='github'?<Spinner size={18} invert/>:<img width="18" src="/brands/github.svg" alt=""/>}Continue with GitHub</button>
+    <footer>{signup?'Already have an account?':'New to Curve?'} <a href={signup?'/login':'/signup'}>{signup?'Sign in':'Create account'}</a></footer>
    </>}
    {setup&&<><small>Step {step==='name'?1:2} of 2</small>
     {step==='name'?<form onSubmit={e=>{e.preventDefault();setError('');setStep('preferences')}}>
@@ -99,10 +112,11 @@ export default function AccountEntry(){
       <h1>Set up Curve.</h1>
       <fieldset><legend>What do you want to measure?</legend><Choices items={goals} value={goal} select={setGoal}/></fieldset>
       <fieldset><legend>How did you hear about us?</legend><Choices items={referrals} value={referral} select={setReferral}/></fieldset>
-      <button className="continue" disabled={!goal||!referral||busy} onClick={save}>{busy?'Saving…':'Open workspace'} <ArrowRight size={16}/></button>
+      <button className="continue" disabled={!goal||!referral||busy} onClick={save} aria-busy={busy}>Open workspace {busy?<Spinner size={18}/>:<ArrowRight size={16}/>}</button>
       <button disabled={busy} onClick={()=>setStep('name')}>Back</button>
     </>}
    </>}
+   {(setup||step==='retry')&&<button className="switch" disabled={busy} onClick={logout}>Switch account</button>}
    {error&&<p role="alert">{error}</p>}
   </main>
  </Portal>

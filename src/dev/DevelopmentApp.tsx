@@ -1,3 +1,4 @@
+import {Spinner} from '@/components/ui/spinner-1'
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { TrafficChart } from './ActivityChart';
 import { OperatorKeys } from '../ServicePanels';
@@ -831,7 +832,7 @@ export default function DevelopmentApp() {
                       )}
                     </>
                   )}
-                  {analysis && !current && !error && <p role="status">Loading analytics...</p>}
+                  {analysis && !current && !error && <Spinner size={28} className="mx-auto my-6"/>}
                   {analysis && current && overview && (
                     <>
                       {['Overview', 'Web analytics', 'API analytics'].includes(view) && (

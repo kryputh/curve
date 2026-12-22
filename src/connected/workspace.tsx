@@ -1,3 +1,4 @@
+import {LoadingScreen} from '@/components/ui/spinner-1'
 import {PreviewInterval} from '../components/analytics/useSampleAnalyticsStream';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {api} from './api';
@@ -38,7 +39,8 @@ export function WorkspaceProvider({children,signOut}:{children:ReactNode;signOut
     void refresh().catch(e=>fail(prev=>prev||e.message));
     return ()=>{version.current++;window.removeEventListener('curve:expired',expired)};
   },[refresh]);
-  if(!directory)return <main className="wu-empty" role="status">{error||'Loading workspace…'}{error&&<button className="wu-button" onClick={()=>location.reload()}>Retry</button>}</main>;
+  if(!directory&&!error)return <LoadingScreen/>
+  if(!directory)return <main className="wu-empty" role="status">{error}{error&&<button className="wu-button" onClick={()=>location.reload()}>Retry</button>}</main>;
   const project=directory.projects.find(p=>p.id===id)??directory.projects[0];
   return <Context.Provider value={{...directory,project,select,refresh,guard}}><DirectoryContext.Provider value={directory.projects}>{children}</DirectoryContext.Provider></Context.Provider>;
 }

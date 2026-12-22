@@ -1,0 +1,27 @@
+﻿.curve-access{position:fixed;inset:0;overflow:auto;background:#000;color:#fff;display:grid;place-items:center;padding:86px 18px 62px;font:500 14px/1.5 Inter,'DM Sans',sans-serif;isolation:isolate;color-scheme:dark;--background:#fff;--foreground:#000}
+.curve-access canvas{position:fixed;pointer-events:none;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);width:min(1180px,100%);height:min(58vh,530px);mask-image:radial-gradient(ellipse closest-side,#0005 18%,#000b 53%,transparent 100%)}
+.curve-access .access-home{position:absolute;top:25px;left:4%;display:flex;align-items:center;letter-spacing:-1.2px;font-size:25px;font-weight:750}
+.curve-access .access-home img{margin-right:8px}
+.curve-access .access-home span{color:#c3e648}
+.curve-access section{width:min(400px,100%);background:#121212;border:1px solid #303030;box-shadow:0 10px 40px #000c;border-radius:12px;padding:32px;text-align:center}
+.curve-access .curve-auth-mark{margin:0 auto 18px;width:38px}
+.curve-access h1{font:600 1.35rem/1.25 Inter,'DM Sans',sans-serif;letter-spacing:-.025em;margin:0 0 6px;color:white}
+.curve-access p{font-size:.85rem;color:#c7c7c7;margin:0 0 22px}
+.curve-access button,.curve-access input{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;width:100%;border-radius:6px;font:500 .875rem/1.3 Inter,'DM Sans',sans-serif;border:1px solid #393939;color:white;cursor:pointer;margin-top:8px;padding:10px 12px}
+.curve-access .github img{filter:brightness(0) invert(1)}
+.curve-access button:enabled:hover{background:#222;border-color:#777}
+.curve-access button:disabled{cursor:wait}
+.curve-access button.continue,.curve-access .choices [aria-pressed=true],.curve-access .continue:enabled:hover{color:#000;background:#ededed}
+.curve-access .continue:disabled:not([aria-busy=true]){opacity:.55;cursor:default}
+.curve-access footer{border-top:1px solid #303030;margin-top:22px;padding-top:19px;color:#c7c7c7}
+.curve-access a{color:white;font-weight:600;text-decoration:none}
+.curve-access footer a:hover{text-decoration:underline}
+.curve-access label,.curve-access fieldset{text-align:left;display:block;margin:18px 0;border:none;padding:0}
+.curve-access input{background:black;cursor:text}
+.curve-access .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.curve-access .choices button{width:auto;padding:8px 10px;min-height:34px;font-size:13px;margin:0}
+.curve-access small{display:block;margin-bottom:8px;color:#c3e648}
+.curve-access button.switch{border:0;color:#fff;margin:10px auto 0;font-size:13px;min-height:32px}
+.curve-access :focus-visible{outline:2px solid #c3e648;outline-offset:3px}
+.curve-access [role=alert]{color:#ff9f99;margin:16px 0 0}
+@media(max-width:600px){.curve-access canvas{width:150%;height:70vh}.curve-access section{padding:26px 20px}}

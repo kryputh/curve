@@ -44,9 +44,19 @@ export function mountFirebaseAccounts(app,db,verifyIdentity=verify) {
     req.user=account;
     next();
   });
-  app.get('/api/auth/profile',(req,res)=>{
+  app.get('/api/auth/profile',async(req,res)=>{
     if(!req.firebaseUid)return res.status(401).json({error:'Sign in first.'});
-    res.json({user:req.user??null});
+    const profile=req.user && (await db.query('SELECT photo FROM account_profiles WHERE account_id=$1',[req.user.id])).rows[0];
+    res.json({user:req.user??null,photo:profile?.photo??null});
+  });
+  app.put('/api/auth/profile/photo',async(req,res)=>{
+    if(!req.firebaseUid||!req.user)return res.status(401).json({error:'Sign in first.'});
+    const photo=req.body?.photo;
+    if(photo!==null && (typeof photo!=='string'||photo.length>160000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))){
+      return res.status(400).json({error:'Choose a smaller photo in a supported format.'});
+    }
+    await db.query('UPDATE account_profiles SET photo=$1 WHERE account_id=$2 AND firebase_uid=$3',[photo,req.user.id,req.firebaseUid]);
+    res.json({ok:true});
   });
   app.post('/api/auth/profile',async(req,res)=>{
     if(!req.firebaseUid)return res.status(401).json({error:'Sign in first.'});

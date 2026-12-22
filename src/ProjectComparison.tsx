@@ -1,3 +1,4 @@
+import {Spinner} from '@/components/ui/spinner-1'
 import { useState } from 'react';
 
 type Metric = 'pageviews' | 'visitors' | 'bounceRate' | 'avgDuration' | 'apiRequests' | 'errorRate' | 'p50Latency' | 'p95Latency';
@@ -32,6 +33,6 @@ export function ProjectComparison({rows, loading, search, onSearch, onSelect}: {
       {filtered.map(row => <tr key={row.project.id}><td><button className="comparison-name" onClick={() => onSelect(row.project.id, source)}>{row.project.name}</button></td>
         {fields[source].map(field => <td key={field.key}>{available(row) && row.metrics[field.key] != null ? format(row.metrics[field.key]!,field.unit) : '—'}</td>)}
         <td>{String(row.sourceStatus?.[source] ?? 'unknown').replaceAll('-',' ')}</td></tr>)}
-    </tbody></table>{loading ? <p className="empty-small">Loading project metrics…</p> : !filtered.length ? <p className="empty-small">No matching projects.</p> : null}</div>
+    </tbody></table>{loading ? <Spinner size={28} className="mx-auto my-6"/> : !filtered.length ? <p className="empty-small">No matching projects.</p> : null}</div>
   </>;
 }

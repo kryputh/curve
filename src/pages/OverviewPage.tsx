@@ -1,3 +1,4 @@
+import {Spinner} from '@/components/ui/spinner-1'
 import {useWorkspace,useProjectResource,periodQuery,type Metrics} from '../connected/workspace';
 import '../components/overview-systems.css';
 import { OverviewMetricDrawer } from '../components/OverviewMetricDrawer';
@@ -276,11 +277,11 @@ export function OverviewPage({ onNavigate, onAction }: OverviewPageProps) {
 
       {error&&<p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
       {!project&&<div className="overview-summary-heading"><button className="wu-button primary" onClick={()=>onAction?.('add-project')}>Create project</button></div>}
-      <Suspense fallback={null}><OverviewSystems snapshot={data} range={period.range} readings={readings} samples={samples} onNavigate={onNavigate} onRangeChange={choosePeriod}/></Suspense>
+      <Suspense fallback={<Spinner size={28} className="mx-auto my-6"/>}><OverviewSystems snapshot={data} range={period.range} readings={readings} samples={samples} onNavigate={onNavigate} onRangeChange={choosePeriod}/></Suspense>
       {detailCard!==null&&<OverviewMetricDrawer key={detailCard} open={detailOpen} onOpenChange={setDetailOpen}
        name={detailCard===3?'Activity pulse':metricCards[detailCard].name}
        source={detailCard===3?'Workspace activity':detailCard===2?'API telemetry':'Website analytics'}
-       icon={detailCard===3?<Activity size={24}/>:detailCard===0?<UsersThree size={24}/>:detailCard===1?<Browsers size={24}/>:<ArrowsLeftRight size={24}/>}
+       theme={bannerTheme}
        observations={samples[detailCard]}
        range={period.range} pulse={detailCard===3} destination={detailCard===3?'Evidence Room':metricCards[detailCard].view}
        onExplore={()=>{setDetailOpen(false);onNavigate(detailCard===3?'Evidence Room':metricCards[detailCard].view);}}/>}

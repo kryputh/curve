@@ -1,6 +1,6 @@
 // Content adapted from BoardUI's complete Drawer example, not just its shell.
 // Reference: https://www.boardui.com/components/drawer
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, lazy, Suspense } from 'react';
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from './base/drawer/drawer';
 import { Button } from './base/buttons/button';
 import { MetricSharePopover } from './MetricSharePopover';
@@ -9,14 +9,16 @@ import { SegmentedControl, SegmentedControlItem } from './base/segmented-control
 import { previewForRange, rollingPreviewRange, type PreviewObservation } from './overview-preview-period';
 import type { DateRange } from './ui/glass-date-picker';
 
+import type {GrowthTheme} from './GrowthDial'
+const OverviewRibbedArt=lazy(()=>import('./OverviewRibbedArt'))
 interface Props {
  open:boolean; onOpenChange:(open:boolean)=>void;
- name:string; source:string; icon:ReactNode; observations:PreviewObservation[];
+ name:string; source:string; theme:GrowthTheme; observations:PreviewObservation[];
  range:DateRange; destination:string; pulse?:boolean;
  onExplore:()=>void;
 }
 const number=new Intl.NumberFormat('en-US');
-export function OverviewMetricDrawer({open,onOpenChange,name,source,icon,observations,range,destination,pulse=false,onExplore}:Props){
+export function OverviewMetricDrawer({open,onOpenChange,name,source,theme,observations,range,destination,pulse=false,onExplore}:Props){
  const [selectedRange,setSelectedRange]=useState(range);
  const days=Math.round((selectedRange.to.getTime()-selectedRange.from.getTime())/86400000);
  const [selectedCell,setSelectedCell]=useState<number|null>(null);
@@ -41,9 +43,10 @@ export function OverviewMetricDrawer({open,onOpenChange,name,source,icon,observa
  return <Drawer isOpen={open} onOpenChange={onOpenChange} className="boardui-team-scope" size="md" aria-label="Metric details">
   <DrawerHeader title="Metric overview"/>
   <DrawerBody><div className="flex flex-col gap-5">
-   <div className="relative -mx-2 mb-7">
-    <div className="h-24 overflow-hidden rounded-2xl bg-background-tertiary-default"><img src="/hero-art/boardui-drawer-cover.png" alt="" className="size-full object-cover object-[50%_45%]"/></div>
-    <span className="absolute start-2 -bottom-7 flex size-14 items-center justify-center rounded-full bg-avatar-neutral-background text-text-secondary ring-4 ring-background-full" aria-hidden>{icon}</span>
+   <div className="relative -mx-2 h-24 overflow-hidden rounded-2xl" style={{background:'#040c08'}} aria-hidden>
+    <Suspense fallback={<div className="overview-ribbed-art"/>}>
+      {open&&<OverviewRibbedArt theme={theme}/>}
+    </Suspense>
    </div>
    <div className="flex flex-col gap-0.5"><p className="text-headline-medium text-text-primary">{name}</p><div className="flex items-center gap-1.5"><span className="text-body-regular text-text-secondary">{source}</span><Chip variant="caption" color="neutral">Sample</Chip></div></div>
    <div className="flex flex-col gap-2">

@@ -1,35 +1,9 @@
 import RevenueosForSubscription from '../sections/revenueos-for-subscription/App.jsx';
 import '../sections/revenueos-for-subscription/style.css';
-import TrustedByAppPublishers from '../sections/trusted-by-app-publishers/App.jsx';
-import '../sections/trusted-by-app-publishers/style.css';
-import BuiltForEveryTeam from '../sections/built-for-every-team/App.jsx';
-import '../sections/built-for-every-team/style.css';
-import TheSdkAndBackendThat from '../sections/the-sdk-and-backend-that/App.jsx';
-import '../sections/the-sdk-and-backend-that/style.css';
-import AdaptyAtScale from '../sections/adapty-at-scale/App.jsx';
-import '../sections/adapty-at-scale/style.css';
-import BuildAndTestYourPurchase from '../sections/build-and-test-your-purchase/App.jsx';
-import '../sections/build-and-test-your-purchase/style.css';
-import PricingCallToAction from '../sections/pricing-call-to-action/App.jsx';
-import '../sections/pricing-call-to-action/style.css';
-import SeeRevenueInRealTime from '../sections/see-revenue-in-real-time/App.jsx';
-import '../sections/see-revenue-in-real-time/style.css';
-import GlamAiTestimonial from '../sections/glam-ai-testimonial/App.jsx';
-import '../sections/glam-ai-testimonial/style.css';
-import UserAcquisition from '../sections/user-acquisition/App.jsx';
-import '../sections/user-acquisition/style.css';
 import MoreWaysToGrow from '../sections/more-ways-to-grow/App.jsx';
 import '../sections/more-ways-to-grow/style.css';
-import AgentWorkspace from '../sections/agent-workspace/App.jsx';
-import '../sections/agent-workspace/style.css';
 import SdkIntegrationSetup from '../sections/sdk-integration-setup/App.jsx';
 import '../sections/sdk-integration-setup/style.css';
-import ReliabilityAndCompliance from '../sections/reliability-and-compliance/App.jsx';
-import '../sections/reliability-and-compliance/style.css';
-import Integrations from '../sections/integrations/App.jsx';
-import '../sections/integrations/style.css';
-import CustomerStories from '../sections/customer-stories/App.jsx';
-import '../sections/customer-stories/style.css';
 import RevenueosClosingCallTo from '../sections/revenueos-closing-call-to/App.jsx';
 import '../sections/revenueos-closing-call-to/style.css';
 import Footer from '../sections/footer/App.jsx';
@@ -54,21 +28,32 @@ export function LandingPage({
       }
     }}>
       <div id="curve-home" className="revenueos-for-subscription-root"><RevenueosForSubscription /></div>
-      <div className="trusted-by-app-publishers-root"><TrustedByAppPublishers /></div>
-      <div className="built-for-every-team-root"><BuiltForEveryTeam /></div>
-      <div className="the-sdk-and-backend-that-root"><TheSdkAndBackendThat /></div>
-      <div className="adapty-at-scale-root"><AdaptyAtScale /></div>
-      <div className="build-and-test-your-purchase-root"><BuildAndTestYourPurchase /></div>
-      <div className="pricing-call-to-action-root"><PricingCallToAction /></div>
-      <div id="curve-analytics" className="see-revenue-in-real-time-root"><SeeRevenueInRealTime /></div>
-      <div className="glam-ai-testimonial-root"><GlamAiTestimonial /></div>
-      <div className="user-acquisition-root"><UserAcquisition /></div>
+      <section className="curve-story" id="curve-analytics">
+        <div>
+          <p>Web analytics</p>
+          <h2>Understand the journey.</h2>
+          <span>See where visitors come from, which pages they open and where they spend time. Compare traffic by day or hour to spot changes after a release.</span>
+        </div>
+        <img loading="lazy" src="/preview/web-analytics.png" alt="Website visits by hour and day in Curve" width="1366" height="768"/>
+      </section>
+      <section className="curve-story curve-reverse">
+        <div>
+          <p>API telemetry</p>
+          <h2>Find the slow endpoint.</h2>
+          <span>Follow request volume, errors and latency down to each endpoint. Check recent requests to see when a problem started.</span>
+        </div>
+        <img loading="lazy" src="/preview/api-analytics.png" alt="Endpoint health, latency and recent API requests in Curve" width="1366" height="768"/>
+      </section>
       <div className="more-ways-to-grow-root"><MoreWaysToGrow /></div>
-      <div className="agent-workspace-root"><AgentWorkspace /></div>
+      <section className="curve-story" id="curve-integrations">
+        <div>
+          <p>Integrations</p>
+          <h2>Connect your project.</h2>
+          <span>Add a tracking script to your website or use the development kit for your Node.js API. Connect Stellar activity when you need on-chain context.</span>
+        </div>
+        <img loading="lazy" src="/preview/integrations.png" alt="Curve connections for websites, APIs and Stellar activity" width="1366" height="768"/>
+      </section>
       <div id="curve-sdk" className="sdk-integration-setup-root"><SdkIntegrationSetup /></div>
-      <div className="reliability-and-compliance-root"><ReliabilityAndCompliance /></div>
-      <div id="curve-integrations" className="integrations-root"><Integrations /></div>
-      <div className="customer-stories-root"><CustomerStories /></div>
       <div className="revenueos-closing-call-to-root"><RevenueosClosingCallTo /></div>
       <div className="footer-root"><Footer /></div>
     </div>

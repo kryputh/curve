@@ -1,7 +1,7 @@
 import React from 'react';
 
 function BrandTile() {
-  return <span className="brand-tile" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M15.766 11.8364C15.766 5.87386 20.7647 3 27 3V19.2C27 25.1625 22.0013 30 15.766 30V11.8364Z" fill="currentColor"/><path d="M14.234 30C7.99875 30 3 25.1625 3 19.2C3 13.2375 7.99875 8.4 14.234 8.4V30Z" fill="currentColor"/></svg></span>;
+  return <span className="brand-tile" aria-hidden="true"><img width="44" src="/curve-mark.svg" alt=""/></span>;
 }
 
 function AnimatedRing() {
@@ -23,7 +23,7 @@ export default function App() {
       <div className="cta-content">
         <BrandTile/>
         <div className="cta-copy"><h2 id="cta-heading">Your Stellar app. Clearly measured.</h2><p>Connect your website or install CDK in your API.<br/> Turn project usage into reports you can share.</p></div>
-        <div className="cta-actions"><a className="button primary" href="/signup">Get started</a><a className="button secondary" href="/signup">Get started</a></div>
+        <div className="cta-actions"><a className="button primary" href="/signup">Get started</a><a className="button secondary" href="#curve-sdk">Setup guide</a></div>
       </div>
     </div></div>
   </div></section></main>;

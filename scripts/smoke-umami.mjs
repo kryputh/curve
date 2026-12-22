@@ -12,8 +12,12 @@ import { createAccount } from '../server/accounts.mjs';
 
 // Run against a dedicated local Umami test instance. The website is temporary.
 const base = new URL(process.env.UMAMI_BASE_URL || 'http://127.0.0.1:3100');
-assert.equal(base.protocol, 'http:');
-assert.equal(base.hostname, '127.0.0.1');
+if (process.env.CURVE_UMAMI_HOSTED_SMOKE === '1') {
+  assert.equal(base.origin,'https://curvein-umami.onrender.com');
+} else {
+  assert.equal(base.protocol, 'http:');
+  assert.equal(base.hostname, '127.0.0.1');
+}
 assert.ok(!base.username && !base.password);
 assert.ok(process.env.UMAMI_USERNAME && process.env.UMAMI_PASSWORD,
   'Set the credentials of a local Umami account that can create and delete test websites.');
@@ -113,7 +117,7 @@ try {
     }
     throw new Error('Curve did not report the Umami browser page view within the smoke window.');
   })()]);
-  console.log('PASS: pinned tracker in Chromium → local Umami → Curve project overview.');
+  console.log('PASS: pinned tracker in Chromium → configured Umami → Curve project overview.');
 } finally {
   if (browser?.pid && browser.exitCode === null && browser.signalCode === null) {
     const exited = once(browser, 'close');

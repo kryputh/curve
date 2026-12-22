@@ -12,6 +12,7 @@ import {curveFetch,useIdentityToken} from '../connected/api'
 const auth=getAuth(initializeApp(config))
 const loadDashboard=()=>import('../WorkspaceApp')
 const Dashboard=lazy(loadDashboard)
+const Activity=lazy(()=>import('./OwnerActivity'))
 const Landing=lazy(()=>import('./LandingPage'))
 const logout=async()=>{await signOut(auth);location.replace('/login')}
 const goals=[['web','Website traffic'],['api','API performance'],['both','Both']]
@@ -29,7 +30,7 @@ function Choices({items,value,select}:{items:string[][],value:string,select:(id:
 }
 export default function AccountEntry(){
  const signup=location.pathname==='/signup'
- const [step,setStep]=useState<'landing'|'loading'|'auth'|'name'|'preferences'|'workspace'|'retry'>('loading')
+ const [step,setStep]=useState<'activity'|'landing'|'loading'|'auth'|'name'|'preferences'|'workspace'|'retry'>('loading')
  const [busy,setBusy]=useState(false)
  const [provider,setProvider]=useState('')
  const [photo,setPhoto]=useState<string|null>(null)
@@ -56,8 +57,9 @@ export default function AccountEntry(){
        return
      }
      setStep('loading')
-     void loadDashboard().catch(()=>{})
      useIdentityToken(()=>user.getIdToken())
+     if(location.pathname.replace(/\/$/,'')==='/activity'){setStep('activity');return}
+     void loadDashboard().catch(()=>{})
      try{
        const res=await curveFetch('/api/auth/profile')
        if(res.status===401&&generation===id){void logout();return}
@@ -87,6 +89,7 @@ export default function AccountEntry(){
      enter(data.user)
    }catch{setError('Could not reach Curve. Please try again.')}finally{setBusy(false)}
  }
+ if(step==='activity')return <Activity key={auth.currentUser?.uid} switchAccount={()=>signOut(auth)}/>
  if(step==='landing')return <Landing/>
  if(step==='loading')return <LoadingScreen/>
  if(step==='workspace')return <ProfileProvider key={auth.currentUser?.uid} initial={photo} fallback={auth.currentUser?.photoURL??null}>

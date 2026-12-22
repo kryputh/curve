@@ -13,8 +13,8 @@ test('activity requires the signed-in provider ID, not a matching display name',
 test('activity refuses nonowners before reading data and never caches results',async()=>{
  let handler,reads=0
  const app={use(){},get(path,fn){if(path==='/api/owner/activity')handler=fn},put(){},post(){}}
- const data={signups:2,projects:[{name:'Orbit'}]}
- mountFirebaseAccounts(app,{query:async()=>({rows:++reads===1?[{signups:2}]:data.projects})})
+ const data={signups:2,usernames:['alice','bob'],projects:[{name:'Orbit'}]}
+ mountFirebaseAccounts(app,{query:async()=>({rows:++reads===1?data.usernames.map(username=>({username})):data.projects})})
  const res={set(k,v){assert.match(v,/no-store/)},sendStatus(code){this.status=code},json(body){this.body=body}}
  await handler({},res);assert.equal(res.status,401)
  await handler({firebaseUid:'x',user:{role:'operator'}},res);assert.equal(res.status,403)

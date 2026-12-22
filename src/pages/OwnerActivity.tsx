@@ -1,27 +1,31 @@
 import {useEffect,useState} from 'react'
 import {RefreshCw} from 'lucide-react'
 import {curveFetch} from '../connected/api'
-import {Spinner} from '../components/ui/spinner-1'
+import {Spinner,LoadingScreen} from '../components/ui/spinner-1'
 
-type Snapshot={signups:number;projects:{name:string;domain:string;owner:string|null;created:string}[];time:string}
+type Snapshot={signups:number;usernames:string[];projects:{name:string;domain:string;owner:string|null;created:string}[];time:string}
 export default function OwnerActivity({switchAccount}:{switchAccount:()=>Promise<void>}){
  const [snapshot,set]=useState<Snapshot>()
  const [error,fail]=useState('')
  const [busy,wait]=useState(true)
  const [revision,update]=useState(0)
  useEffect(()=>{
-   document.title='Private activity · Curve'
+   document.title='Curve'
+   const meta=document.querySelector('meta[name="robots"]')
+   meta?.setAttribute('content','noindex, nofollow, noarchive')
    const controller=new AbortController()
    let pending=false
    async function read(){
-     if(document.hidden||pending)return
+     if(document.hidden){set(undefined);return}
+     if(pending)return
      pending=true
      wait(true)
      try{
        const response=await curveFetch('/api/owner/activity',{signal:controller.signal,cache:'no-store'})
        if(!response.ok)throw Error([401,403].includes(response.status)?'Sign in with the Curve owner account.':'Could not refresh activity. Try again.')
        const data=await response.json()
-       if(!controller.signal.aborted){
+       if(!Array.isArray(data.usernames)||!Array.isArray(data.projects))throw Error('Could not load activity. Try again.')
+       if(!controller.signal.aborted&&!document.hidden){
          set({...data,time:new Date().toLocaleTimeString()})
          fail('')
        }
@@ -34,6 +38,12 @@ export default function OwnerActivity({switchAccount}:{switchAccount:()=>Promise
    document.addEventListener('visibilitychange',read)
    return ()=>{controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',read)}
  },[revision])
+ if(!snapshot&&!error)return <LoadingScreen/>
+ if(!snapshot)return <main style={{padding:32,textAlign:'center'}}>
+   <p role="alert">{error}</p>
+   <button onClick={()=>{fail('');update(n=>n+1)}} style={{padding:12}}>Retry</button>
+   <button onClick={switchAccount} style={{padding:12}}>Switch account</button>
+ </main>
  return <main style={{position:'fixed',inset:0,overflowY:'auto',background:'#f4f6f7',color:'#000',fontFamily:'DM Sans, sans-serif'}}>
    <div style={{maxWidth:620,margin:'auto',padding:'32px 18px'}}>
      <header style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
@@ -48,6 +58,10 @@ export default function OwnerActivity({switchAccount}:{switchAccount:()=>Promise
            <dt>{title}</dt><dd style={{fontSize:38,fontWeight:700,color:i?'#fff':'#c3e648'}}>{i?snapshot.projects.length:snapshot.signups}</dd>
          </div>)}
        </dl>
+       <h2 style={{fontSize:18,fontWeight:700}}>Registered users</h2>
+       <ul style={{background:'white',borderRadius:16,padding:'0 16px',margin:'10px 0 20px',overflowWrap:'anywhere'}}>
+         {snapshot.usernames.map((name,i)=><li key={name} style={{borderTop:i?'1px solid #e1e6e5':'',padding:'12px 0'}}>@{name}</li>)}
+       </ul>
        <h2 style={{fontSize:18,fontWeight:700}}>Projects</h2>
        <ul style={{background:'white',borderRadius:16,padding:'0 16px',margin:'10px 0 20px',overflowWrap:'anywhere'}}>
          {!snapshot.projects.length&&<li style={{padding:'20px 0'}}>No projects yet.</li>}

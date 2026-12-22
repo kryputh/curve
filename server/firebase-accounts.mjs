@@ -60,11 +60,12 @@ export function mountFirebaseAccounts(app,db,verifyIdentity=verify) {
     res.set('Cache-Control','private, no-store');
     if(!req.firebaseUid)return res.sendStatus(401);
     if(!req.activityOwner)return res.sendStatus(403);
-    const {rows:[counts]}=await db.query('SELECT count(*)::int AS signups FROM account_profiles');
+    const {rows:accounts}=await db.query(`SELECT a.username FROM account_profiles f
+      JOIN accounts a ON a.id=f.account_id ORDER BY lower(a.username),a.username`);
     const {rows:projects}=await db.query(`SELECT p.name,p.domain,p.created_at AS created,a.username AS owner
       FROM projects p LEFT JOIN accounts a ON a.id=p.owner_id
       WHERE NOT p.is_demo ORDER BY p.created_at DESC`);
-    res.json({signups:counts.signups,projects});
+    res.json({signups:accounts.length,usernames:accounts.map(a=>a.username),projects});
   });
   app.get('/api/auth/profile',async(req,res)=>{
     if(!req.firebaseUid)return res.status(401).json({error:'Sign in first.'});

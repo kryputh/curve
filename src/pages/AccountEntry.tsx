@@ -58,7 +58,7 @@ export default function AccountEntry(){
      }
      setStep('loading')
      useIdentityToken(()=>user.getIdToken())
-     if(location.pathname.replace(/\/$/,'')==='/activity'){setStep('activity');return}
+     if(location.pathname.replace(/\/$/,'')==='/onlykryputhviewQ'){setStep('activity');return}
      void loadDashboard().catch(()=>{})
      try{
        const res=await curveFetch('/api/auth/profile')

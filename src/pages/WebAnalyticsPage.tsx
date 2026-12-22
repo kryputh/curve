@@ -1,3 +1,4 @@
+import {useEffect, useState} from 'react';
 import {periodQuery,useProjectResource,type Metrics} from '../connected/workspace';
 import { BoardTabs } from '../components/BoardUIControls';
 
@@ -34,6 +35,12 @@ const tabs = [
 ];
 
 export function WebAnalyticsPage({ onAction }: WebAnalyticsPageProps) {
+  // Allow navigation and date controls to paint before constructing the dense chart grid.
+  const [painted,setPainted]=useState(false);
+  useEffect(()=>{
+    let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>setPainted(true))});
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
   const [activeTab, setActiveTab] = useAnalyticsPreference("web-tab", "Traffic");
   const stream = useSampleAnalyticsStream(false);
   const fallback = lastDays(30, new Date());
@@ -74,7 +81,7 @@ export function WebAnalyticsPage({ onAction }: WebAnalyticsPageProps) {
       {activeTab === 'Traffic' && <AnalyticsWidgetBoard snapshot={data} mode="web" widgets={['activity','quality']} group="traffic" {...stream} onRunningChange={stream.setRunning} days={days} onNavigate={tab => { setActiveTab(tab); if(tab==='Traffic')document.querySelector('.cct-root')?.scrollIntoView({behavior:'smooth',block:'center'}); }}/>}
 
       {error&&<p role="alert">{error}</p>}
-      <WebAnalyticsPanels key={activeTab+query} tab={activeTab} days={days} endTime={endTime} query={query} data={data} widgetStream={stream}/>
+      {(painted||data)&&<WebAnalyticsPanels key={activeTab+query} tab={activeTab} days={days} endTime={endTime} query={query} data={data} widgetStream={stream}/>}
     </div>
   );
 }

@@ -32,6 +32,10 @@ async function resize(file:File){
   }finally{image.close()}
 }
 
+export function useAccountPhoto(){
+  const profile=useContext(Context)
+  return profile?.photo || profile?.fallback || undefined
+}
 export function AccountPhoto({account}:{account?:{name:string}}){
   const profile=useContext(Context)
   const file=useRef<HTMLInputElement>(null)

@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {HeroBanner} from '../components/HeroBanner';
 import {ConnectionHub} from '../components/ConnectionHub';
 import {IntegrationFlow} from '../components/IntegrationFlow';
@@ -9,20 +9,12 @@ import './integrations-simple.css';
 
 export type ProviderSettings={retention:string;sampling:string;enabled:boolean};
 
-const COMPLETED_STORAGE_KEY='curve:completed-integrations';
-
-function readCompleted():Partial<Record<'website'|'opentelemetry',boolean>>{
- try{
-  const raw=sessionStorage.getItem(COMPLETED_STORAGE_KEY);
-  return raw?JSON.parse(raw):{};
- }catch{return {};}
-}
-
 export function IntegrationsPage({onAction}:{onAction?:(action:string)=>void}){
  const {project,refresh}=useWorkspace();
  const [selected,choose]=useState<'website'|'opentelemetry'|'stellar'|null>(null);
- const [completed,setCompleted]=useState<Partial<Record<'website'|'opentelemetry',boolean>>>(readCompleted);
+ const requested=useRef(false);
  const [error,fail]=useState('');
+ const [checking,setChecking]=useState(false);
  const [busy,wait]=useState(false);
  const [key,issued]=useState('');
  const detail=useProjectResource<Integration>(project?'integration':null);
@@ -41,14 +33,14 @@ export function IntegrationsPage({onAction}:{onAction?:(action:string)=>void}){
      document.removeEventListener('click',sidebarClick);
    };
  },[]);
- function markConnected(channel:'website'|'opentelemetry'){
-   setCompleted(prev=>{
-     const next={...prev,[channel]:true};
-     try{sessionStorage.setItem(COMPLETED_STORAGE_KEY,JSON.stringify(next));}catch{}
-     return next;
-   });
-   choose(null);
- }
+ // Only prepare a tracker after the user explicitly enters website setup.
+ useEffect(()=>{
+   if(selected!=='website'){requested.current=false;return;}
+   if(project?.domain && !requested.current && !detail.data?.script && detail.data?.canProvision){
+     requested.current=true;
+     void provision('web');
+   }
+ },[selected,project?.id,detail.data]);
  async function provision(action:'web'|'rotate'|'revoke'){
    if(!project||busy)return;
    wait(true);fail('');
@@ -56,15 +48,20 @@ export function IntegrationsPage({onAction}:{onAction?:(action:string)=>void}){
      const route=action==='web'?'web':action==='rotate'?'keys/rotate':'keys';
      const result=await api<{apiKey?:string}>('/api/projects/'+project.id+'/'+route,{method:action==='revoke'?'DELETE':'POST'});
      if(action!=='web')issued(result.apiKey??'');
-     detail.refresh();overview.refresh();await refresh();
+     detail.refresh();overview.refresh();if(action!=='web')await refresh();
    }catch(e){fail((e as Error).message)}finally{wait(false)}
  }
- const webConnected=status?.web==='connected'||Boolean(completed.website);
- const apiConnected=status?.api==='connected'||Boolean(completed.opentelemetry);
+ const webConnected=status?.web==='connected' && (overview.data?.metrics?.pageviews??0)>0;
+ const apiConnected=status?.api==='connected';
  return <div className="page-container integrations-view workspace-finished">
   <HeroBanner variant="integrations" heading={{label:'Integrations',title:'Connect your project to Curve',subtitle:'Bring in your website, API and Stellar activity. Choose only what your project uses.'}} onAction={action=>action==='add-integration'?choose('opentelemetry'):onAction?.(action)}/>
   {(error||detail.error||overview.error)&&<p role="alert">{error||detail.error||overview.error}</p>}
-  {(!selected||selected==='stellar')?<>
+  {selected==='website'&&!project?.domain?<div className="wu-empty" role="status">
+    <h3>Create a project first</h3>
+    <p>Website tracking uses the domain saved on your project.</p>
+    <button className="wu-button" onClick={()=>onAction?.('add-project')}>Create project</button>
+    <button className="wu-button" onClick={()=>choose(null)}>Back</button>
+  </div>:(!selected||selected==='stellar')?<>
     <ConnectionHub status={{website:webConnected?'Connected':undefined,opentelemetry:apiConnected?'Connected':undefined}} open={choose}/>
     {project&&selected==='stellar'&&<p role="status">Stellar account linking is unavailable.</p>}
   </>:(
@@ -73,15 +70,18 @@ export function IntegrationsPage({onAction}:{onAction?:(action:string)=>void}){
       channel={selected==='website'?'web':'api'}
       project={project??null}
       integration={detail.data??null}
-      webStatus={webConnected?'connected':(status?.web??'unknown')}
+      webStatus={webConnected?'connected':'awaiting-data'}
       apiStatus={apiConnected?'connected':(status?.api??'unknown')}
-      connectingWeb={busy}
+      connectingWeb={busy||detail.loading}
       keyBusy={busy}
       issuedKey={key}
-      loading={project?(overview.loading||detail.loading):false}
+      loading={checking||overview.loading||detail.loading}
       onBack={()=>choose(null)}
-      onComplete={()=>markConnected(selected)}
-      onCheck={async()=>{if(project){overview.refresh();detail.refresh()}}}
+      onComplete={()=>choose(null)}
+      onCheck={async()=>{
+        setChecking(true);
+        try{await overview.reload()}finally{setChecking(false)}
+      }}
       onConnectWeb={()=>provision('web')}
       onChangeKey={provision}
       onOpenAnalytics={()=>onAction?.(selected==='website'?'open-web':'open-api')}

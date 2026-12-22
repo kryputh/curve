@@ -6,11 +6,13 @@ import {getAuth,GoogleAuthProvider,GithubAuthProvider,onAuthStateChanged,signInW
 import {ArrowRight,Check} from 'lucide-react'
 import config from '../connected/firebase-web.json'
 import {Portal} from '../components/ui/modern-login-signup'
-import {WorkspaceProvider} from '../connected/workspace'
+import {WorkspaceProvider,type Account} from '../connected/workspace'
 import {curveFetch,useIdentityToken} from '../connected/api'
 
 const auth=getAuth(initializeApp(config))
-const Dashboard=lazy(()=>import('../WorkspaceApp'))
+const loadDashboard=()=>import('../WorkspaceApp')
+const Dashboard=lazy(loadDashboard)
+const Landing=lazy(()=>import('./LandingPage'))
 const logout=async()=>{await signOut(auth);location.replace('/login')}
 const goals=[['web','Website traffic'],['api','API performance'],['both','Both']]
 const referrals=[['stellar','Stellar community'],['friend','A teammate'],['social','Social media'],['search','Search'],['other','Other'],['skip','Prefer not to say']]
@@ -27,7 +29,7 @@ function Choices({items,value,select}:{items:string[][],value:string,select:(id:
 }
 export default function AccountEntry(){
  const signup=location.pathname==='/signup'
- const [step,setStep]=useState<'loading'|'auth'|'name'|'preferences'|'workspace'|'retry'>('loading')
+ const [step,setStep]=useState<'landing'|'loading'|'auth'|'name'|'preferences'|'workspace'|'retry'>('loading')
  const [busy,setBusy]=useState(false)
  const [provider,setProvider]=useState('')
  const [photo,setPhoto]=useState<string|null>(null)
@@ -35,7 +37,9 @@ export default function AccountEntry(){
  const [name,setName]=useState('')
  const [goal,setGoal]=useState('')
  const [referral,setReferral]=useState('')
- function enter(){
+ const [account,setAccount]=useState<Account>()
+ function enter(user:Account){
+   setAccount(user)
    history.replaceState(null,'',location.pathname==='/app'?location.href:'/app#overview')
    setStep('workspace')
  }
@@ -46,19 +50,22 @@ export default function AccountEntry(){
    const stop=onAuthStateChanged(auth,async user=>{
      const id=++generation
      if(!user){
-       if(location.pathname==='/app')location.replace('/login')
+       if(location.pathname==='/app'){location.replace('/login');return}
+       if(['/', '/landing'].includes(location.pathname)){setStep('landing');return}
        setStep('auth')
        return
      }
      setStep('loading')
+     void loadDashboard().catch(()=>{})
      useIdentityToken(()=>user.getIdToken())
      try{
        const res=await curveFetch('/api/auth/profile')
+       if(res.status===401&&generation===id){void logout();return}
        if(!res.ok)throw Error()
        const data=await res.json()
        if(id!==generation)return
        setPhoto(data.photo??null)
-       if(data.user)enter()
+       if(data.user)enter(data.user)
        else setStep('name')
      }catch{
        if(id===generation){setError('Could not load your account. Try again.');setStep('retry')}
@@ -77,12 +84,13 @@ export default function AccountEntry(){
      const res=await curveFetch('/api/auth/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:name,goal,referral})})
      const data=await res.json()
      if(!res.ok||!data.user){if(res.status===409)setStep('name');setError(data.error||'Could not save your profile.');return}
-     enter()
+     enter(data.user)
    }catch{setError('Could not reach Curve. Please try again.')}finally{setBusy(false)}
  }
+ if(step==='landing')return <Landing/>
  if(step==='loading')return <LoadingScreen/>
  if(step==='workspace')return <ProfileProvider key={auth.currentUser?.uid} initial={photo} fallback={auth.currentUser?.photoURL??null}>
-   <WorkspaceProvider signOut={logout}><Dashboard/></WorkspaceProvider>
+   <WorkspaceProvider initialUser={account} signOut={logout}><Dashboard/></WorkspaceProvider>
  </ProfileProvider>
  const setup=step==='name'||step==='preferences'
  return <Portal>

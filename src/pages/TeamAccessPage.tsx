@@ -1,3 +1,4 @@
+import {useAccountPhoto} from '../connected/profile';
 import {api} from '../connected/api';
 import {useWorkspace,useProjectResource} from '../connected/workspace';
 import { BoardTabs, CommandSearch } from '../components/BoardUIControls';
@@ -31,19 +32,22 @@ const roles: InviteRole[] = [
   { value: 'Admin', label: 'Admin', description: 'Manage members and access' },
   { value: 'Viewer', label: 'Viewer', description: 'Read analytics and reports' },
 ];
-const initialMembers: Member[] = [{ id: 'owner', name: 'Kryputh', email: '', role: 'Owner', status: 'Active' }];
-const memberName = (member: Member) => member.id === 'owner' && member.name === 'Workspace owner' ? 'Kryputh' : member.name || member.email.split('@')[0];
+const memberName = (member: Member) => member.name || member.email.split('@')[0];
 const initials = (name: string) => name.trim().split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase();
 
 const groupColor = (value:string):ChipColor => ({product:'cyan',engineering:'blue',design:'purple',operations:'orange',marketing:'yellow',sales:'lime',support:'rose'} as Record<string,ChipColor>)[value.toLowerCase()] ?? 'neutral';
 
 export function TeamAccessPage({ workspaceName = 'Stellar ecosystem' }: { workspaceName?: string }) {
-  const {project}=useWorkspace();
+  const {project,account}=useWorkspace();
+  const photo=useAccountPhoto();
   const allowed=project?.permissions?.manageMembers;
   const people=useProjectResource<{members:Member[]}>(allowed?'members':null);
   const invites=useProjectResource<{invitations:Member[]}>(allowed?'invitations?status=pending&limit=50':null);
+  const active=people.data?.members ?? [];
+  const includeSelf=(!project||project.accessRole==='owner')&&!active.some(m=>m.id===account.id||m.role.toLowerCase()==='owner');
   const members:Member[]=[
-    ...(people.data?.members??[]).map(row=>({...row,email:row.email??'',role:row.role[0].toUpperCase()+row.role.slice(1),status:'Active' as const})),
+    ...(includeSelf?[{id:account.id,name:account.name,email:'',role:'Owner',status:'Active' as const}]:[]),
+    ...active.map(row=>({...row,email:row.email??'',role:row.role[0].toUpperCase()+row.role.slice(1),status:'Active' as const})),
     ...(invites.data?.invitations??[]).map(row=>({...row,status:'Pending' as const}))
   ];
   const [token,setToken]=useState('');
@@ -108,7 +112,7 @@ export function TeamAccessPage({ workspaceName = 'Stellar ecosystem' }: { worksp
 
   const columns:ColumnDef<Member>[] = [
     {id:'selection',enableSorting:false,header:()=><Checkbox slot={null} size="sm" aria-label="Select all visible members" isSelected={allSelected} isIndeterminate={selectedIds.length>0&&!allSelected} isDisabled={!selectableIds.length} onChange={checked=>setSelectedIds(checked?selectableIds:[])}/>,meta:{className:'team-bui-selection'},cell:({row})=>{const member=row.original;return (<Checkbox slot={null} size="sm" aria-label={`Select ${memberName(member)}`} isSelected={selectedIds.includes(member.id)} isDisabled={member.id==='owner'||member.role==='Owner'||!member.email} onChange={checked=>setSelectedIds(current=>checked?[...current,member.id]:current.filter(id=>id!==member.id))}/>);}},
-    {id:'member',accessorFn:memberName,enableSorting:true,header:'Member',meta:{className:'team-bui-member'},cell:({row})=>{const member=row.original;return (<div className="team-member-identity"><Avatar size="sm" src={member.id==='owner'?'/avatars/kryputh.png':undefined} initials={initials(memberName(member))} alt="" color="neutral"/><div><div className="team-member-name">{memberName(member)}{member.id==='owner'&&<Chip variant="caption" color="gray" className="team-boardui-you">You</Chip>}</div><span className="team-member-email">{member.email&&member.email!=='Local developer'?member.email:'Account owner'}</span></div></div>);}},
+    {id:'member',accessorFn:memberName,enableSorting:true,header:'Member',meta:{className:'team-bui-member'},cell:({row})=>{const member=row.original;return (<div className="team-member-identity"><Avatar size="sm" src={member.id===account.id?photo:undefined} initials={initials(memberName(member))} alt="" color="neutral"/><div><div className="team-member-name">{memberName(member)}{member.id===account.id&&<Chip variant="caption" color="gray" className="team-boardui-you">You</Chip>}</div><span className="team-member-email">{member.email&&member.email!=='Local developer'?member.email:member.role==='Owner'?'Account owner':member.role}</span></div></div>);}},
     {id:'role',enableSorting:false,header:'Status',meta:{className:'team-bui-role'},cell:({row})=><span className="team-boardui-static-status"><StatusDot color={row.original.status==='Active'?'green':row.original.status==='Pending'?'yellow':'indigo'} halo/>{row.original.status==='Pending'?'Invited':row.original.status}</span>},
     {id:'teams',enableSorting:false,header:'Teams',meta:{className:'team-bui-teams'},cell:({row})=>{const member=row.original;return (<div className="team-boardui-tags">{member.teams?.length?member.teams.map(team=><Chip key={team} variant="caption" color={groupColor(team)}>{team}</Chip>):<span className="team-unavailable">Unassigned</span>}</div>);}},
     {id:'lastActive',enableSorting:false,header:'Last active',meta:{className:'team-bui-active'},cell:({row})=>{const member=row.original;return (member.status==='Pending'?<span className="team-invite-draft">Pending</span>:member.status==='Deactivated'?<span className="team-unavailable">Deactivated</span>:member.lastActive&&Number.isFinite(Date.parse(member.lastActive))?<time dateTime={member.lastActive}>{new Date(member.lastActive).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</time>:<span className="team-unavailable" title="Activity tracking is not connected">Not recorded</span>);}},

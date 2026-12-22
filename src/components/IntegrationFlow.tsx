@@ -116,9 +116,7 @@ export function IntegrationFlow({
   const domain = project?.domain || 'your-service.org';
   const serviceSlug = domain.replace(/[^a-z0-9.-]/gi, '-').slice(0, 80);
   const endpoint = integration?.endpoint || `${window.location.origin}/api/otel/v1/traces`;
-  const scriptTag =
-    integration?.script ||
-    `<script defer src="${window.location.origin}/tracker.js" data-website-id="your-website-id"></script>`;
+  const scriptTag = integration?.script ?? '';
 
   const envSnippet = `CURVE_ENDPOINT=${endpoint}\nCURVE_SERVICE_NAME=${serviceSlug}\nCURVE_API_KEY=<project-write-key>`;
 
@@ -142,7 +140,6 @@ export function IntegrationFlow({
         { key: 'verify', label: 'Verify' },
       ]
     : [
-        { key: 'register', label: 'Register' },
         { key: 'install', label: 'Install' },
         { key: 'verify', label: 'Verify' },
       ];
@@ -228,6 +225,12 @@ export function IntegrationFlow({
             <div className="iflow-panel-body is-shifted">
               <h3>Project approval required</h3>
               <p className="iflow-one-line">Your project needs workspace approval before collecting live telemetry.</p>
+            </div>
+          ) : !isApi&&!scriptTag ? (
+            <div className="iflow-panel-body is-shifted" role="status">
+              {connectingWeb ? 'Preparing tracking script…' : integration?.canProvision ?
+                <button type="button" className="iflow-check-btn" onClick={()=>void onConnectWeb()}>Retry setup</button>
+                : 'Website tracking is unavailable for this project.'}
             </div>
           ) : (
             <StepperPanel className="iflow-panel-body">
@@ -329,26 +332,8 @@ export function IntegrationFlow({
               ) : (
                 <>
                   <StepperContent value={1} className="iflow-step-shifted">
-                    <h3>Register website domain</h3>
-                    <p className="iflow-one-line">
-                      {integration?.script
-                        ? `Website tracking is ready for ${domain}.`
-                        : `Register ${domain} to issue your website tracking script.`}
-                    </p>
-                    {project && !integration?.script && integration?.canProvision && (
-                      <button
-                        type="button"
-                        className="iflow-check-btn"
-                        disabled={connectingWeb}
-                        onClick={() => void onConnectWeb()}
-                      >
-                        {connectingWeb ? 'Registering…' : 'Register domain'}
-                      </button>
-                    )}
-                  </StepperContent>
-
-                  <StepperContent value={2} className="iflow-step-shifted">
                     <h3>Install tracking script</h3>
+                    <p className="iflow-one-line">Add this script to the head of {domain}.</p>
                     <div className="iflow-install-bar">
                       {agent === null ? (
                         <Snippet
@@ -371,8 +356,9 @@ export function IntegrationFlow({
                     </div>
                   </StepperContent>
 
-                  <StepperContent value={3} className="iflow-verify-stage">
+                  <StepperContent value={2} className="iflow-verify-stage">
                     <h3>{connected ? 'Website tracking connected' : 'Verify connection'}</h3>
+                    {checked&&!connected&&!loading&&<p role="status">No page views received today. Open your site and check again.</p>}
                     <button
                       type="button"
                       className="iflow-check-btn"
@@ -404,6 +390,7 @@ export function IntegrationFlow({
           <button
             type="button"
             className="iflow-btn is-primary"
+            disabled={pending||(!isApi&&!scriptTag)}
             onClick={() => {
               if (step < lastStep) {
                 setStep((s) => s + 1);
@@ -412,7 +399,7 @@ export function IntegrationFlow({
               }
             }}
           >
-            Next
+            {step===lastStep?'Done':'Next'}
             <ArrowRight size={14} weight="bold" />
           </button>
         </footer>

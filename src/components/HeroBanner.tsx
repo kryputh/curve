@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { useEffect, useState, lazy, Suspense, type ReactNode } from "react";
 import {
   Activity,
   ArrowRight,
@@ -21,6 +21,15 @@ import "./workspace-banners.css";
 import "./analytics-banner-size.css";
 import { WorkspaceNotifications } from './WorkspaceNotifications';
 
+// Paint the route and its controls before initializing decorative GPU contexts.
+function BannerArtwork({children}:{children:ReactNode}){
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{
+    let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>setReady(true))});
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
+  return ready?children:<div className="workspace-banner-art" aria-hidden="true" />;
+}
 const WorkspaceBannerArt = lazy(() => import("./WorkspaceBannerArt"));
 
 export type BannerVariant =
@@ -129,7 +138,7 @@ export function HeroBanner({
       aria-label={banner.label}
     >
       <WorkspaceNotifications/>
-      {artwork ??
+      <BannerArtwork key={variant}>{artwork ??
         (variant === "web" ? (
           <img
             className="banner-illustration"
@@ -145,7 +154,7 @@ export function HeroBanner({
           >
             <WorkspaceBannerArt variant={variant} />
           </Suspense>
-        ))}
+        ))}</BannerArtwork>
       <div className="hero-content">
         <div className="hero-tag">
           {variant === "web" && <LabelIcon size={14} strokeWidth={1.6} />}

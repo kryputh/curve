@@ -22,6 +22,7 @@ export function WorkspaceNotificationsProvider({ children, onNavigate }: { child
   const [storedNotifications, setStoredNotifications] = useState<StoredNotification[]>([]);
   const local = useMemo<WorkspaceNotification[]>(() => storedNotifications.map(item => ({ ...item, category: item.category ?? 'activity', group: item.group ?? 'workspace', title: item.title ?? 'Workspace notification', description: item.description ?? item.body ?? '', timestamp: item.timestamp ?? 'Earlier', unread: typeof item.unread === 'boolean' ? item.unread : item.read !== true } as WorkspaceNotification)), [storedNotifications]);
   const {project}=useWorkspace();
+  useEffect(()=>setStoredNotifications([]),[project?.id]);
   const feed=useProjectResource<{items:{id:string;title:string;description:string;createdAt:string;read:boolean;view:AppView}[]}>('notifications',30000);
   const notifications:WorkspaceNotification[]=[...local,...(feed.data?.items??[]).map(item=>({...item,timestamp:new Date(item.createdAt).toLocaleDateString(),unread:!item.read,group:'workspace' as const,category:'activity' as const,status:'information' as const,actions:[{id:'open',label:'Open'}]}))];
   const markRead = (id?:string)=>{

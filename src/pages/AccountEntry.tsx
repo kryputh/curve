@@ -8,7 +8,7 @@ import {WorkspaceProvider} from '../connected/workspace'
 import {curveFetch,useIdentityToken} from '../connected/api'
 
 const auth=getAuth(initializeApp(config))
-const Dashboard=lazy(()=>import('../App'))
+const Dashboard=lazy(()=>import('../WorkspaceApp'))
 const logout=async()=>{await signOut(auth);location.replace('/login')}
 const goals=[['web','Website traffic'],['api','API performance'],['both','Both']]
 const referrals=[['stellar','Stellar community'],['friend','A teammate'],['social','Social media'],['search','Search'],['other','Other'],['skip','Prefer not to say']]

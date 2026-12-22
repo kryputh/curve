@@ -19,11 +19,13 @@ export function umamiConfigured() {
 
 // Server-to-server adapter. Credentials and upstream response bodies stay on the server.
 async function umamiSession() {
+  const timeoutMs = Number(process.env.UMAMI_REQUEST_TIMEOUT_MS || 5000);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 120000) throw new Error('Invalid Umami request timeout');
   const base = new URL(process.env.UMAMI_BASE_URL);
   if (!['http:','https:'].includes(base.protocol) || base.username || base.password) throw new Error('Invalid Umami URL');
   async function request(path, {method='GET',body,token}={}) {
     const res = await fetch(new URL(path,base), {
-      method,redirect:'error',signal:AbortSignal.timeout(5000),
+      method,redirect:'error',signal:AbortSignal.timeout(timeoutMs),
       headers:{...(body && {'Content-Type':'application/json'}),...(token && {Authorization:`Bearer ${token}`})},
       body:body && JSON.stringify(body),
     });

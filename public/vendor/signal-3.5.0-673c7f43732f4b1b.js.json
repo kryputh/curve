@@ -1,0 +1,8 @@
+{
+  "base": "https://curvein-umami.onrender.com",
+  "version": "3.5.0",
+  "sha384": "Ts03XUTV1nsmqXjhMgA3LGXKFnW1NLMAzbKGEaaDFUy7wUETechGFTNIXF7rAuqP",
+  "filename": "signal-3.5.0-673c7f43732f4b1b.js",
+  "capturedAt": "2026-12-22T00:23:53.276Z",
+  "note": "Review source and endpoint behavior before tenant deployment. Bytes pinned; source build provenance is a separate check."
+}

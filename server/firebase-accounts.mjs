@@ -1,8 +1,19 @@
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {initializeApp} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
 
 const frontend = 'https://curvein.web.app';
+// Pin provider IDs, never mutable usernames, email addresses or project roles.
+const ownerIds = new Set([
+  'e6734857b1724655413b95962199c56d64a72dcfc6af9c936232f5d6bab05a71',
+  'c18fa7b863a5b329c619a45ec1bfe73442b7d2d4f9054cbfc139151465720c8d',
+]);
+export function isActivityOwner(identity,allowed=ownerIds){
+  const provider=identity?.firebase?.sign_in_provider;
+  const ids=identity?.firebase?.identities?.[provider];
+  return ['google.com','github.com'].includes(provider) && Array.isArray(ids) &&
+    ids.some(id=>allowed.has(createHash('sha256').update(provider+':'+id).digest('hex')));
+}
 let verifier;
 async function verify(token) {
   verifier ??= getAuth(initializeApp({projectId:'curvedapp'},'curve-web'));
@@ -38,11 +49,22 @@ export function mountFirebaseAccounts(app,db,verifyIdentity=verify) {
       return res.status(403).json({error:'Choose Google or GitHub.'});
     }
     req.firebaseUid=identity.uid;
+    req.activityOwner=isActivityOwner(identity);
     const {rows:[account]}=await db.query(
       'SELECT a.id,a.username AS name,a.role FROM account_profiles p JOIN accounts a ON p.account_id=a.id WHERE p.firebase_uid=$1',
       [identity.uid]);
     req.user=account;
     next();
+  });
+  app.get('/api/owner/activity',async(req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    if(!req.firebaseUid)return res.sendStatus(401);
+    if(!req.activityOwner)return res.sendStatus(403);
+    const {rows:[counts]}=await db.query('SELECT count(*)::int AS signups FROM account_profiles');
+    const {rows:projects}=await db.query(`SELECT p.name,p.domain,p.created_at AS created,a.username AS owner
+      FROM projects p LEFT JOIN accounts a ON a.id=p.owner_id
+      WHERE NOT p.is_demo ORDER BY p.created_at DESC`);
+    res.json({signups:counts.signups,projects});
   });
   app.get('/api/auth/profile',async(req,res)=>{
     if(!req.firebaseUid)return res.status(401).json({error:'Sign in first.'});

@@ -9,8 +9,6 @@ const screens = [
   ['overview', 'Overview'],
   ['web-analytics', 'Web analytics'],
   ['api-analytics', 'API telemetry'],
-  ['data-confidence', 'Data confidence'],
-  ['projects', 'Projects'],
 ]
 
 function Showcase(){

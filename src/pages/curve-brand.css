@@ -47,25 +47,45 @@
 .adapty-landing-page .curve-preview .tablist button {flex:1 0 auto;padding:16px 12px;color:#000;background:#f2effc;border-color:#d9d2eb;cursor:pointer}
 .adapty-landing-page .curve-preview .tablist button.active {background:white;color:#5224be}
 .adapty-landing-page #curve-screen img {width:100%;display:block;height:auto;border-radius:0 0 14px 14px}
-.adapty-landing-page .curve-story {
-  display:grid;grid-template-columns: 34fr 66fr;gap:5%;align-items:center;
-  width:min(92%,1120px);margin:clamp(64px,8vw,128px) auto;color:black;font-family:Inter,Arial,sans-serif;
-}
-.adapty-landing-page .curve-story p {font-size:15px;font-weight:600;color:#5824c5;margin:0 0 16px}
-.adapty-landing-page .curve-story h2 {font:600 clamp(36px,4.1vw,60px)/1.04 Inter,Arial,sans-serif;letter-spacing:-.055em;margin:0 0 22px;text-wrap:balance}
-.adapty-landing-page .curve-story span {font-size:17px;line-height:1.55;letter-spacing:-.02em}
-.adapty-landing-page .curve-story img {display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 1px #160d3320,0 18px 48px #2b135b18}
-.adapty-landing-page .curve-reverse {grid-template-columns:66fr 34fr}
-.adapty-landing-page .curve-reverse img {grid-column:1;grid-row:1}
-.adapty-landing-page #more-ways .art {background:linear-gradient(145deg,#e1d5ff,#faf8ff);display:grid;align-items:center}
-.adapty-landing-page #more-ways .art .curve-detail {display:block;position:absolute;left:5%;top:50%;transform:translateY(-50%);width:auto;height:82%;max-width:none;border-radius:9px;box-shadow:0 6px 24px #27114d2b}
 .adapty-landing-page .curve-endmark {display:block;width:min(100%,1120px);margin:auto}
 @media(max-width:860px) {
   .adapty-landing-page .site-header nav {grid-template-columns:1fr auto}
   .adapty-landing-page .site-header .nav-items {display:none}
-  .adapty-landing-page .curve-story {grid-template-columns:1fr;gap:28px}
-  .adapty-landing-page .curve-reverse img {grid-column:auto;grid-row:auto}
   .adapty-landing-page #traffic-hero .hero-band {padding:74px 10px 16px}
   .adapty-landing-page .curve-preview {padding:5px;border-radius:16px}
   .adapty-landing-page .curve-preview .tablist button {font-size:12px;padding:12px}
 }
+
+.adapty-landing-page #curve-screen {
+  position:relative;
+  aspect-ratio: 2.65;
+  overflow:hidden;
+}
+.adapty-landing-page #curve-screen::after {
+  content:"";position:absolute;inset:45% 0 0;
+  backdrop-filter:blur(7px);
+  mask-image:linear-gradient(transparent,#000 90%);
+}
+.adapty-landing-page .curve-preview {
+  mask-image:linear-gradient(#000 64%,transparent 98%);
+}
+.adapty-landing-page #traffic-hero .hero-band {padding-bottom:0}
+.adapty-landing-page #traffic-hero .aurora {mask-image:linear-gradient(#000 65%,transparent)}
+.adapty-landing-page #pages .curve-mini {
+  padding:23% 10% 0;display:grid;gap:6px;
+  font-size:12px;line-height:1.2;
+}
+.adapty-landing-page #pages .curve-mini strong {font-size:1.65em}
+.adapty-landing-page #pages .curve-mini div {display:flex;gap:3px;height:54px;align-items:end}
+.adapty-landing-page #pages .curve-mini i {background:#6720ff;flex:1;border-radius:2px}
+.adapty-landing-page #pages .trial .curve-mini i {background:#c3e648}
+.adapty-landing-page #pages .quiz .curve-mini {padding-top:55%}
+.adapty-landing-page #pages .trial .curve-mini {padding-top:34%}
+.adapty-landing-page #pages .curve-mini img {filter:brightness(0)}
+.adapty-landing-page #pages .trial .curve-mini img {filter:none}
+.adapty-landing-page #more-ways .mark img {filter:brightness(0) invert(1)}
+body:has(.adapty-landing-page) {overflow:visible !important;height:auto}
+.adapty-landing-page {overflow-x:clip}
+.adapty-landing-page .roles-section {min-height:0}
+.adapty-landing-page #integrations .tile-lift svg {color:#fff;z-index:1}
+.adapty-landing-page #integrations img[src="/brands/stellar.svg"] {filter:brightness(0) invert(1)}

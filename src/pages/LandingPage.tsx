@@ -1,3 +1,11 @@
+import TeamRoles from '../sections/built-for-every-team/App.jsx';
+import '../sections/built-for-every-team/style.css';
+import Journey from '../sections/build-and-test-your-purchase/App.jsx';
+import '../sections/build-and-test-your-purchase/style.css';
+import Integrations from '../sections/integrations/App.jsx';
+import '../sections/integrations/style.css';
+import Collection from '../sections/reliability-and-compliance/App.jsx';
+import '../sections/reliability-and-compliance/style.css';
 import RevenueosForSubscription from '../sections/revenueos-for-subscription/App.jsx';
 import '../sections/revenueos-for-subscription/style.css';
 import MoreWaysToGrow from '../sections/more-ways-to-grow/App.jsx';
@@ -28,32 +36,12 @@ export function LandingPage({
       }
     }}>
       <div id="curve-home" className="revenueos-for-subscription-root"><RevenueosForSubscription /></div>
-      <section className="curve-story" id="curve-analytics">
-        <div>
-          <p>Web analytics</p>
-          <h2>Understand the journey.</h2>
-          <span>See where visitors come from, which pages they open and where they spend time. Compare traffic by day or hour to spot changes after a release.</span>
-        </div>
-        <img loading="lazy" src="/preview/web-analytics.png" alt="Website visits by hour and day in Curve" width="1366" height="768"/>
-      </section>
-      <section className="curve-story curve-reverse">
-        <div>
-          <p>API telemetry</p>
-          <h2>Find the slow endpoint.</h2>
-          <span>Follow request volume, errors and latency down to each endpoint. Check recent requests to see when a problem started.</span>
-        </div>
-        <img loading="lazy" src="/preview/api-analytics.png" alt="Endpoint health, latency and recent API requests in Curve" width="1366" height="768"/>
-      </section>
+      <div className="built-for-every-team-root"><TeamRoles /></div>
+      <div id="curve-analytics" className="build-and-test-your-purchase-root"><Journey /></div>
       <div className="more-ways-to-grow-root"><MoreWaysToGrow /></div>
-      <section className="curve-story" id="curve-integrations">
-        <div>
-          <p>Integrations</p>
-          <h2>Connect your project.</h2>
-          <span>Add a tracking script to your website or use the development kit for your Node.js API. Connect Stellar activity when you need on-chain context.</span>
-        </div>
-        <img loading="lazy" src="/preview/integrations.png" alt="Curve connections for websites, APIs and Stellar activity" width="1366" height="768"/>
-      </section>
+      <div id="curve-integrations" className="integrations-root"><Integrations /></div>
       <div id="curve-sdk" className="sdk-integration-setup-root"><SdkIntegrationSetup /></div>
+      <div className="reliability-and-compliance-root"><Collection /></div>
       <div className="revenueos-closing-call-to-root"><RevenueosClosingCallTo /></div>
       <div className="footer-root"><Footer /></div>
     </div>

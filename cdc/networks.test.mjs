@@ -11,7 +11,7 @@ import { request } from "./bridge.mjs";
 import { amount, plan } from "./definition.mjs";
 
 test("networks stay isolated and promotion rebuilds constructor with new asset and owner", async () => {
-  process.env.CURVE_HOME = mkdtempSync(join(tmpdir(), "cdk-net-"));
+  process.env.CURVE_HOME = mkdtempSync(join(tmpdir(), "cdc-net-"));
   const key = Keypair.random();
   process.env.CURVE_MAINNET_ADDRESS = key.publicKey();
   process.env.CURVE_MAINNET_SECRET = key.secret();

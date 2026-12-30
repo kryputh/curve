@@ -6,32 +6,32 @@ import { join } from "node:path";
 
 // Only run on a private Quickstart ledger. Separate identities model two users.
 test(
-  "CDK on Stellar Core",
+  "CDC on Stellar Core",
   { skip: process.env.CURVE_LOCAL !== "1" },
   async () => {
-    process.env.CURVE_HOME = mkdtempSync(join(tmpdir(), "cdk-owner-"));
-    const { default: CDK } = await import("./index.mjs");
+    process.env.CURVE_HOME = mkdtempSync(join(tmpdir(), "cdc-owner-"));
+    const { default: CDC } = await import("./index.mjs");
     const { runtime } = await import("./runtime.mjs");
-    process.env.CURVE_HOME = mkdtempSync(join(tmpdir(), "cdk-member-"));
+    process.env.CURVE_HOME = mkdtempSync(join(tmpdir(), "cdc-member-"));
     const member = runtime("local");
-    const vault = await CDK.vault("treasury", { limit: "2" });
-    assert.equal((await CDK.vault("treasury", { limit: "2" })).id, vault.id);
+    const vault = await CDC.vault("treasury", { limit: "2" });
+    assert.equal((await CDC.vault("treasury", { limit: "2" })).id, vault.id);
     await assert.rejects(
-      CDK.vault("treasury", { limit: "3" }),
+      CDC.vault("treasury", { limit: "3" }),
       /different rules/,
     );
     await vault.deposit("4.5");
     await assert.rejects(vault.withdraw(3), /simulation failed/);
     await vault.withdraw("1");
     assert.equal(await vault.balance(), "3.5000000");
-    const { club } = await CDK.html(
+    const { club } = await CDC.html(
       '<curve-passes name="club" title="Friends" capacity="1"></curve-passes>',
     );
     const guest = await member.join("invited", club.id);
     assert.equal(await guest.claim(), 1);
     assert.equal(await guest.claim(), 1);
     await assert.rejects(club.claim(), /simulation failed/);
-    const { city, orders, cash } = await CDK.app(
+    const { city, orders, cash } = await CDC.app(
       "market",
       ({ poll, workflow, wallet }) => ({
         city: poll({
@@ -56,7 +56,7 @@ test(
       { option: "Lagos", votes: 0 },
       { option: "London", votes: 1 },
     ]);
-    const receipt = await CDK.payments.split(
+    const receipt = await CDC.payments.split(
       [
         { to: await member.account(), amount: 1 },
         { to: await member.account(), amount: "0.1" },
@@ -65,6 +65,6 @@ test(
     );
     assert.match(receipt.hash, /^[a-f0-9]{64}$/i);
     delete process.env.CURVE_ENABLE_MAINNET;
-    await assert.rejects(CDK.promote(vault), /disabled/);
+    await assert.rejects(CDC.promote(vault), /disabled/);
   },
 );

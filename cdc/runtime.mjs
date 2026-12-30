@@ -255,7 +255,7 @@ export function runtime(mode, chain = connect(mode)) {
     const definitions = await factory(builder);
     const entries = Object.entries(definitions).map(([k, token]) => {
       const p = plans.get(token);
-      if (!p) throw Error("Use a CDK definition for " + k);
+      if (!p) throw Error("Use a CDC definition for " + k);
       return [k, checkName(name + "." + checkName(k)), p];
     });
     if (!entries.length) throw Error("Define at least one module.");

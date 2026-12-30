@@ -1,14 +1,14 @@
-# Curve CDK for Rust
+# Curve CDC for Rust
 
 Add this directory as a path dependency with `cargo add --path /path/to/cdc/bindings/rust`.
-Install the Curve CDK CLI on your PATH or set `CURVE_CDK_BIN` to the absolute
+Install the Curve CDC CLI on your PATH or set `CURVE_CDC_BIN` to the absolute
 path of its executable. This library targets host applications, not on-chain Wasm.
 
 ```rust
-use curve_cdk::{Cdk, Result};
+use curve_cdc::{Cdc, Result};
 
 fn main() -> Result<()> {
-    let curve = Cdk::testnet();
+    let curve = Cdc::testnet();
     let passes = curve.passes("meetup", "Meetup", 100)?;
     println!("{}", passes.claim()?);
     let poll = curve.poll("venue", "Where?", &["Hall", "Park"], "1 day")?;
@@ -25,12 +25,12 @@ the CLI, shares its configured identity and blocks until completion.
 
 `account()`, `list()`, `open(name)` and `join(name, invite)` use the selected
 network. `promote(name)` explicitly requests a real Mainnet deployment.
-Use `Cdk::mainnet().open(name)?` for promoted apps. Mainnet writes can spend
+Use `Cdc::mainnet().open(name)?` for promoted apps. Mainnet writes can spend
 real funds.
 
 Run the integration test with local Stellar Quickstart running and a fresh home.
 
 ```sh
 CURVE_LOCAL=1 NO_PROXY=127.0.0.1 CURVE_HOME="$(mktemp -d)" \
-  CURVE_CDK_BIN="$(realpath ../../cli.mjs)" cargo test --test local -- --ignored
+  CURVE_CDC_BIN="$(realpath ../../cli.mjs)" cargo test --test local -- --ignored
 ```

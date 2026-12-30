@@ -45,7 +45,7 @@ export async function promote(instance) {
 }
 export const wallets = Object.freeze({ wallet, vault });
 export const dapps = Object.freeze({ poll, passes, workflow });
-export const CDK = {
+export const CDC = {
   catalog,
   createCatalog,
   launch,
@@ -69,4 +69,4 @@ export const CDK = {
   promote,
   mainnet,
 };
-export default CDK;
+export default CDC;

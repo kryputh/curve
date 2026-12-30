@@ -1,4 +1,4 @@
-package curve.cdk;
+package curve.cdc;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -11,14 +11,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-/** Blocking, typed calls through the locally installed Curve CDK CLI. */
-public final class CDK {
+/** Blocking, typed calls through the locally installed Curve CDC CLI. */
+public final class CDC {
     private static final Gson JSON = new Gson();
     private final boolean mainnet;
 
-    public CDK() { this(false); }
-    private CDK(boolean mainnet) { this.mainnet = mainnet; }
-    public static CDK mainnet() { return new CDK(true); }
+    public CDC() { this(false); }
+    private CDC(boolean mainnet) { this.mainnet = mainnet; }
+    public static CDC mainnet() { return new CDC(true); }
 
     public record Info(String name, String kind, String id, String network) {}
     public record Tally(String option, long votes) {}
@@ -26,7 +26,7 @@ public final class CDK {
     private JsonElement request(Map<String, ?> fields) {
         JsonObject message = JSON.toJsonTree(fields).getAsJsonObject();
         if (mainnet) message.addProperty("network", "mainnet");
-        String bin = System.getenv().getOrDefault("CURVE_CDK_BIN", "curve-cdk");
+        String bin = System.getenv().getOrDefault("CURVE_CDC_BIN", "curve-cdc");
         try {
             Process child = new ProcessBuilder(bin, "bridge")
                 .redirectError(ProcessBuilder.Redirect.INHERIT).start();
@@ -41,7 +41,7 @@ public final class CDK {
                 int exit = child.waitFor();
                 if (exit != 0 || !reply.get("ok").getAsBoolean()) {
                     throw new IllegalStateException(reply.has("error")
-                        ? reply.get("error").getAsString() : "Curve CDK bridge failed");
+                        ? reply.get("error").getAsString() : "Curve CDC bridge failed");
                 }
                 return reply.get("result");
             } finally {
@@ -51,7 +51,7 @@ public final class CDK {
             throw new UncheckedIOException("Unable to run " + bin, e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Curve CDK bridge interrupted", e);
+            throw new IllegalStateException("Curve CDC bridge interrupted", e);
         }
     }
 
@@ -80,7 +80,7 @@ public final class CDK {
             case "poll" -> new Poll(info);
             case "passes" -> new Passes(info);
             case "workflow" -> new Workflow(info);
-            default -> throw new IllegalArgumentException("Unknown CDK module");
+            default -> throw new IllegalArgumentException("Unknown CDC module");
         };
     }
     private Info create(String kind, String name, Object options) {

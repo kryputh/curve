@@ -1,5 +1,5 @@
-// Package cdk provides typed Curve CDK calls through the local curve-cdk bridge.
-package cdk
+// Package cdc provides typed Curve CDC calls through the local curve-cdc bridge.
+package cdc
 
 import (
 	"bytes"
@@ -58,9 +58,9 @@ func execute[T any](ctx context.Context, c Client, r request) (T, error) {
 	if err != nil {
 		return zero, err
 	}
-	bin := os.Getenv("CURVE_CDK_BIN")
+	bin := os.Getenv("CURVE_CDC_BIN")
 	if bin == "" {
-		bin = "curve-cdk"
+		bin = "curve-cdc"
 	}
 	cmd := exec.CommandContext(ctx, bin, "bridge")
 	cmd.Stdin = bytes.NewReader(input)
@@ -78,20 +78,20 @@ func execute[T any](ctx context.Context, c Client, r request) (T, error) {
 		return zero, errors.New(reply.Error)
 	}
 	if err != nil {
-		return zero, fmt.Errorf("curve-cdk bridge: %w", err)
+		return zero, fmt.Errorf("curve-cdc bridge: %w", err)
 	}
 	if decode != nil || reply.OK == nil || !*reply.OK {
-		return zero, errors.New("invalid Curve CDK reply")
+		return zero, errors.New("invalid Curve CDC reply")
 	}
 	if _, void := any(zero).(struct{}); void {
 		return zero, nil
 	}
 	if len(reply.Result) == 0 || string(reply.Result) == "null" {
-		return zero, errors.New("missing Curve CDK result")
+		return zero, errors.New("missing Curve CDC result")
 	}
 	var result T
 	if err := json.Unmarshal(reply.Result, &result); err != nil {
-		return zero, fmt.Errorf("invalid Curve CDK result: %w", err)
+		return zero, fmt.Errorf("invalid Curve CDC result: %w", err)
 	}
 	return result, nil
 }

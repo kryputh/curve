@@ -1,9 +1,9 @@
-name: Curve CDK
+name: Curve CDC
 on:
   push:
-    paths: ['cdc/**', '.github/workflows/cdk.yml']
+    paths: ['cdc/**', '.github/workflows/cdc.yml']
   pull_request:
-    paths: ['cdc/**', '.github/workflows/cdk.yml']
+    paths: ['cdc/**', '.github/workflows/cdc.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -41,9 +41,9 @@ jobs:
           done
           docker logs --tail 60 stellar
           exit 1
-      - name: Exercise CDK and bindings
+      - name: Exercise CDC and bindings
         run: |
-          export CURVE_LOCAL=1 CURVE_CDK_BIN="$PWD/cli.mjs"
+          export CURVE_LOCAL=1 CURVE_CDC_BIN="$PWD/cli.mjs"
           npm test
           (cd bindings/python && python3 -m unittest)
           (cd bindings/go && go test -count=1 ./...)

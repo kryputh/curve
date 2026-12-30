@@ -1,4 +1,4 @@
-package cdk
+package cdc
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	if len(os.Args) == 2 && os.Args[1] == "bridge" && os.Getenv("CDK_TEST_BRIDGE") == "1" {
+	if len(os.Args) == 2 && os.Args[1] == "bridge" && os.Getenv("CDC_TEST_BRIDGE") == "1" {
 		var data request
 		if err := json.NewDecoder(os.Stdin).Decode(&data); err != nil {
 			os.Exit(2)
@@ -30,8 +30,8 @@ func TestBridge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("CURVE_CDK_BIN", exe)
-	t.Setenv("CDK_TEST_BRIDGE", "1")
+	t.Setenv("CURVE_CDC_BIN", exe)
+	t.Setenv("CDC_TEST_BRIDGE", "1")
 	ctx := context.Background()
 	c := Client{}
 	t.Setenv("EXPECTED_REQUEST", `{"kind":"vault","name":"fund","op":"create","options":{"limit":"1.2","lock":"2 days"}}`)

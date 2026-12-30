@@ -32,7 +32,7 @@ async function run() {
       return call(name, args[0], args.slice(1));
     default:
       throw Error(
-        'Use curve-cdk create NAME "a wallet", curve-cdk call NAME balance, curve-cdk join NAME ID, curve-cdk list or curve-cdk account.',
+        'Use curve-cdc create NAME "a wallet", curve-cdc call NAME balance, curve-cdc join NAME ID, curve-cdc list or curve-cdc account.',
       );
   }
 }

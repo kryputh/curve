@@ -1,13 +1,13 @@
 {
-  "name": "@curve/cdk",
+  "name": "@curve/cdc",
   "version": "0.2.0",
-  "description": "Curve CDK — Stellar payments, wallets, vaults, polls, passes and workflows",
+  "description": "Curve CDC — Stellar payments, wallets, vaults, polls, passes and workflows",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "bin": {
-    "curve-cdk": "./cli.mjs",
+    "curve-cdc": "./cli.mjs",
     "curve-mcp": "./mcp.mjs"
   },
   "exports": {

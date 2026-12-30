@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from curve_cdk import Client, CurveError, VoteCount
+from curve_cdc import Client, CurveError, VoteCount
 
 
 class TestBridge(unittest.TestCase):

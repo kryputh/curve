@@ -1,8 +1,8 @@
 [package]
-name = "curve-cdk"
+name = "curve-cdc"
 version = "0.1.0"
 edition = "2021"
-description = "Rust bindings for the Curve CDK CLI"
+description = "Rust bindings for the Curve CDC CLI"
 license-file = "../../LICENSE"
 
 [dependencies]

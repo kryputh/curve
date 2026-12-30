@@ -1,4 +1,4 @@
-//! Typed synchronous bindings for the locally installed Curve CDK CLI.
+//! Typed synchronous bindings for the locally installed Curve CDC CLI.
 use serde::{de::DeserializeOwned, Deserialize};
 use serde_json::{json, Value};
 use std::{
@@ -25,11 +25,11 @@ pub struct Tally {
 }
 
 #[derive(Debug, Clone, Copy, Default)]
-pub struct Cdk {
+pub struct Cdc {
     mainnet: bool,
 }
 
-impl Cdk {
+impl Cdc {
     pub fn testnet() -> Self {
         Self::default()
     }
@@ -41,7 +41,7 @@ impl Cdk {
         if self.mainnet {
             req["network"] = json!("mainnet");
         }
-        let bin = env::var_os("CURVE_CDK_BIN").unwrap_or_else(|| "curve-cdk".into());
+        let bin = env::var_os("CURVE_CDC_BIN").unwrap_or_else(|| "curve-cdc".into());
         let mut child = Command::new(bin)
             .arg("bridge")
             .stdin(Stdio::piped())
@@ -59,7 +59,7 @@ impl Cdk {
             return Err(io::Error::other(
                 reply["error"]
                     .as_str()
-                    .unwrap_or("Curve CDK bridge failed")
+                    .unwrap_or("Curve CDC bridge failed")
                     .to_owned(),
             ));
         }
@@ -92,7 +92,7 @@ impl Cdk {
             _ => {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
-                    "Unknown CDK module",
+                    "Unknown CDC module",
                 ))
             }
         })
@@ -179,7 +179,7 @@ macro_rules! binding {
     ($name:ident) => {
         #[derive(Debug)]
         pub struct $name {
-            client: Cdk,
+            client: Cdc,
             pub info: Info,
         }
         impl $name {

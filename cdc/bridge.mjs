@@ -1,4 +1,4 @@
-import CDK from "./index.mjs";
+import CDC from "./index.mjs";
 const allowed = ["vault", "wallet", "poll", "passes", "workflow"];
 export async function request(q) {
   if (!q || typeof q !== "object" || Array.isArray(q))
@@ -15,8 +15,8 @@ export async function request(q) {
   } = q;
   if (!["testnet", "mainnet"].includes(network))
     throw Error("Unknown network.");
-  if (op === "promote") return CDK.promote(name);
-  const target = network === "testnet" ? CDK : CDK.mainnet();
+  if (op === "promote") return CDC.promote(name);
+  const target = network === "testnet" ? CDC : CDC.mainnet();
   switch (op) {
     case "account":
       return target.account();

@@ -1,13 +1,13 @@
-# 🟣 Curve CDK
+# 🟣 Curve Development Contract (CDC)
 
-![Curve CDK](https://img.shields.io/badge/Curve-CDK-7928CA?style=for-the-badge)
+![Curve CDC](https://img.shields.io/badge/Curve-CDC-7928CA?style=for-the-badge)
 
 Define Stellar apps in JavaScript, TypeScript, Python, Java, Go, Rust or declarative HTML. The shared Node runtime handles account creation on Testnet, deployment, signing and contract calls.
 
-For Node.js 22.12+, install with `npm install @curve/cdk` once published. When working directly in this repository, run `npm ci` inside `cdc` and import from `./index.mjs` there. No Stellar CLI, Rust compiler, browser extension, API token or separate deployment command is required.
+For Node.js 22.12+, install with `npm install @curve/cdc` once published. When working directly in this repository, run `npm ci` inside `cdc` and import from `./index.mjs` there. No Stellar CLI, Rust compiler, browser extension, API token or separate deployment command is required.
 
 ```js
-import { vault } from "@curve/cdk"
+import { vault } from "@curve/cdc"
 
 const savings = await vault("holiday", { lock: "7 days", limit: "25" })
 await savings.deposit("10")
@@ -20,20 +20,20 @@ The first call creates a local signing identity, obtains test XLM via Friendbot,
 
 [Python](bindings/python/README.md) · [Go](bindings/go/README.md) · [Java](bindings/java/README.md) · [Rust](bindings/rust/README.md) · [HTML](HTML.md)
 
-Bindings call the same executable over stdin. Point CURVE_CDK_BIN to the absolute path of cli.mjs in a checkout or use the installed curve-cdk command. HTML is processed by the command line, never by opening a browser.
+Bindings call the same executable over stdin. Point CURVE_CDC_BIN to the absolute path of cli.mjs in a checkout or use the installed curve-cdc command. HTML is processed by the command line, never by opening a browser.
 
 ## Payments, wallets and apps
 
-- `CDK.payments.send("2.50", address)` transfers native XLM. `CDK.payments.split([{to: alice, amount: "8"}, {to: bob, amount: "2"}])` groups up to 100 payments into one atomic transaction. The source is your signing account, separate from contract deposits. An optional public memo is limited to 28 bytes. Calls return the ledger and transaction hash.
-- `CDK.wallets.vault` and `CDK.wallets.wallet` manage contract balances. `CDK.dapps` includes passes, polls and workflows.
-- Browse `CDK.catalog.categories()`, then call `await CDK.launch("rent-reserve", "april")`. See the [catalog](CATALOG.md) for custom definitions, indexing and filtering.
+- `CDC.payments.send("2.50", address)` transfers native XLM. `CDC.payments.split([{to: alice, amount: "8"}, {to: bob, amount: "2"}])` groups up to 100 payments into one atomic transaction. The source is your signing account, separate from contract deposits. An optional public memo is limited to 28 bytes. Calls return the ledger and transaction hash.
+- `CDC.wallets.vault` and `CDC.wallets.wallet` manage contract balances. `CDC.dapps` includes passes, polls and workflows.
+- Browse `CDC.catalog.categories()`, then call `await CDC.launch("rent-reserve", "april")`. See the [catalog](CATALOG.md) for custom definitions, indexing and filtering.
 
 ## Define an application in one function
 
 ```js
-import CDK from "@curve/cdk"
+import CDC from "@curve/cdc"
 
-const club = await CDK.app("club", ({ wallet, passes, poll, workflow }) => ({
+const club = await CDC.app("club", ({ wallet, passes, poll, workflow }) => ({
   treasury: wallet({ limit: 50 }),
   entry: passes({ title: "Opening night", capacity: 100 }),
   location: poll({
@@ -68,18 +68,18 @@ Each module can also be imported by name and called with a name and options. Cal
 - Durations use seconds, minutes, hours, days or weeks up to 365 days. Ledger expiry, archival or Testnet resets can interrupt access before that date.
 - Each address can get one numbered pass or vote once per poll. Poll choices start at 1. Votes are public. No identity verification or pass redemption is included.
 - Anyone can open a workflow record. Only the owner can advance it unless selfService is true, in which case its creator can also advance it. A record moves one stage at a time.
-- Use `await CDK.join("city", sharedId)` on another machine to verify and connect to a poll, workflow or pass contract by ID. Call `await CDK.call("city", "vote", ["2"])` or use the returned client's methods. `CDK.account()` returns your public address and `CDK.list()` lists your local deployments and joined contracts.
+- Use `await CDC.join("city", sharedId)` on another machine to verify and connect to a poll, workflow or pass contract by ID. Call `await CDC.call("city", "vote", ["2"])` or use the returned client's methods. `CDC.account()` returns your public address and `CDC.list()` lists your local deployments and joined contracts.
 
 ## Promote from Testnet
 
 ```js
-import CDK from "@curve/cdk"
-const build = () => CDK.vault("holiday", { lock: "7 days", limit: "25" })
+import CDC from "@curve/cdc"
+const build = () => CDC.vault("holiday", { lock: "7 days", limit: "25" })
 const practice = await build()
-const live = await CDK.promote(practice)
+const live = await CDC.promote(practice)
 ```
 
-Passing the factory directly as `await CDK.promote(build)` also works. Use a factory that only defines the deployment. Its body runs on the default network. Promotion verifies the saved rules, signing identity and deployed code on public Testnet, then creates a new instance using the mainnet asset and owner. Only deployments created with saved rules are eligible. No balances, keys, transaction history, records or votes are copied. Timers restart at deployment. A retry with the same name and rules reuses the same contract. Use `CDK.mainnet().call("holiday", "balance")` for later access.
+Passing the factory directly as `await CDC.promote(build)` also works. Use a factory that only defines the deployment. Its body runs on the default network. Promotion verifies the saved rules, signing identity and deployed code on public Testnet, then creates a new instance using the mainnet asset and owner. Only deployments created with saved rules are eligible. No balances, keys, transaction history, records or votes are copied. Timers restart at deployment. A retry with the same name and rules reuses the same contract. Use `CDC.mainnet().call("holiday", "balance")` for later access.
 
 **Mainnet transactions incur real fees and transfers are irreversible.** Configure all of these only in a trusted process after reviewing the code. Never use a Testnet key on mainnet.
 
@@ -91,25 +91,25 @@ Passing the factory directly as `await CDK.promote(build)` also works. Use a fac
 | CURVE_MAINNET_SECRET | Matching secret supplied through a secret manager |
 | CURVE_MAX_FEE_STROOPS | Per-transaction fee ceiling, excluding transferred amounts |
 
-A deployment can require multiple transactions. Isolate CURVE_HOME by account. Do not provide mainnet credentials to untrusted apps or assistant processes. The built-in signer reads a secret in memory. Mainnet credentials are never saved by the CDK.
+A deployment can require multiple transactions. Isolate CURVE_HOME by account. Do not provide mainnet credentials to untrusted apps or assistant processes. The built-in signer reads a secret in memory. Mainnet credentials are never saved by the CDC.
 
 ## Runtime boundaries
 
-Each installation uses a single signing key per network. The local or Testnet secret is stored **unencrypted** in a private file under ~/.curve, with mode 0600 on Unix. Protect this directory and never commit it. Set CURVE_HOME before starting Node to isolate profiles. Do not share a signing profile between users or parallel processes. Writes are serialized within a single CDK process. This package is for trusted Node processes. Do not expose its methods as an unauthenticated web API.
+Each installation uses a single signing key per network. The local or Testnet secret is stored **unencrypted** in a private file under ~/.curve, with mode 0600 on Unix. Protect this directory and never commit it. Set CURVE_HOME before starting Node to isolate profiles. Do not share a signing profile between users or parallel processes. Writes are serialized within a single CDC process. This package is for trusted Node processes. Do not expose its methods as an unauthenticated web API.
 
-Use CURVE_LOCAL=1 with a running Stellar Quickstart standalone node on 127.0.0.1:8000 serving /rpc and /friendbot. The default network needs soroban-testnet.stellar.org and friendbot.stellar.org. If a transaction times out, verify the transaction hash before repeating a money operation. The CDK has no automatic restoration of archived ledger entries or key recovery. These contracts have not been audited.
+Use CURVE_LOCAL=1 with a running Stellar Quickstart standalone node on 127.0.0.1:8000 serving /rpc and /friendbot. The default network needs soroban-testnet.stellar.org and friendbot.stellar.org. If a transaction times out, verify the transaction hash before repeating a money operation. The CDC has no automatic restoration of archived ledger entries or key recovery. These contracts have not been audited.
 
 ## Optional command line and assistant integration
 
 ```sh
-npx curve-cdk create travel "a vault locked for 7 days with a limit of 20 XLM"
-npx curve-cdk call travel balance
-npx curve-cdk create orders "workflow: requested > ready > collected"
-npx curve-cdk call orders open
+npx curve-cdc create travel "a vault locked for 7 days with a limit of 20 XLM"
+npx curve-cdc call travel balance
+npx curve-cdc create orders "workflow: requested > ready > collected"
+npx curve-cdc call orders open
 ```
 
 The short description syntax accepts fixed patterns. Unsupported rules throw errors. The optional curve-mcp stdio command exposes define, create, account, list, join and call to trusted MCP clients. Require tool approval for writes in your client. The bridge itself has signing access.
 
 ## Rebuild from source
 
-With Rust and the wasm32v1-none target installed, run `cargo build --locked --target wasm32v1-none --release` in each crate. Copy the resulting release binaries to pass.wasm, money/money.wasm, vote/vote.wasm and flow/flow.wasm respectively. Rebuilding can change the hash and therefore deployment identity. Pin the CDK version in an existing application.
+With Rust and the wasm32v1-none target installed, run `cargo build --locked --target wasm32v1-none --release` in each crate. Copy the resulting release binaries to pass.wasm, money/money.wasm, vote/vote.wasm and flow/flow.wasm respectively. Rebuilding can change the hash and therefore deployment identity. Pin the CDC version in an existing application.

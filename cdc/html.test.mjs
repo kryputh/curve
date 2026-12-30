@@ -11,7 +11,7 @@ const fragment = `
   <curve-passes name="Doors" title="Q &amp; A" capacity="20"></curve-passes>
 `;
 
-test("maps all five tags to CDK inputs, keeping exact XLM amounts", () => {
+test("maps all five tags to CDC inputs, keeping exact XLM amounts", () => {
   assert.deepEqual(parseHTML(fragment), [
     { name: "Tips", kind: "wallet", options: {} },
     {
@@ -41,9 +41,9 @@ test("maps all five tags to CDK inputs, keeping exact XLM amounts", () => {
   ]);
 });
 
-test("calls CDK in source order and returns named clients", async () => {
+test("calls CDC in source order and returns named clients", async () => {
   const calls = [];
-  const cdk = Object.fromEntries(
+  const cdc = Object.fromEntries(
     parseHTML(fragment).map(({ kind }) => [
       kind,
       async (name, options) => {
@@ -52,14 +52,14 @@ test("calls CDK in source order and returns named clients", async () => {
       },
     ]),
   );
-  const clients = await deployHTML(fragment, cdk);
+  const clients = await deployHTML(fragment, cdc);
   assert.deepEqual(calls, parseHTML(fragment));
   assert.deepEqual(clients.Ship, { id: "Ship" });
 });
 
 test("rejects invalid batches before any writes", async () => {
   let writes = 0;
-  const cdk = {
+  const cdc = {
     wallet() {
       writes++;
     },
@@ -88,9 +88,9 @@ test("rejects invalid batches before any writes", async () => {
     ].map((n) => wallet.replace("Tips", n)),
   ]) {
     assert.throws(() => parseHTML(wallet + invalid));
-    await assert.rejects(deployHTML(wallet + invalid, cdk));
+    await assert.rejects(deployHTML(wallet + invalid, cdc));
   }
-  await assert.rejects(deployHTML(fragment, cdk), /Missing CDK/);
+  await assert.rejects(deployHTML(fragment, cdc), /Missing CDC/);
   assert.equal(writes, 0);
   assert.throws(() => parseHTML(" "));
   assert.throws(() => parseHTML(wallet + " ".repeat(65536)));

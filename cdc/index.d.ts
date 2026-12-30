@@ -122,7 +122,7 @@ export function mainnet(): {
   account: typeof account;
   join: typeof join;
 };
-export const CDK: {
+export const CDC: {
   catalog: Catalog;
   createCatalog: typeof createCatalog;
   launch: typeof launch;
@@ -148,7 +148,7 @@ export const CDK: {
   define: typeof define;
 };
 
-export default CDK;
+export default CDC;
 
 export type Blueprint = {
   slug: string;
@@ -180,7 +180,7 @@ export interface Catalog {
   deploy(
     key: string,
     name: string,
-    cdk: typeof CDK,
+    cdc: typeof CDC,
     overrides?: Overrides,
   ): Promise<Instance>;
 }

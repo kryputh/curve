@@ -1,4 +1,4 @@
-"""Curve CDK. Serialize calls using the same signer. Amounts are decimal XLM strings."""
+"""Curve CDC. Serialize calls using the same signer. Amounts are decimal XLM strings."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -39,7 +39,7 @@ class Client:
             data["network"] = "mainnet"
         elif self.mainnet is not False:
             raise ValueError("mainnet must be a boolean")
-        binary = os.getenv("CURVE_CDK_BIN") or "curve-cdk"
+        binary = os.getenv("CURVE_CDC_BIN") or "curve-cdc"
         try:
             proc = subprocess.run(
                 [binary, "bridge"],
@@ -50,11 +50,11 @@ class Client:
             )
             reply = json.loads(proc.stdout)
         except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
-            raise CurveError("Curve CDK bridge failed. Check state before retrying.") from exc
+            raise CurveError("Curve CDC bridge failed. Check state before retrying.") from exc
         if not isinstance(reply, dict):
-            raise CurveError("Invalid Curve CDK reply")
+            raise CurveError("Invalid Curve CDC reply")
         if proc.returncode or reply.get("ok") is not True:
-            raise CurveError(reply.get("error") or "Curve CDK bridge failed")
+            raise CurveError(reply.get("error") or "Curve CDC bridge failed")
         return reply.get("result")
 
     def _call(self, name: str, action: str, *args: str | int) -> Any:

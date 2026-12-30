@@ -1,6 +1,6 @@
-# CDK blueprint catalog
+# CDC blueprint catalog
 
-A blueprint names one reusable configuration of a CDK module. The catalog ships with six examples across five modules. It stores definitions in memory. Browsing, declaring and customizing them never creates an account or sends a transaction.
+A blueprint names one reusable configuration of a CDC module. The catalog ships with six examples across five modules. It stores definitions in memory. Browsing, declaring and customizing them never creates an account or sends a transaction.
 
 | Category | Section | Blueprint | Slug | Module |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ The names describe suggested uses. Grant review tracks stages only. It does not 
 
 ## Browse and customize
 
-Run these examples from the CDK directory in Node.
+Run these examples from the CDC directory in Node.
 
 ```js
 import { createCatalog } from "./catalog.mjs";
@@ -48,15 +48,15 @@ restored.declareAll(JSON.parse(json));
 console.log(restored.size);
 ```
 
-Every blueprint requires all six fields. Use lowercase ASCII letters, digits and single separating hyphens for slugs up to 96 characters. Names, categories and sections accept up to 128 characters. Names and slugs share a case-insensitive namespace. Use CDK constructor options for the selected kind, including an empty object for default wallet or vault settings. Each batch is validated in full before insertion.
+Every blueprint requires all six fields. Use lowercase ASCII letters, digits and single separating hyphens for slugs up to 96 characters. Names, categories and sections accept up to 128 characters. Names and slugs share a case-insensitive namespace. Use CDC constructor options for the selected kind, including an empty object for default wallet or vault settings. Each batch is validated in full before insertion.
 
 ## Deploy deliberately
 
 ```js
-import cdk from "./index.mjs";
+import cdc from "./index.mjs";
 
 // Review the runtime network, signer and rules before executing this call.
-const client = await catalog.deploy("Workshop seats", "June workshop", cdk, { capacity: 80 });
+const client = await catalog.deploy("Workshop seats", "June workshop", cdc, { capacity: 80 });
 console.log(client.id);
 ```
 

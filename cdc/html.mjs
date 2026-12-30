@@ -91,14 +91,14 @@ export function parseHTML(html) {
   return definitions;
 }
 
-export async function deployHTML(html, cdk) {
+export async function deployHTML(html, cdc) {
   const definitions = parseHTML(html);
   for (const { kind } of definitions) {
-    if (typeof cdk?.[kind] !== "function")
-      throw Error("Missing CDK method for " + kind);
+    if (typeof cdc?.[kind] !== "function")
+      throw Error("Missing CDC method for " + kind);
   }
   const clients = {};
   for (const { name, kind, options } of definitions)
-    clients[name] = await cdk[kind](name, options);
+    clients[name] = await cdc[kind](name, options);
   return clients;
 }

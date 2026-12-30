@@ -178,15 +178,15 @@ export function createCatalog(initial = starters) {
     return blueprint({ ...item, options: { ...item.options, ...overrides } });
   }
 
-  async function deploy(key, instanceName, cdk, overrides = {}) {
+  async function deploy(key, instanceName, cdc, overrides = {}) {
     const { kind, options } = use(key, overrides);
     if (
       typeof instanceName !== "string" ||
       !/^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,95}$/.test(instanceName)
     )
       throw Error("Invalid instance name.");
-    if (typeof cdk?.[kind] !== "function") throw Error("Missing CDK method.");
-    return cdk[kind](instanceName, options);
+    if (typeof cdc?.[kind] !== "function") throw Error("Missing CDC method.");
+    return cdc[kind](instanceName, options);
   }
 
   declareAll(initial);

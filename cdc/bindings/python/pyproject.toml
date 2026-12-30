@@ -3,10 +3,10 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "curve-cdk"
+name = "curve-cdc"
 version = "0.2.0"
-description = "Python bindings for Curve CDK"
+description = "Python bindings for Curve CDC"
 requires-python = ">=3.10"
 
 [tool.setuptools]
-py-modules = ["curve_cdk"]
+py-modules = ["curve_cdc"]

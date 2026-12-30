@@ -64,6 +64,16 @@ class Client:
         rules = {k: v for k, v in options.items() if v is not None}
         return Instance(**self._request("create", kind=kind, name=name, options=rules))
 
+    def request(self, op: str, **data: Any) -> Any:
+        return self._request(op, **data)
+
+    def create(self, kind: str, name: str, **options: Any) -> Instance:
+        return self._create(kind, name, **options)
+
+    def call(self, name: str, action: str, *params: Any) -> Any:
+        values = [str(v).lower() if isinstance(v, bool) else str(v) for v in params]
+        return self._call(name, action, *values)
+
     def account(self) -> str:
         return self._request("account")
 

@@ -34,7 +34,9 @@ export function parseHTML(html) {
   const names = new Set();
   take(/[ \t\r\n]*/y);
   while (cursor < html.length) {
-    const [, kind] = take(/<curve-(wallet|vault|passes|poll|workflow)/y);
+    const [, kind] = take(
+      /<curve-(wallet|vault|passes|poll|workflow|treasury|ballot|requests|passbook|escrow|vesting|split|crowdfund)/y,
+    );
     const attributes = new Map();
     while (true) {
       const [space] = take(/[ \t\r\n]*/y);
@@ -67,10 +69,17 @@ export function parseHTML(html) {
             throw Error("Invalid self-service flag.");
           options.selfService = value === "true";
           break;
+        case "shares":
+        case "recipients":
+        case "features":
         case "stages":
         case "options":
           options[key] = value.split("|").map((s) => s.trim());
           break;
+        case "seller":
+        case "amount":
+        case "beneficiary":
+        case "goal":
         case "question":
         case "duration":
         case "lock":

@@ -2,11 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createCatalog, starters } from "./catalog.mjs";
 
-test("browse and combine filters across all five modules", () => {
+test("browse and combine filters across starter modules", () => {
   const catalog = createCatalog();
   assert.equal(catalog.size, starters.length);
-  assert.equal(new Set(catalog.filter().map((x) => x.kind)).size, 5);
-  assert.deepEqual(catalog.categories(), ["Finance", "Community", "Education"]);
+  assert.equal(new Set(catalog.filter().map((x) => x.kind)).size, 10);
+  assert.deepEqual(catalog.categories(), [
+    "Finance",
+    "Community",
+    "Education",
+    "Wallets",
+    "Governance",
+    "Access",
+    "DApps",
+  ]);
   assert.deepEqual(catalog.sections("community"), ["Events", "Grants"]);
   assert.deepEqual(
     catalog.filter({

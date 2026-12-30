@@ -144,13 +144,21 @@ export function connect(mode) {
     return { ...result, hash: sent.hash };
   }
 
-  async function invoke(keypair, id, method, args, readOnly = false) {
+  async function invoke(
+    keypair,
+    id,
+    method,
+    args,
+    readOnly = false,
+    raw = false,
+  ) {
     const result = await execute(
       keypair,
       new Contract(id).call(method, ...args),
       method,
       readOnly,
     );
+    if (raw) return result;
     return result == null || result.type === "scvVoid"
       ? undefined
       : scValToNative(result);

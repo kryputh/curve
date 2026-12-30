@@ -37,7 +37,7 @@ impl Cdc {
         Self { mainnet: true }
     }
 
-    fn request<T: DeserializeOwned>(&self, mut req: Value) -> Result<T> {
+    pub fn request<T: DeserializeOwned>(&self, mut req: Value) -> Result<T> {
         if self.mainnet {
             req["network"] = json!("mainnet");
         }
@@ -107,8 +107,8 @@ impl Cdc {
         self.request(json!({"op":"promote","name":name}))
     }
 
-    fn create(&self, kind: &str, name: &str, mut options: Value) -> Result<Info> {
-        options.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+    pub fn create(&self, kind: &str, name: &str, mut options: Value) -> Result<Info> {
+        options.as_object_mut().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput,"Expected options object"))?.retain(|_, v| !v.is_null());
         self.request(json!({"op":"create","name":name,"kind":kind,"options":options}))
     }
 

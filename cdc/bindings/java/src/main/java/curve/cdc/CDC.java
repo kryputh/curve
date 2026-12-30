@@ -23,7 +23,7 @@ public final class CDC {
     public record Info(String name, String kind, String id, String network) {}
     public record Tally(String option, long votes) {}
 
-    private JsonElement request(Map<String, ?> fields) {
+    public JsonElement request(Map<String, ?> fields) {
         JsonObject message = JSON.toJsonTree(fields).getAsJsonObject();
         if (mainnet) message.addProperty("network", "mainnet");
         String bin = System.getenv().getOrDefault("CURVE_CDC_BIN", "curve-cdc");
@@ -83,7 +83,7 @@ public final class CDC {
             default -> throw new IllegalArgumentException("Unknown CDC module");
         };
     }
-    private Info create(String kind, String name, Object options) {
+    public Info create(String kind, String name, Object options) {
         return JSON.fromJson(request(Map.of("op", "create", "kind", kind,
                 "name", name, "options", options)), Info.class);
     }

@@ -1,3 +1,7 @@
+import { inspect } from "./abi.mjs";
+export { inspect };
+import { library } from "./library/index.mjs";
+export { library };
 import { createCatalog, starters } from "./catalog.mjs";
 export { createCatalog, starters };
 export const catalog = createCatalog();
@@ -9,6 +13,16 @@ export { parseHTML };
 export const html = (markup) => deployHTML(markup, test);
 const test = runtime(process.env.CURVE_LOCAL === "1" ? "local" : "testnet");
 export const {
+  contract,
+  openContract,
+  treasury,
+  ballot,
+  passbook,
+  requests,
+  escrow,
+  vesting,
+  crowdfund,
+  split,
   payments,
   vault,
   wallet,
@@ -43,9 +57,30 @@ export async function promote(instance) {
   );
   return production.ensure(name, rules);
 }
-export const wallets = Object.freeze({ wallet, vault });
-export const dapps = Object.freeze({ poll, passes, workflow });
+export const wallets = Object.freeze({ wallet, vault, treasury });
+export const dapps = Object.freeze({
+  poll,
+  passes,
+  workflow,
+  ballot,
+  passbook,
+  requests,
+});
+export const finance = Object.freeze({ escrow, vesting, crowdfund, split });
 export const CDC = {
+  inspect,
+  contract,
+  openContract,
+  library,
+  finance,
+  treasury,
+  ballot,
+  passbook,
+  requests,
+  escrow,
+  vesting,
+  crowdfund,
+  split,
   catalog,
   createCatalog,
   launch,

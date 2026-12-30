@@ -19,8 +19,17 @@ function configuration(kind, options) {
   record(options);
   const copy = structuredClone(options);
   for (const [key, value] of Object.entries(copy)) {
-    if (Array.isArray(value) && ["options", "stages"].includes(key)) {
-      if (Array.from(value).some((item) => typeof item !== "string"))
+    if (
+      Array.isArray(value) &&
+      ["options", "stages", "features", "recipients", "shares"].includes(key)
+    ) {
+      if (
+        Array.from(value).some(
+          (item) =>
+            typeof item !== "string" &&
+            !(key === "shares" && Number.isInteger(item)),
+        )
+      )
         throw Error("Expected a list of strings.");
       Object.freeze(value);
     } else if (!["string", "number", "boolean"].includes(typeof value)) {
@@ -110,6 +119,50 @@ export const starters = Object.freeze(
         stages: ["Enrolled", "Started", "Finished"],
         selfService: true,
       },
+    },
+    {
+      slug: "team-expenses",
+      name: "Team expenses",
+      category: "Wallets",
+      section: "Treasuries",
+      kind: "treasury",
+      options: { features: ["cap", "reserve", "allowance"] },
+    },
+    {
+      slug: "member-election",
+      name: "Member election",
+      category: "Governance",
+      section: "Voting",
+      kind: "ballot",
+      options: {
+        features: ["invite", "withdraw", "revise"],
+        options: ["Yes", "No"],
+        duration: "7 days",
+      },
+    },
+    {
+      slug: "door-list",
+      name: "Door list",
+      category: "Access",
+      section: "Check-in",
+      kind: "passbook",
+      options: { features: ["invite", "redeem"], capacity: 100 },
+    },
+    {
+      slug: "appeals",
+      name: "Appeals desk",
+      category: "DApps",
+      section: "Review",
+      kind: "requests",
+      options: { features: ["appeal", "cancel", "amend"] },
+    },
+    {
+      slug: "community-fund",
+      name: "Community fund",
+      category: "Finance",
+      section: "Fundraising",
+      kind: "crowdfund",
+      options: { goal: 1000, duration: "30 days" },
     },
   ].map(blueprint),
 );

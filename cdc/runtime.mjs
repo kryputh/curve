@@ -1,3 +1,6 @@
+import { extra, bind, constructorArgs } from "./modules.mjs";
+import { library } from "./library/index.mjs";
+import { inspect, encode, decode } from "./abi.mjs";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join as path } from "node:path";
@@ -17,14 +20,17 @@ export function runtime(mode, chain = connect(mode)) {
   const live = mode === "mainnet";
   const dir = path(process.env.CURVE_HOME || path(homedir(), ".curve"), mode);
   const artifacts = {
+    ...Object.fromEntries(extra.map((k) => [k, k + "/" + k])),
     vault: "money/money",
     wallet: "money/money",
     workflow: "flow/flow",
     poll: "vote/vote",
     passes: "pass",
   };
-  const bytes = (kind) =>
-    readFileSync(new URL(artifacts[kind] + ".wasm", import.meta.url));
+  const bytes = (kind, rules) =>
+    rules?.digest
+      ? library.code(rules.digest)
+      : readFileSync(new URL(artifacts[kind] + ".wasm", import.meta.url));
   const hash = (value) => createHash("sha256").update(value).digest();
   const address = (s) => Address.fromString(s).toScVal();
   const val = (n, type) => nativeToScVal(n, { type });
@@ -144,7 +150,7 @@ export function runtime(mode, chain = connect(mode)) {
     results: 0,
     closes: 0,
   };
-  function client({ name, id, kind }) {
+  function client({ name, id, kind, rules }) {
     const base = { name, id, kind, network: mode };
     const me = address(key().publicKey());
     const read = (method, ...args) =>
@@ -154,6 +160,14 @@ export function runtime(mode, chain = connect(mode)) {
     const date = async (method) => new Date(Number(await read(method)) * 1000);
     const record = (n) => number(integer(n));
     const tokens = (n) => val(amount(n), "i128");
+    if (extra.includes(kind))
+      return bind(
+        base,
+        bytes(kind, rules),
+        key().publicKey(),
+        (method, args, readOnly) =>
+          queue(() => invoke(key(), id, method, args, readOnly)),
+      );
     switch (kind) {
       case "vault":
       case "wallet":
@@ -203,7 +217,7 @@ export function runtime(mode, chain = connect(mode)) {
       const previous = load(name);
       const signer = key();
       if (live) await chain.verify();
-      const wasm = bytes(p.kind);
+      const wasm = bytes(p.kind, p);
       const salt = hash(
         JSON.stringify([
           name,
@@ -218,20 +232,109 @@ export function runtime(mode, chain = connect(mode)) {
           name +
             " already exists with different rules or ownership. Choose a new name.",
         );
+      const args = extra.includes(p.kind)
+        ? constructorArgs(
+            wasm,
+            p,
+            signer.publicKey(),
+            Asset.native().contractId(network),
+          )
+        : init(p, address(signer.publicKey()));
       await fund(signer);
-      if (p.kind === "wallet" || p.kind === "vault") await ensureNative(signer);
-      const id = await deploy(
-        signer,
-        wasm,
-        init(p, address(signer.publicKey())),
-        salt,
-      );
+      if (
+        [
+          "wallet",
+          "vault",
+          "treasury",
+          "escrow",
+          "vesting",
+          "split",
+          "crowdfund",
+        ].includes(p.kind)
+      )
+        await ensureNative(signer);
+      const id = await deploy(signer, wasm, args, salt);
       if (previous && previous.id !== id)
         throw Error("Deployment identity mismatch.");
       const info = { name, kind: p.kind, id, fingerprint, rules: p };
       if (!previous) save(info);
       return client(info);
     });
+  }
+  // Imported code is restricted to a local chain or Testnet. The caller must trust
+  // the artifact and review its entry points before authorizing any invocation.
+  function contract(name, input, args = {}) {
+    if (live) throw Error("Imported code cannot use the mainnet signer.");
+    if (
+      !(input instanceof Uint8Array) ||
+      !input.length ||
+      input.length > 262144
+    )
+      throw Error("Expected a Soroban WASM binary up to 256 KiB.");
+    const wasm = Buffer.from(input);
+    if (!WebAssembly.validate(wasm)) throw Error("Invalid WASM.");
+    const values = encode(wasm, "__constructor", args);
+    const digest = hash(wasm).toString("hex");
+    const salt = hash(
+      JSON.stringify([
+        checkName(name),
+        digest,
+        ...values.map((x) => Buffer.from(x.toXdr()).toString("base64")),
+      ]),
+    );
+    return queue(async () => {
+      const old = load(name);
+      if (old && old.fingerprint !== salt.toString("hex"))
+        throw Error("A different deployment already uses this name.");
+      const signer = key();
+      await fund(signer);
+      const id = await deploy(signer, wasm, values, salt);
+      if (old && old.id !== id) throw Error("Signer changed.");
+      if (!old)
+        save({
+          name,
+          kind: "imported",
+          id,
+          fingerprint: salt.toString("hex"),
+          digest,
+          code: wasm.toString("base64"),
+        });
+      return openContract(name);
+    });
+  }
+  function openContract(name) {
+    const info = load(name);
+    if (live || info?.kind !== "imported")
+      throw Error("Expected an imported Testnet contract.");
+    const wasm = Buffer.from(info.code, "base64");
+    if (hash(wasm).toString("hex") !== info.digest)
+      throw Error("Artifact mismatch.");
+    const { methods } = inspect(wasm);
+    const run = (method, args, readOnly) =>
+      queue(async () => {
+        if (typeof method !== "string" || method.startsWith("__"))
+          throw Error("Expected a public method.");
+        const values = encode(wasm, method, args);
+        if ((await codeHash(info.id)) !== info.digest)
+          throw Error("Remote contract code changed.");
+        const result = await invoke(
+          key(),
+          info.id,
+          method,
+          values,
+          readOnly,
+          true,
+        );
+        return result == null ? null : decode(wasm, method, result);
+      });
+    return {
+      name,
+      id: info.id,
+      kind: info.kind,
+      methods,
+      query: (m, a) => run(m, a, true),
+      invoke: (m, a) => run(m, a, false),
+    };
   }
   const vault = (name, opts) => ensure(name, plan("vault", opts));
   const wallet = (name, opts) => ensure(name, plan("wallet", opts));
@@ -271,13 +374,26 @@ export function runtime(mode, chain = connect(mode)) {
       if (!StrKey.isValidContract(invite))
         throw Error("Use the shared app’s contract ID.");
       const digest = await codeHash(invite);
-      const kind = ["passes", "poll", "workflow"].find(
-        (k) => hash(bytes(k)).toString("hex") === digest,
-      );
-      if (!kind)
-        throw Error("Expected a supported shared pass, poll or workflow.");
+      const variant = library.has(digest) ? library.describe(digest) : null;
+      const kind =
+        variant?.family ??
+        [
+          "passes",
+          "poll",
+          "workflow",
+          "escrow",
+          "vesting",
+          "split",
+          "crowdfund",
+        ].find((k) => hash(bytes(k)).toString("hex") === digest);
+      if (!kind) throw Error("This contract is not in the CDC library.");
       await fund(key());
-      const info = { name, id: invite, kind };
+      const info = {
+        name,
+        id: invite,
+        kind,
+        ...(variant ? { rules: { digest } } : {}),
+      };
       if (!previous) save(info);
       return client(info);
     });
@@ -289,7 +405,8 @@ export function runtime(mode, chain = connect(mode)) {
       await chain.verify();
       if (
         !Object.hasOwn(artifacts, info.kind) ||
-        (await codeHash(info.id)) !== hash(bytes(info.kind)).toString("hex")
+        (await codeHash(info.id)) !==
+          hash(bytes(info.kind, info.rules)).toString("hex")
       )
         throw Error("Refusing to call unrecognized mainnet code.");
     }
@@ -297,9 +414,9 @@ export function runtime(mode, chain = connect(mode)) {
     if (
       typeof action !== "string" ||
       !Array.isArray(params) ||
-      !Object.hasOwn(arity, action) ||
+      !Object.hasOwn(api.arity ?? arity, action) ||
       !Object.hasOwn(api, action) ||
-      arity[action] !== params.length
+      (api.arity ?? arity)[action] !== params.length
     )
       throw Error(
         "Available actions: " +
@@ -328,7 +445,7 @@ export function runtime(mode, chain = connect(mode)) {
       (instance.id !== info.id || instance.network !== mode)
     )
       throw Error("Testnet instance mismatch.");
-    const wasm = hash(bytes(info.kind)).toString("hex");
+    const wasm = hash(bytes(info.kind, info.rules)).toString("hex");
     const expected = hash(
       JSON.stringify([name, info.rules, key().publicKey(), wasm]),
     ).toString("hex");
@@ -363,6 +480,11 @@ export function runtime(mode, chain = connect(mode)) {
     send: (value, to, memo) => split([{ amount: value, to }], memo),
   };
   return {
+    ...Object.fromEntries(
+      extra.map((k) => [k, (name, options) => ensure(name, plan(k, options))]),
+    ),
+    contract,
+    openContract,
     payments,
     source,
     ensure,

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import {
+  library,
   html,
   promote,
   create,
@@ -14,6 +15,8 @@ import {
 const [op, name, ...args] = process.argv.slice(2);
 async function run() {
   switch (op) {
+    case "library":
+      return library.sections();
     case "html":
       return html(readFileSync(name, "utf8"));
     case "promote":

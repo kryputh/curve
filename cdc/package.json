@@ -1,6 +1,6 @@
 {
   "name": "@curve/cdc",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Curve CDC — Stellar payments, wallets, vaults, polls, passes and workflows",
   "type": "module",
   "engines": {
@@ -31,7 +31,13 @@
     "!bindings/**/target/**",
     "!bindings/**/__pycache__/**",
     "!bindings/**/*.class",
-    "!bindings/**/.venv/**"
+    "!bindings/**/.venv/**",
+    "library",
+    "escrow/escrow.wasm",
+    "crowdfund/crowdfund.wasm",
+    "vesting/vesting.wasm",
+    "split/split.wasm",
+    "CONTRACTS.md"
   ],
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
@@ -47,7 +53,8 @@
   },
   "scripts": {
     "test": "node --test *.test.mjs",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "build:library": "node library/build.mjs"
   },
   "overrides": {
     "axios": "1.23.0"

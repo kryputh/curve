@@ -86,7 +86,7 @@ func execute[T any](ctx context.Context, c Client, r request) (T, error) {
 	if _, void := any(zero).(struct{}); void {
 		return zero, nil
 	}
-	if len(reply.Result) == 0 || string(reply.Result) == "null" {
+	if _, raw := any(zero).(json.RawMessage); !raw && (len(reply.Result) == 0 || string(reply.Result) == "null") {
 		return zero, errors.New("missing Curve CDC result")
 	}
 	var result T
@@ -198,4 +198,19 @@ func (c Client) Status(ctx context.Context, name string, id uint32) (string, err
 
 func (c Client) Advance(ctx context.Context, name string, id uint32) (string, error) {
 	return call[string](ctx, c, name, "advance", strconv.FormatUint(uint64(id), 10))
+}
+
+// Request submits one CDC operation and preserves integer precision in the reply.
+func (c Client) Request(ctx context.Context, fields map[string]any) (json.RawMessage, error) {
+	input := request{}
+	for key, value := range fields {
+		input[key] = value
+	}
+	return execute[json.RawMessage](ctx, c, input)
+}
+func (c Client) Create(ctx context.Context, kind, name string, options map[string]any) (Instance, error) {
+	return execute[Instance](ctx, c, request{"op": "create", "kind": kind, "name": name, "options": options})
+}
+func (c Client) Call(ctx context.Context, name, action string, params ...string) (json.RawMessage, error) {
+	return call[json.RawMessage](ctx, c, name, action, params...)
 }

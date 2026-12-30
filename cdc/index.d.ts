@@ -52,7 +52,19 @@ export interface Workflow extends ContractInfo {
   advance(id: number): Promise<string>;
 }
 
-export type Instance = Money | Poll | Passes | Workflow;
+export type Instance =
+  | Escrow
+  | Vesting
+  | Campaign
+  | Split
+  | Treasury
+  | Ballot
+  | Passbook
+  | Requests
+  | Money
+  | Poll
+  | Passes
+  | Workflow;
 
 export function vault(name: string, opts?: VaultOptions): Promise<Money>;
 export function wallet(name: string, opts?: WalletOptions): Promise<Money>;
@@ -67,6 +79,23 @@ declare const instanceType: unique symbol;
 type Definition<T extends Instance> = { readonly [instanceType]: T };
 
 export interface AppBuilder {
+  escrow(options: EscrowOptions): Definition<Escrow>;
+  vesting(options: VestingOptions): Definition<Vesting>;
+  crowdfund(options: CrowdfundOptions): Definition<Campaign>;
+  split(options: SplitOptions): Definition<Split>;
+  treasury<K extends keyof Controls = never>(
+    options?: Rules<K>,
+  ): Definition<Treasury<K>>;
+  ballot<K extends keyof Voting = never>(
+    options: Rules<K> & { options: string[]; duration: string },
+  ): Definition<Ballot<K>>;
+  passbook<K extends keyof PassControl = never>(
+    options: Rules<K> & { capacity: number },
+  ): Definition<Passbook<K>>;
+  requests<K extends keyof Review = never>(
+    options?: Rules<K>,
+  ): Definition<Requests<K>>;
+
   vault(opts?: VaultOptions): Definition<Money>;
   wallet(opts?: WalletOptions): Definition<Money>;
   poll(opts: PollOptions): Definition<Poll>;
@@ -101,8 +130,15 @@ export const payments: {
     memo?: string,
   ): Promise<PaymentReceipt>;
 };
-export const wallets: { wallet: typeof wallet; vault: typeof vault };
+export const wallets: {
+  treasury: typeof treasury;
+  wallet: typeof wallet;
+  vault: typeof vault;
+};
 export const dapps: {
+  passbook: typeof passbook;
+  ballot: typeof ballot;
+  requests: typeof requests;
   poll: typeof poll;
   passes: typeof passes;
   workflow: typeof workflow;
@@ -123,6 +159,20 @@ export function mainnet(): {
   join: typeof join;
 };
 export const CDC: {
+  finance: typeof finance;
+  treasury: typeof treasury;
+  ballot: typeof ballot;
+  passbook: typeof passbook;
+  requests: typeof requests;
+  escrow: typeof escrow;
+  vesting: typeof vesting;
+  crowdfund: typeof crowdfund;
+  split: typeof split;
+  library: typeof library;
+  contract: typeof contract;
+  openContract: typeof openContract;
+  inspect: typeof inspect;
+
   catalog: Catalog;
   createCatalog: typeof createCatalog;
   launch: typeof launch;
@@ -160,6 +210,18 @@ export type Blueprint = {
   | { kind: "workflow"; options: WorkflowOptions }
   | { kind: "passes"; options: PassesOptions }
   | { kind: "vault"; options: VaultOptions }
+  | { kind: "escrow"; options: EscrowOptions }
+  | { kind: "vesting"; options: VestingOptions }
+  | { kind: "crowdfund"; options: CrowdfundOptions }
+  | { kind: "split"; options: SplitOptions }
+  | {
+      kind: Family;
+      options: Rules<string> & {
+        duration?: string;
+        capacity?: number;
+        options?: string[];
+      };
+    }
   | { kind: "wallet"; options: WalletOptions }
 );
 type Overrides = Partial<Blueprint["options"]>;
@@ -192,3 +254,191 @@ export function launch(
   name: string,
   overrides?: Overrides,
 ): Promise<Instance>;
+export interface EscrowOptions {
+  seller: string;
+  amount: Amount;
+  duration: string;
+}
+export interface VestingOptions {
+  beneficiary: string;
+  duration: string;
+}
+export interface CrowdfundOptions {
+  goal: Amount;
+  duration: string;
+}
+export interface SplitOptions {
+  recipients: string[];
+  shares: number[];
+}
+type Done = Promise<void>;
+export interface Escrow extends ContractInfo {
+  fund(): Done;
+  release(): Done;
+  refund(): Done;
+  expires(): Promise<Date>;
+  status(): Promise<0 | 1 | 2 | 3>;
+}
+export interface Vesting extends ContractInfo {
+  fund(amount: Amount): Done;
+  claim(): Promise<string>;
+  available(): Promise<string>;
+  claimed(): Promise<string>;
+  end(): Promise<Date>;
+}
+export interface Campaign extends ContractInfo {
+  contribute(amount: Amount): Done;
+  collect(): Done;
+  refund(): Done;
+  pledged(): Promise<string>;
+  deadline(): Promise<Date>;
+  total(): Promise<string>;
+  collected(): Promise<boolean>;
+}
+export interface Split extends ContractInfo {
+  pay(amount: Amount): Promise<string[]>;
+  recipients(): Promise<string[]>;
+  shares(): Promise<number[]>;
+}
+type Common = {
+  pause(paused: boolean): Done;
+  block(user: string, blocked: boolean): Done;
+  invite(user: string, allowed: boolean): Done;
+  schedule(opens: number): Done;
+  nominate(successor: string): Done;
+};
+interface Admin extends ContractInfo {
+  administrator(): Promise<string>;
+}
+interface Controls extends Common {
+  cap(amount: Amount): Done;
+  reserve(amount: Amount): Done;
+  lock(until: number): Done;
+  payee(to: string, allowed: boolean): Done;
+  allowance(delegate: string, amount: Amount): Done;
+}
+interface Voting extends Common {
+  revise(choice: number): Done;
+  withdraw(): Done;
+  close(): Done;
+  extend(seconds: number): Done;
+  add_option(label: string): Done;
+}
+interface PassControl extends Common {
+  transfer(to: string): Done;
+  revoke(holder: string): Done;
+  surrender(): Done;
+  redeem(holder: string): Promise<number>;
+  expand(extra: number): Done;
+}
+interface Review extends Common {
+  cancel(id: number): Done;
+  appeal(id: number): Done;
+  amend(id: number, reference: string): Done;
+  complete(id: number): Done;
+  rescind(id: number): Done;
+}
+type Capabilities<T, K extends keyof T> = Pick<T, K> &
+  ("nominate" extends K ? { accept(): Done } : {}) &
+  ("redeem" extends K ? { redeemed(id: number): Promise<boolean> } : {}) &
+  ("allowance" extends K ? { draw(amount: Amount): Done } : {});
+type Rules<K> = { features?: readonly K[] };
+export type Treasury<K extends keyof Controls = never> = Admin &
+  Capabilities<Controls, K> & {
+    deposit(amount: Amount): Done;
+    balance(): Promise<string>;
+    send(amount: Amount, to: string): Done;
+  };
+export type Ballot<K extends keyof Voting = never> = Admin &
+  Capabilities<Voting, K> & {
+    vote(choice: number): Done;
+    options(): Promise<string[]>;
+    results(): Promise<number[]>;
+    closes(): Promise<Date>;
+  };
+export type Passbook<K extends keyof PassControl = never> = Admin &
+  Capabilities<PassControl, K> & {
+    claim(): Promise<number>;
+    pass(holder: string): Promise<number>;
+    remaining(): Promise<number>;
+  };
+export type Requests<K extends keyof Review = never> = Admin &
+  Capabilities<Review, K> & {
+    submit(reference: string): Promise<number>;
+    reference(id: number): Promise<string>;
+    status(id: number): Promise<number>;
+    approve(id: number): Done;
+    reject(id: number): Done;
+  };
+export function escrow(name: string, options: EscrowOptions): Promise<Escrow>;
+export function vesting(
+  name: string,
+  options: VestingOptions,
+): Promise<Vesting>;
+export function crowdfund(
+  name: string,
+  options: CrowdfundOptions,
+): Promise<Campaign>;
+export function split(name: string, options: SplitOptions): Promise<Split>;
+export function treasury<K extends keyof Controls = never>(
+  name: string,
+  options?: Rules<K>,
+): Promise<Treasury<K>>;
+export function ballot<K extends keyof Voting = never>(
+  name: string,
+  options: Rules<K> & { options: string[]; duration: string },
+): Promise<Ballot<K>>;
+export function passbook<K extends keyof PassControl = never>(
+  name: string,
+  options: Rules<K> & { capacity: number },
+): Promise<Passbook<K>>;
+export function requests<K extends keyof Review = never>(
+  name: string,
+  options?: Rules<K>,
+): Promise<Requests<K>>;
+type Family = "treasury" | "ballot" | "passbook" | "requests";
+interface Variant {
+  family: Family;
+  features: string[];
+  category: string;
+  id: string;
+}
+export const library: {
+  readonly size: number;
+  sections(): Omit<Variant, "id">[];
+  features(family: Family): string[];
+  select(family: Family, features?: string[]): string;
+  has(id: string): boolean;
+  describe(id: string): Variant;
+  code(id: string): Uint8Array;
+  find(filter?: {
+    family?: Family;
+    category?: string;
+    include?: string[];
+    exclude?: string[];
+  }): Variant[];
+};
+export const finance: {
+  escrow: typeof escrow;
+  vesting: typeof vesting;
+  crowdfund: typeof crowdfund;
+  split: typeof split;
+};
+export interface Interface {
+  methods: {
+    name: string;
+    inputs: { name: string; type: string }[];
+    outputs: string[];
+  }[];
+}
+export interface Imported extends ContractInfo, Interface {
+  query(method: string, args?: Record<string, unknown>): Promise<unknown>;
+  invoke(method: string, args?: Record<string, unknown>): Promise<unknown>;
+}
+export function inspect(wasm: Uint8Array): Interface;
+export function contract(
+  name: string,
+  wasm: Uint8Array,
+  args?: Record<string, unknown>,
+): Promise<Imported>;
+export function openContract(name: string): Imported;

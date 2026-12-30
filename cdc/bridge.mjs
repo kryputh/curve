@@ -1,5 +1,6 @@
+import { extra } from "./modules.mjs";
 import CDC from "./index.mjs";
-const allowed = ["vault", "wallet", "poll", "passes", "workflow"];
+const allowed = [...extra, "vault", "wallet", "poll", "passes", "workflow"];
 export async function request(q) {
   if (!q || typeof q !== "object" || Array.isArray(q))
     throw Error("Expected an operation.");
@@ -18,6 +19,16 @@ export async function request(q) {
   if (op === "promote") return CDC.promote(name);
   const target = network === "testnet" ? CDC : CDC.mainnet();
   switch (op) {
+    case "library":
+      return CDC.library.sections();
+    case "contract":
+      if (network !== "testnet" || typeof q.wasm !== "string")
+        throw Error("Expected base64 WASM on Testnet.");
+      return CDC.contract(name, Buffer.from(q.wasm, "base64"), q.args);
+    case "query":
+    case "invoke":
+      if (network !== "testnet") throw Error("Imports are Testnet-only.");
+      return CDC.openContract(name)[op](q.method, q.args);
     case "account":
       return target.account();
     case "list":
@@ -46,7 +57,7 @@ export async function bridge() {
     process.stdin.setEncoding("utf8");
     for await (const chunk of process.stdin) {
       raw += chunk;
-      if (raw.length > 65536) throw Error("Request too large.");
+      if (raw.length > 450000) throw Error("Request too large.");
     }
     let q;
     try {
@@ -55,7 +66,11 @@ export async function bridge() {
       throw Error("Invalid JSON.");
     }
     const result = await request(q);
-    console.log(JSON.stringify({ ok: true, result: result ?? null }));
+    console.log(
+      JSON.stringify({ ok: true, result: result ?? null }, (_, v) =>
+        typeof v === "bigint" ? String(v) : v,
+      ),
+    );
   } catch (e) {
     console.log(JSON.stringify({ ok: false, error: e.message }));
     process.exitCode = 1;

@@ -1,3 +1,4 @@
+import { extra, modulePlan } from "./modules.mjs";
 const units = { second: 1, minute: 60, hour: 3600, day: 86400, week: 604800 };
 export function seconds(value) {
   const m = /^(\d+)\s*(second|minute|hour|day|week)s?$/i.exec(value);
@@ -38,6 +39,7 @@ function labels(values, max) {
   return out;
 }
 export function plan(kind, options = {}) {
+  if (extra.includes(kind)) return modulePlan(kind, options);
   const keys = {
     vault: ["limit", "lock"],
     wallet: ["limit"],

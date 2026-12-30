@@ -1,0 +1,73 @@
+name: Curve CDK
+on:
+  push:
+    paths: ['cdc/**', '.github/workflows/cdk.yml']
+  pull_request:
+    paths: ['cdc/**', '.github/workflows/cdk.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested version to npm
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: cdc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cdc/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Launch private Stellar network
+        run: |
+          docker run -d --name stellar -p 127.0.0.1:8000:8000 stellar/quickstart@sha256:5c69f3a4d6abb224472606afe5e246c0fbd8685d9724f8b08452c8a2b8123690 --local --enable core,rpc
+          for i in {1..90}; do
+            if curl -sf -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' http://127.0.0.1:8000/rpc | grep -q healthy; then exit 0; fi
+            sleep 2
+          done
+          docker logs --tail 60 stellar
+          exit 1
+      - name: Exercise CDK and bindings
+        run: |
+          export CURVE_LOCAL=1 CURVE_CDK_BIN="$PWD/cli.mjs"
+          npm test
+          (cd bindings/python && python3 -m unittest)
+          (cd bindings/go && go test -count=1 ./...)
+          (cd bindings/java && CURVE_HOME=$(mktemp -d) mvn -B test)
+          (cd bindings/rust && cargo test --locked && CURVE_HOME=$(mktemp -d) cargo test --locked -- --ignored)
+      - run: npm pack --dry-run
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: cdc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci --ignore-scripts
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

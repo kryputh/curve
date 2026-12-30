@@ -6,14 +6,20 @@ const entities = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
 function decode(value) {
   if (/&(?!(?:amp|quot|apos|lt|gt);)/.test(value))
     throw Error("Unsupported HTML entity.");
-  const decoded = value.replace(/&(amp|quot|apos|lt|gt);/g, (_, k) => entities[k]);
+  const decoded = value.replace(
+    /&(amp|quot|apos|lt|gt);/g,
+    (_, k) => entities[k],
+  );
   if (/S[A-Z2-7]{55}/.test(decoded)) throw Error("Possible Stellar secret.");
   return decoded;
 }
 
 export function parseHTML(html) {
-  if (typeof html !== "string" || Buffer.byteLength(html) > 65536 ||
-      /[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]/.test(html))
+  if (
+    typeof html !== "string" ||
+    Buffer.byteLength(html) > 65536 ||
+    /[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]/.test(html)
+  )
     throw Error("Expected an HTML fragment of at most 64 KiB.");
   let cursor = 0;
   function take(pattern) {
@@ -43,8 +49,12 @@ export function parseHTML(html) {
     const [, end] = take(/>[ \t\r\n]*<\/curve-([a-z]+)>[ \t\r\n]*/y);
     if (end !== kind) throw Error("Mismatched closing tag.");
     const name = attributes.get("name");
-    if (!name || !/^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,95}$/.test(name) ||
-        Object.hasOwn(Object.prototype, name) || ["prototype", "then"].includes(name))
+    if (
+      !name ||
+      !/^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,95}$/.test(name) ||
+      Object.hasOwn(Object.prototype, name) ||
+      ["prototype", "then"].includes(name)
+    )
       throw Error("Invalid or reserved name.");
     if (names.has(name)) throw Error("Duplicate contract name.");
     names.add(name);
@@ -53,7 +63,8 @@ export function parseHTML(html) {
     for (const [key, value] of attributes) {
       switch (key) {
         case "self-service":
-          if (!["true", "false"].includes(value)) throw Error("Invalid self-service flag.");
+          if (!["true", "false"].includes(value))
+            throw Error("Invalid self-service flag.");
           options.selfService = value === "true";
           break;
         case "stages":
@@ -83,7 +94,8 @@ export function parseHTML(html) {
 export async function deployHTML(html, cdk) {
   const definitions = parseHTML(html);
   for (const { kind } of definitions) {
-    if (typeof cdk?.[kind] !== "function") throw Error("Missing CDK method for " + kind);
+    if (typeof cdk?.[kind] !== "function")
+      throw Error("Missing CDK method for " + kind);
   }
   const clients = {};
   for (const { name, kind, options } of definitions)

@@ -14,19 +14,44 @@ const fragment = `
 test("maps all five tags to CDK inputs, keeping exact XLM amounts", () => {
   assert.deepEqual(parseHTML(fragment), [
     { name: "Tips", kind: "wallet", options: {} },
-    { name: "Rent", kind: "vault", options: { limit: "1.2500000", lock: "2 days" } },
-    { name: "Ship", kind: "workflow", options: { stages: ["New", "Done"], selfService: false } },
-    { name: "City", kind: "poll", options: { question: "Where?", duration: "1 week", options: ["Lagos", "London"] } },
-    { name: "Doors", kind: "passes", options: { title: "Q & A", capacity: 20 } },
+    {
+      name: "Rent",
+      kind: "vault",
+      options: { limit: "1.2500000", lock: "2 days" },
+    },
+    {
+      name: "Ship",
+      kind: "workflow",
+      options: { stages: ["New", "Done"], selfService: false },
+    },
+    {
+      name: "City",
+      kind: "poll",
+      options: {
+        question: "Where?",
+        duration: "1 week",
+        options: ["Lagos", "London"],
+      },
+    },
+    {
+      name: "Doors",
+      kind: "passes",
+      options: { title: "Q & A", capacity: 20 },
+    },
   ]);
 });
 
 test("calls CDK in source order and returns named clients", async () => {
   const calls = [];
-  const cdk = Object.fromEntries(parseHTML(fragment).map(({kind}) => [kind, async (name, options) => {
-    calls.push({ name, kind, options });
-    return { id: name };
-  }]));
+  const cdk = Object.fromEntries(
+    parseHTML(fragment).map(({ kind }) => [
+      kind,
+      async (name, options) => {
+        calls.push({ name, kind, options });
+        return { id: name };
+      },
+    ]),
+  );
   const clients = await deployHTML(fragment, cdk);
   assert.deepEqual(calls, parseHTML(fragment));
   assert.deepEqual(clients.Ship, { id: "Ship" });
@@ -34,20 +59,33 @@ test("calls CDK in source order and returns named clients", async () => {
 
 test("rejects invalid batches before any writes", async () => {
   let writes = 0;
-  const cdk = { wallet() { writes++; } };
+  const cdk = {
+    wallet() {
+      writes++;
+    },
+  };
   for (const invalid of [
-    wallet, '<script>alert(1)</script>', '<curve-wallet name="Foo" onclick="run()"></curve-wallet>',
+    wallet,
+    "<script>alert(1)</script>",
+    '<curve-wallet name="Foo" onclick="run()"></curve-wallet>',
     '<curve-wallet name="Foo" secret="hidden"></curve-wallet>',
     '<curve-wallet name="Foo" lock="1 week"></curve-wallet>',
     '<curve-wallet name="Foo" name="Bar"></curve-wallet>',
-    '<curve-wallet name="Foo"></curve-vault>', '<curve-wallet name="Foo"/>',
+    '<curve-wallet name="Foo"></curve-vault>',
+    '<curve-wallet name="Foo"/>',
     '<curve-wallet name="Foo" limit="0"></curve-wallet>',
     '<curve-wallet name="Foo"limit="5"></curve-wallet>',
     '<curve-wallet name="Foo" constructor="x"></curve-wallet>',
     '<curve-passes name="Party" title="&unknown;" capacity="1"></curve-passes>',
     '<curve-workflow name="x" stages="a|a"></curve-workflow>',
     '<curve-workflow name="x" stages="a|b" self-service="yes"></curve-workflow>',
-    ...["prototype", "constructor", "__proto__", "then", "S" + "A".repeat(55)].map(n => wallet.replace("Tips", n)),
+    ...[
+      "prototype",
+      "constructor",
+      "__proto__",
+      "then",
+      "S" + "A".repeat(55),
+    ].map((n) => wallet.replace("Tips", n)),
   ]) {
     assert.throws(() => parseHTML(wallet + invalid));
     await assert.rejects(deployHTML(wallet + invalid, cdk));

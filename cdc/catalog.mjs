@@ -1,8 +1,11 @@
 import { plan } from "./definition.mjs";
 
 function record(value, allowed) {
-  if (!value || Object.getPrototypeOf(value) !== Object.prototype ||
-      Object.keys(value).some(key => allowed && !allowed.includes(key)))
+  if (
+    !value ||
+    Object.getPrototypeOf(value) !== Object.prototype ||
+    Object.keys(value).some((key) => allowed && !allowed.includes(key))
+  )
     throw Error("Expected a plain object with supported fields.");
 }
 
@@ -17,7 +20,7 @@ function configuration(kind, options) {
   const copy = structuredClone(options);
   for (const [key, value] of Object.entries(copy)) {
     if (Array.isArray(value) && ["options", "stages"].includes(key)) {
-      if (Array.from(value).some(item => typeof item !== "string"))
+      if (Array.from(value).some((item) => typeof item !== "string"))
         throw Error("Expected a list of strings.");
       Object.freeze(value);
     } else if (!["string", "number", "boolean"].includes(typeof value)) {
@@ -31,45 +34,87 @@ function configuration(kind, options) {
 function blueprint(input) {
   record(input, ["slug", "name", "category", "section", "kind", "options"]);
   const { slug, name, category, section, kind, options } = input;
-  if (typeof slug !== "string" || slug.length > 96 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
+  if (
+    typeof slug !== "string" ||
+    slug.length > 96 ||
+    !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)
+  )
     throw Error("Expected a lowercase hyphenated slug.");
   if (typeof kind !== "string") throw Error("Expected a module name.");
   return Object.freeze({
-    slug, name: label(name), category: label(category), section: label(section),
-    kind, options: configuration(kind, options),
+    slug,
+    name: label(name),
+    category: label(category),
+    section: label(section),
+    kind,
+    options: configuration(kind, options),
   });
 }
 
-export const starters = Object.freeze([
-  {
-    slug: "travel-wallet", name: "Travel wallet", category: "Finance", section: "Spending",
-    kind: "wallet", options: { limit: "25" },
-  },
-  {
-    slug: "rent-reserve", name: "Rent reserve", category: "Finance", section: "Savings",
-    kind: "vault", options: { lock: "30 days" },
-  },
-  {
-    slug: "workshop-seats", name: "Workshop seats", category: "Community", section: "Events",
-    kind: "passes", options: { title: "Stellar developer workshop", capacity: 40 },
-  },
-  {
-    slug: "meetup-time", name: "Meetup time", category: "Community", section: "Events",
-    kind: "poll", options: {
-      question: "When should we meet?", options: ["Saturday morning", "Sunday afternoon"], duration: "3 days",
+export const starters = Object.freeze(
+  [
+    {
+      slug: "travel-wallet",
+      name: "Travel wallet",
+      category: "Finance",
+      section: "Spending",
+      kind: "wallet",
+      options: { limit: "25" },
     },
-  },
-  {
-    slug: "grant-review", name: "Grant review", category: "Community", section: "Grants",
-    kind: "workflow", options: { stages: ["Submitted", "In review", "Decision issued"], selfService: false },
-  },
-  {
-    slug: "course-progress", name: "Course progress", category: "Education", section: "Learning",
-    kind: "workflow", options: { stages: ["Enrolled", "Started", "Finished"], selfService: true },
-  },
-].map(blueprint));
+    {
+      slug: "rent-reserve",
+      name: "Rent reserve",
+      category: "Finance",
+      section: "Savings",
+      kind: "vault",
+      options: { lock: "30 days" },
+    },
+    {
+      slug: "workshop-seats",
+      name: "Workshop seats",
+      category: "Community",
+      section: "Events",
+      kind: "passes",
+      options: { title: "Stellar developer workshop", capacity: 40 },
+    },
+    {
+      slug: "meetup-time",
+      name: "Meetup time",
+      category: "Community",
+      section: "Events",
+      kind: "poll",
+      options: {
+        question: "When should we meet?",
+        options: ["Saturday morning", "Sunday afternoon"],
+        duration: "3 days",
+      },
+    },
+    {
+      slug: "grant-review",
+      name: "Grant review",
+      category: "Community",
+      section: "Grants",
+      kind: "workflow",
+      options: {
+        stages: ["Submitted", "In review", "Decision issued"],
+        selfService: false,
+      },
+    },
+    {
+      slug: "course-progress",
+      name: "Course progress",
+      category: "Education",
+      section: "Learning",
+      kind: "workflow",
+      options: {
+        stages: ["Enrolled", "Started", "Finished"],
+        selfService: true,
+      },
+    },
+  ].map(blueprint),
+);
 
-const fold = text => text.trim().toLowerCase();
+const fold = (text) => text.trim().toLowerCase();
 
 export function createCatalog(initial = starters) {
   const entries = [];
@@ -82,7 +127,8 @@ export function createCatalog(initial = starters) {
     const pending = new Map();
     for (const item of additions) {
       for (const key of new Set([item.slug, fold(item.name)])) {
-        if (aliases.has(key) || pending.has(key)) throw Error("Duplicate catalog name or slug.");
+        if (aliases.has(key) || pending.has(key))
+          throw Error("Duplicate catalog name or slug.");
         pending.set(key, item);
       }
     }
@@ -102,15 +148,21 @@ export function createCatalog(initial = starters) {
     record(criteria, ["category", "section", "kind", "query"]);
     const groups = [];
     for (const [field, index] of Object.entries(indexes)) {
-      if (criteria[field] !== undefined) groups.push(index.get(fold(label(criteria[field]))) ?? new Set());
+      if (criteria[field] !== undefined)
+        groups.push(index.get(fold(label(criteria[field]))) ?? new Set());
     }
     groups.sort((a, b) => a.size - b.size);
     const query = fold(criteria.query ?? "");
     const matches = [];
     for (const item of groups[0] ?? entries) {
-      if (!groups.every(group => group.has(item))) continue;
-      if (!query || [item.name, item.slug, item.kind, item.category, item.section]
-        .some(value => fold(value).includes(query))) matches.push(item);
+      if (!groups.every((group) => group.has(item))) continue;
+      if (
+        !query ||
+        [item.name, item.slug, item.kind, item.category, item.section].some(
+          (value) => fold(value).includes(query),
+        )
+      )
+        matches.push(item);
     }
     return matches;
   }
@@ -128,7 +180,10 @@ export function createCatalog(initial = starters) {
 
   async function deploy(key, instanceName, cdk, overrides = {}) {
     const { kind, options } = use(key, overrides);
-    if (typeof instanceName !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,95}$/.test(instanceName))
+    if (
+      typeof instanceName !== "string" ||
+      !/^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,95}$/.test(instanceName)
+    )
       throw Error("Invalid instance name.");
     if (typeof cdk?.[kind] !== "function") throw Error("Missing CDK method.");
     return cdk[kind](instanceName, options);
@@ -136,13 +191,24 @@ export function createCatalog(initial = starters) {
 
   declareAll(initial);
   return Object.freeze({
-    get size() { return entries.length; },
-    declare: item => declareAll([item])[0],
-    declareAll, find, filter, use, deploy,
-    categories: () => Array.from(indexes.category.values(), group => group.values().next().value.category),
+    get size() {
+      return entries.length;
+    },
+    declare: (item) => declareAll([item])[0],
+    declareAll,
+    find,
+    filter,
+    use,
+    deploy,
+    categories: () =>
+      Array.from(
+        indexes.category.values(),
+        (group) => group.values().next().value.category,
+      ),
     sections(category) {
       const groups = new Map();
-      for (const { section } of filter({ category })) groups.set(fold(section), section);
+      for (const { section } of filter({ category }))
+        groups.set(fold(section), section);
       return [...groups.values()];
     },
   });

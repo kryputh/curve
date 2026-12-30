@@ -90,20 +90,49 @@ export function call(
 ): Promise<unknown>;
 export function define(description: string): object;
 
-export interface PaymentReceipt { hash:string;ledger:number }
-export const payments:{
- send(amount:Amount,to:string,memo?:string):Promise<PaymentReceipt>
- split(lines:{amount:Amount;to:string}[],memo?:string):Promise<PaymentReceipt>
+export interface PaymentReceipt {
+  hash: string;
+  ledger: number;
 }
-export const wallets:{wallet:typeof wallet;vault:typeof vault}
-export const dapps:{poll:typeof poll;passes:typeof passes;workflow:typeof workflow}
-export function parseHTML(markup:string):{kind:string;name:string;options:object}[]
-export function html(markup:string):Promise<Record<string,Instance>>
-export function promote<T extends Instance>(source:T|Promise<T>|(()=>T|Promise<T>)):Promise<T>
-export function promote(name:string):Promise<Instance>
-export function mainnet():{payments:typeof payments;call:typeof call;list:typeof list;account:typeof account;join:typeof join}
-export const CDK: { catalog:Catalog;createCatalog:typeof createCatalog;launch:typeof launch;
- payments:typeof payments;wallets:typeof wallets;dapps:typeof dapps;promote:typeof promote;mainnet:typeof mainnet;html:typeof html;parseHTML:typeof parseHTML;
+export const payments: {
+  send(amount: Amount, to: string, memo?: string): Promise<PaymentReceipt>;
+  split(
+    lines: { amount: Amount; to: string }[],
+    memo?: string,
+  ): Promise<PaymentReceipt>;
+};
+export const wallets: { wallet: typeof wallet; vault: typeof vault };
+export const dapps: {
+  poll: typeof poll;
+  passes: typeof passes;
+  workflow: typeof workflow;
+};
+export function parseHTML(
+  markup: string,
+): { kind: string; name: string; options: object }[];
+export function html(markup: string): Promise<Record<string, Instance>>;
+export function promote<T extends Instance>(
+  source: T | Promise<T> | (() => T | Promise<T>),
+): Promise<T>;
+export function promote(name: string): Promise<Instance>;
+export function mainnet(): {
+  payments: typeof payments;
+  call: typeof call;
+  list: typeof list;
+  account: typeof account;
+  join: typeof join;
+};
+export const CDK: {
+  catalog: Catalog;
+  createCatalog: typeof createCatalog;
+  launch: typeof launch;
+  payments: typeof payments;
+  wallets: typeof wallets;
+  dapps: typeof dapps;
+  promote: typeof promote;
+  mainnet: typeof mainnet;
+  html: typeof html;
+  parseHTML: typeof parseHTML;
 
   vault: typeof vault;
   wallet: typeof wallet;
@@ -121,25 +150,45 @@ export const CDK: { catalog:Catalog;createCatalog:typeof createCatalog;launch:ty
 
 export default CDK;
 
-export type Blueprint = {slug:string; name:string; category:string; section:string} & (
- | {kind:'poll';options:PollOptions}
- | {kind:'workflow';options:WorkflowOptions}
- | {kind:'passes';options:PassesOptions}
- | {kind:'vault';options:VaultOptions}
- | {kind:'wallet';options:WalletOptions})
-type Overrides = Partial<Blueprint['options']>
+export type Blueprint = {
+  slug: string;
+  name: string;
+  category: string;
+  section: string;
+} & (
+  | { kind: "poll"; options: PollOptions }
+  | { kind: "workflow"; options: WorkflowOptions }
+  | { kind: "passes"; options: PassesOptions }
+  | { kind: "vault"; options: VaultOptions }
+  | { kind: "wallet"; options: WalletOptions }
+);
+type Overrides = Partial<Blueprint["options"]>;
 export interface Catalog {
- readonly size:number
- declare(item:Blueprint):Blueprint
- declareAll(items:readonly Blueprint[]):Blueprint[]
- find(key:string):Blueprint|undefined
- filter(criteria?:{category?:string;section?:string;kind?:string;query?:string}):Blueprint[]
- categories():string[]
- sections(category:string):string[]
- use(key:string,overrides?:Overrides):Blueprint
- deploy(key:string,name:string,cdk:typeof CDK,overrides?:Overrides):Promise<Instance>
+  readonly size: number;
+  declare(item: Blueprint): Blueprint;
+  declareAll(items: readonly Blueprint[]): Blueprint[];
+  find(key: string): Blueprint | undefined;
+  filter(criteria?: {
+    category?: string;
+    section?: string;
+    kind?: string;
+    query?: string;
+  }): Blueprint[];
+  categories(): string[];
+  sections(category: string): string[];
+  use(key: string, overrides?: Overrides): Blueprint;
+  deploy(
+    key: string,
+    name: string,
+    cdk: typeof CDK,
+    overrides?: Overrides,
+  ): Promise<Instance>;
 }
-export const starters:readonly Blueprint[]
-export function createCatalog(entries?:readonly Blueprint[]):Catalog
-export const catalog:Catalog
-export function launch(key:string,name:string,overrides?:Overrides):Promise<Instance>
+export const starters: readonly Blueprint[];
+export function createCatalog(entries?: readonly Blueprint[]): Catalog;
+export const catalog: Catalog;
+export function launch(
+  key: string,
+  name: string,
+  overrides?: Overrides,
+): Promise<Instance>;

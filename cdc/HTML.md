@@ -1,5 +1,7 @@
 # Author Curve apps with HTML
 
+Run `curve-cdk html apps.html` to deploy from a file. Use `await CDK.html(markup)` from a Node project.
+
 Save this fragment as `apps.html`. The tags describe five independent apps. Loading this text in a browser will not deploy anything.
 
 ```html

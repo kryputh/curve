@@ -1,12 +1,23 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { html, promote, create, join, list, call, account, define } from "./index.mjs";
+import {
+  html,
+  promote,
+  create,
+  join,
+  list,
+  call,
+  account,
+  define,
+} from "./index.mjs";
 
 const [op, name, ...args] = process.argv.slice(2);
 async function run() {
   switch (op) {
-    case "html":return html(readFileSync(name,"utf8"));
-    case "promote":return promote(name);
+    case "html":
+      return html(readFileSync(name, "utf8"));
+    case "promote":
+      return promote(name);
     case "create":
       return create(name, args.join(" "));
     case "define":
@@ -25,10 +36,12 @@ async function run() {
       );
   }
 }
-if(op==="bridge"){await (await import("./bridge.mjs")).bridge()}else
-try {
-  console.log(JSON.stringify((await run()) ?? { confirmed: true }, null, 2));
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
-}
+if (op === "bridge") {
+  await (await import("./bridge.mjs")).bridge();
+} else
+  try {
+    console.log(JSON.stringify((await run()) ?? { confirmed: true }, null, 2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }

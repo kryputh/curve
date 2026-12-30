@@ -48,5 +48,11 @@
   "scripts": {
     "test": "node --test *.test.mjs",
     "prepublishOnly": "npm test"
-  }
+  },
+  "overrides": {
+    "axios": "1.23.0"
+  },
+  "bundleDependencies": [
+    "@stellar/stellar-sdk"
+  ]
 }

@@ -1,6 +1,6 @@
 # Curve
 
-[CDC for Node.js](cdc/README.md) · Import and use Stellar contracts without writing Rust.
+[🟣 Curve CDK](cdc/README.md) · Import and use Stellar contracts without writing Rust.
 
 Website and API analytics for Stellar projects, built on Umami, OpenTelemetry and PostgreSQL. Project owners register, enroll their application, install a pinned browser tracker and export HTTP metrics. Operators approve enrollment, compare usage and issue read-only reporting keys. Reports include metric definitions and collection limitations.
 

@@ -1,0 +1,319 @@
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { homedir } from "node:os";
+import { join as path } from "node:path";
+import { createHash } from "node:crypto";
+import {
+  Keypair,
+  Address,
+  Asset,
+  nativeToScVal,
+  Networks,
+  StrKey,
+} from "@stellar/stellar-sdk";
+import { connect } from "./chain.mjs";
+import { plan, define, integer, amount, xlm } from "./definition.mjs";
+
+
+export function runtime(mode,chain=connect(mode)){
+ const {network, fund, deploy, invoke, ensureNative, codeHash}=chain
+ const live=mode==="mainnet"
+ const dir = path(
+  process.env.CURVE_HOME || path(homedir(), ".curve"),
+  mode,
+);
+const artifacts = {
+  vault: "money/money",
+  wallet: "money/money",
+  workflow: "flow/flow",
+  poll: "vote/vote",
+  passes: "pass",
+};
+const bytes = (kind) =>
+  readFileSync(new URL(artifacts[kind] + ".wasm", import.meta.url));
+const hash = (value) => createHash("sha256").update(value).digest();
+const address = (s) => Address.fromString(s).toScVal();
+const val = (n, type) => nativeToScVal(n, { type });
+const number = (n) => val(n, "u32");
+const string = (s) => val(s, "string");
+const labels = (values) => nativeToScVal(values.map(string));
+function checkName(name) {
+  if (
+    typeof name !== "string" ||
+    !/^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,95}$/.test(name)
+  )
+    throw Error("Use a short name starting with a letter or number.");
+  return name;
+}
+const file = (name) =>
+  path(dir, hash(checkName(name)).toString("hex") + ".json");
+function load(name) {
+  try {
+    return JSON.parse(readFileSync(file(name), "utf8"));
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
+}
+function save(info) {
+  writeFileSync(file(info.name), JSON.stringify(info), {
+    flag: "wx",
+    mode: 0o600,
+  });
+}
+let identity;
+function key() {
+  if (identity) return identity;
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if(live){
+    const secret=process.env.CURVE_MAINNET_SECRET
+    const publicKey=process.env.CURVE_MAINNET_ADDRESS
+    if(!secret||!publicKey)throw Error("Provide an isolated mainnet signer and CURVE_MAINNET_ADDRESS.")
+    const signer=Keypair.fromSecret(secret)
+    if(signer.publicKey()!==publicKey)throw Error("Mainnet signer does not match CURVE_MAINNET_ADDRESS.")
+    return identity=signer
+  }
+  const dest = path(dir, "signer");
+  try {
+    writeFileSync(dest, Keypair.random().secret(), { flag: "wx", mode: 0o600 });
+  } catch (e) {
+    if (e.code !== "EEXIST") throw e;
+  }
+  return (identity = Keypair.fromSecret(readFileSync(dest, "utf8")));
+}
+async function account() {
+  return key().publicKey();
+}
+async function list() {
+  try {
+    return readdirSync(dir)
+      .filter((x) => /^[0-9a-f]{64}\.json$/.test(x))
+      .map((x) => {
+        const { name, id, kind } = JSON.parse(
+          readFileSync(path(dir, x), "utf8"),
+        );
+        return { name, id, kind };
+      });
+  } catch (e) {
+    if (e.code === "ENOENT") return [];
+    throw e;
+  }
+}
+// A Stellar source account has one ordered sequence of transactions.
+let tail = Promise.resolve();
+function queue(work) {
+  const result = tail.then(work);
+  tail = result.catch(() => {});
+  return result;
+}
+function init(p, me) {
+  switch (p.kind) {
+    case "wallet":
+    case "vault":
+      return [
+        me,
+        address(Asset.native().contractId(network)),
+        val(BigInt(p.delay), "u64"),
+        val(BigInt(p.cap), "i128"),
+      ];
+    case "workflow":
+      return [me, labels(p.stages), nativeToScVal(p.selfService)];
+    case "passes":
+      return [number(p.capacity), string(JSON.stringify({ title: p.title }))];
+    case "poll":
+      return [
+        string(p.question),
+        labels(p.options),
+        val(BigInt(p.duration), "u64"),
+      ];
+  }
+}
+const arity = {
+  deposit: 1,
+  withdraw: 1,
+  send: 2,
+  unlock: 0,
+  balance: 0,
+  claim: 0,
+  remaining: 0,
+  open: 0,
+  count: 0,
+  status: 1,
+  advance: 1,
+  vote: 1,
+  results: 0,
+  closes: 0,
+};
+function client({ name, id, kind }) {
+  const base = { name, id, kind, network:mode };
+  const me = address(key().publicKey());
+  const read = (method, ...args) =>
+    queue(() => invoke(key(), id, method, args, true));
+  const write = (method, ...args) =>
+    queue(() => invoke(key(), id, method, args));
+  const date = async (method) => new Date(Number(await read(method)) * 1000);
+  const record = (n) => number(integer(n));
+  const tokens = (n) => val(amount(n), "i128");
+  switch (kind) {
+    case "vault":
+    case "wallet":
+      return {
+        ...base,
+        deposit: (n) => write("deposit", tokens(n)),
+        withdraw: (n) => write("send", me, tokens(n)),
+        send: (n, to) => {
+          if (!StrKey.isValidEd25519PublicKey(to))
+            throw Error("Use the recipient’s funded Stellar G address.");
+          return write("send", address(to), tokens(n));
+        },
+        balance: async () => xlm(await read("balance")),
+        unlock: () => date("unlock"),
+      };
+    case "workflow":
+      return {
+        ...base,
+        open: () => write("open", me),
+        count: () => read("count"),
+        status: (n) => read("status", record(n)),
+        advance: (n) => write("advance", me, record(n)),
+      };
+    case "passes":
+      return {
+        ...base,
+        claim: () => write("claim", me),
+        remaining: () => read("remaining"),
+      };
+    case "poll":
+      return {
+        ...base,
+        vote: (n) => write("vote", me, number(integer(n, 32) - 1)),
+        closes: () => date("closes"),
+        results: async () => {
+          const options = await read("options"),
+            counts = await read("results");
+          return options.map((option, i) => ({ option, votes: counts[i] }));
+        },
+      };
+    default:
+      throw Error("Unknown app kind.");
+  }
+}
+function ensure(name, p) {
+  return queue(async () => {
+    const previous = load(name);
+    const signer = key();
+    const wasm = bytes(p.kind);
+    const salt = hash(
+      JSON.stringify([name, p, signer.publicKey(), hash(wasm).toString("hex")]),
+    );
+    const fingerprint = salt.toString("hex");
+    if (previous && previous.fingerprint !== fingerprint)
+      throw Error(
+        name +
+          " already exists with different rules or ownership. Choose a new name.",
+      );
+    await fund(signer);
+    if (p.kind === "wallet" || p.kind === "vault") await ensureNative(signer);
+    const id = await deploy(
+      signer,
+      wasm,
+      init(p, address(signer.publicKey())),
+      salt,
+    );
+    if (previous && previous.id !== id)
+      throw Error("Deployment identity mismatch.");
+    const info = { name, kind: p.kind, id, fingerprint, rules:p };
+    if (!previous) save(info);
+    return client(info);
+  });
+}
+const vault = (name, opts) => ensure(name, plan("vault", opts));
+const wallet = (name, opts) => ensure(name, plan("wallet", opts));
+const poll = (name, opts) => ensure(name, plan("poll", opts));
+const passes = (name, opts) => ensure(name, plan("passes", opts));
+const workflow = (name, opts) => ensure(name, plan("workflow", opts));
+const create = (name, description) => ensure(name, define(description));
+async function app(name, factory) {
+  checkName(name);
+  const plans = new WeakMap();
+  const builder = Object.fromEntries(
+    Object.keys(artifacts).map((kind) => [
+      kind,
+      (opts) => {
+        const token = {};
+        plans.set(token, plan(kind, opts));
+        return token;
+      },
+    ]),
+  );
+  const definitions = await factory(builder);
+  const entries = Object.entries(definitions).map(([k, token]) => {
+    const p = plans.get(token);
+    if (!p) throw Error("Use a CDK definition for " + k);
+    return [k, checkName(name + "." + checkName(k)), p];
+  });
+  if (!entries.length) throw Error("Define at least one module.");
+  const out = [];
+  for (const [k, n, p] of entries) out.push([k, await ensure(n, p)]);
+  return Object.fromEntries(out);
+}
+async function join(name, invite) {
+  return queue(async () => {
+    const previous = load(name);
+    if (previous && previous.id !== invite) throw Error("That name is in use.");
+    if (!StrKey.isValidContract(invite))
+      throw Error("Use the shared app’s contract ID.");
+    const digest = await codeHash(invite);
+    const kind = ["passes", "poll", "workflow"].find(
+      (k) => hash(bytes(k)).toString("hex") === digest,
+    );
+    if (!kind)
+      throw Error("Expected a supported shared pass, poll or workflow.");
+    await fund(key());
+    const info = { name, id: invite, kind };
+    if (!previous) save(info);
+    return client(info);
+  });
+}
+async function call(name, action, params = []) {
+  const info = load(name);
+  if (!info) throw Error("Unknown app. Create or join it first.");
+  const api = client(info);
+  if (
+    typeof action!=="string" || !Array.isArray(params) || !Object.hasOwn(arity, action) ||
+    !Object.hasOwn(api, action) ||
+    arity[action] !== params.length
+  )
+    throw Error(
+      "Available actions: " +
+        Object.keys(api)
+          .filter((k) => typeof api[k] === "function")
+          .join(", "),
+    );
+  return api[action](...params);
+}
+async function source(instance){
+  if(mode!=="testnet")throw Error("Promotion requires a public Testnet deployment.")
+  const name=typeof instance==="string"?instance:instance?.name
+  const info=load(name)
+  if(!info?.rules||!info.fingerprint||!Object.hasOwn(artifacts,info.kind)||info.rules.kind!==info.kind)throw Error("Only owned Testnet deployments with saved rules can be promoted.")
+  if(typeof instance!=="string"&&(instance.id!==info.id||instance.network!==mode))throw Error("Testnet instance mismatch.")
+  const wasm=hash(bytes(info.kind)).toString("hex")
+  const expected=hash(JSON.stringify([name,info.rules,key().publicKey(),wasm])).toString("hex")
+  if(expected!==info.fingerprint)throw Error("Source definition or compiled contract changed.")
+  await chain.verify()
+  if(await codeHash(info.id)!==wasm)throw Error("Testnet contract does not match the bundled code.")
+  return {name,rules:info.rules}
+}
+function split(recipients,memo=""){
+ if(!Array.isArray(recipients)||!recipients.length||recipients.length>100)throw Error("Provide 1 to 100 recipients.")
+ if(typeof memo!=="string"||Buffer.byteLength(memo)>28)throw Error("Memo must contain at most 28 bytes.")
+ const lines=recipients.map(({to,amount:value})=>{
+   if(!StrKey.isValidEd25519PublicKey(to))throw Error("Use a funded Stellar G address.")
+   const units=amount(value)
+   if(units>9223372036854775807n)throw Error("Payment exceeds Stellar limits.")
+   return {to,amount:xlm(units)}
+ })
+ return queue(()=>chain.pay(key(),lines,memo))
+}
+const payments={split,send:(value,to,memo)=>split([{amount:value,to}],memo)}
+return {payments,source,ensure,vault,wallet,passes,poll,workflow,app,define,create,account,list,join,call}
+}

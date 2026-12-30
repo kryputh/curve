@@ -1,0 +1,17 @@
+# Curve CDK for Python
+
+Requires Python 3.10+ and the Curve CDK CLI. Install this directory with `python -m pip install .`. Keep `curve-cdk` on PATH or set `CURVE_CDK_BIN` to the absolute executable path. Calls send a single JSON request through stdin and raise `CurveError` on bridge failure.
+
+```python
+from curve_cdk import Client
+
+cdk = Client(timeout=120)
+passes = cdk.passes("garden", title="Garden Party", capacity=50)
+print(passes.id, cdk.remaining(passes.name))
+```
+
+Create with `wallet`, `vault`, `passes`, `poll` or `workflow`. Actions take the app name first. Use decimal XLM strings, one-based vote numbers and duration strings such as `"7 days"`. Use `join("guest", passes.id)` from a second account. Use distinct `CURVE_HOME` directories for independent signers, and serialize writes from each signer. If a call times out, verify the ledger before resubmitting.
+
+The default client targets Testnet. Promotion spends real funds and deploys a separate app. After explicit mainnet setup and review, call `cdk.promote("garden")` once, then use `Client(mainnet=True)` for that app.
+
+Run `python -m unittest` here for isolated tests. Set `CURVE_LOCAL=1` for integration tests against a running local Stellar Quickstart with Friendbot. These tests create temporary signer directories.

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-import { create, join, list, call, account, define } from "./index.mjs";
+import { readFileSync } from "node:fs";
+import { html, promote, create, join, list, call, account, define } from "./index.mjs";
 
 const [op, name, ...args] = process.argv.slice(2);
 async function run() {
   switch (op) {
+    case "html":return html(readFileSync(name,"utf8"));
+    case "promote":return promote(name);
     case "create":
       return create(name, args.join(" "));
     case "define":
@@ -18,10 +21,11 @@ async function run() {
       return call(name, args[0], args.slice(1));
     default:
       throw Error(
-        'Use curve create NAME "a wallet", curve call NAME balance, curve join NAME ID, curve list or curve account.',
+        'Use curve-cdk create NAME "a wallet", curve-cdk call NAME balance, curve-cdk join NAME ID, curve-cdk list or curve-cdk account.',
       );
   }
 }
+if(op==="bridge"){await (await import("./bridge.mjs")).bridge()}else
 try {
   console.log(JSON.stringify((await run()) ?? { confirmed: true }, null, 2));
 } catch (error) {

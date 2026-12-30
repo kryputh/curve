@@ -1,13 +1,13 @@
 {
-  "name": "@curve/cdc",
-  "version": "0.1.0",
-  "description": "Define, deploy and use Stellar applications in plain language",
+  "name": "@curve/cdk",
+  "version": "0.2.0",
+  "description": "Curve CDK — Stellar payments, wallets, vaults, polls, passes and workflows",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "bin": {
-    "curve": "./cli.mjs",
+    "curve-cdk": "./cli.mjs",
     "curve-mcp": "./mcp.mjs"
   },
   "exports": {
@@ -23,9 +23,30 @@
     "flow/flow.wasm",
     "index.d.ts",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "!*.test.mjs",
+    "HTML.md",
+    "CATALOG.md",
+    "bindings",
+    "!bindings/**/target/**",
+    "!bindings/**/__pycache__/**",
+    "!bindings/**/*.class",
+    "!bindings/**/.venv/**"
   ],
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kryputh/curve.git",
+    "directory": "cdc"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "prepublishOnly": "npm test"
   }
 }

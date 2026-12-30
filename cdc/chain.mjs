@@ -6,6 +6,7 @@ import {
   Contract,
   Networks,
   Operation,
+  Memo,
   StrKey,
   TransactionBuilder,
   hash,
@@ -14,10 +15,15 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 
-const local = process.env.CURVE_LOCAL === "1";
-export const network = local ? Networks.STANDALONE : Networks.TESTNET;
+export function connect(mode) {
+const live=mode==="mainnet"
+const local=mode==="local"
+if(!["mainnet","testnet","local"].includes(mode)) throw Error("Unknown network")
+const endpoint=live?process.env.CURVE_MAINNET_RPC:local?"http://127.0.0.1:8000/rpc":"https://soroban-testnet.stellar.org"
+if(live&&(!endpoint||new URL(endpoint).protocol!=="https:"))throw Error("Set CURVE_MAINNET_RPC to a trusted HTTPS Stellar mainnet RPC endpoint.")
+const network = live?Networks.PUBLIC:local ? Networks.STANDALONE : Networks.TESTNET;
 const server = new rpc.Server(
-  local ? "http://127.0.0.1:8000/rpc" : "https://soroban-testnet.stellar.org",
+  endpoint,
   {
     allowHttp: local,
     timeout: 20000,
@@ -32,11 +38,12 @@ async function lookup(key) {
   return entries[0]?.val;
 }
 
-export async function fund(keypair) {
+async function fund(keypair) {
   const key = xdr.LedgerKey.account(
     new xdr.LedgerKeyAccount({ accountId: keypair.xdrPublicKey() }),
   );
   if (await lookup(key)) return;
+  if(live) throw Error("Mainnet requires an existing funded Stellar account.")
   const response = await fetch(
     friendbot + "?addr=" + encodeURIComponent(keypair.publicKey()),
     {
@@ -58,7 +65,11 @@ export async function fund(keypair) {
   );
 }
 
+async function verify(){
+ if((await server.getNetwork()).passphrase!==network) throw Error("RPC network mismatch.")
+}
 async function execute(keypair, operation, label, readOnly = false) {
+  if(live)await verify();
   const account = await server.getAccount(keypair.publicKey());
   const tx = new TransactionBuilder(account, {
     fee: BASE_FEE,
@@ -76,8 +87,17 @@ async function execute(keypair, operation, label, readOnly = false) {
     );
   if (readOnly) return sim.result?.retval;
   const ready = rpc.assembleTransaction(tx, sim).build();
+  return (await submit(keypair,ready,label)).returnValue
+}
+async function submit(keypair,ready,label){
+  if(live){
+    if(process.env.CURVE_ENABLE_MAINNET!=="YES")throw Error("Mainnet writes are disabled.")
+    const max=process.env.CURVE_MAX_FEE_STROOPS
+    if(!max||!/^\d{1,12}$/.test(max)||BigInt(ready.fee)>BigInt(max))throw Error("Set CURVE_MAX_FEE_STROOPS to an approved per-transaction ceiling. Fee requested: "+ready.fee)
+  }
   ready.sign(keypair);
-  const sent = await server.sendTransaction(ready);
+  const uncertain = () => { throw Error(label+" confirmation unavailable. Check transaction "+Buffer.from(ready.hash()).toString("hex")+" before retrying."); }
+  const sent = await server.sendTransaction(ready).catch(uncertain);
   if (!["PENDING", "DUPLICATE"].includes(sent.status)) {
     throw new Error(
       `${label} submission ${sent.status} (${sent.hash}): ${sent.errorResult?.result.type ?? "retry later"}`,
@@ -86,7 +106,7 @@ async function execute(keypair, operation, label, readOnly = false) {
   const result = await server.pollTransaction(sent.hash, {
     attempts: 45,
     sleepStrategy: () => 1000,
-  });
+  }).catch(uncertain);
   if (result.status !== "SUCCESS") {
     const detail =
       result.status === "NOT_FOUND"
@@ -94,10 +114,10 @@ async function execute(keypair, operation, label, readOnly = false) {
         : (result.resultXdr?.result.type ?? result.status);
     throw new Error(`${label} (${sent.hash}): ${detail}`);
   }
-  return result.returnValue;
+  return {...result,hash:sent.hash};
 }
 
-export async function invoke(keypair, id, method, args, readOnly = false) {
+async function invoke(keypair, id, method, args, readOnly = false) {
   const result = await execute(
     keypair,
     new Contract(id).call(method, ...args),
@@ -109,7 +129,7 @@ export async function invoke(keypair, id, method, args, readOnly = false) {
     : scValToNative(result);
 }
 
-export async function deploy(keypair, wasmBytes, args, salt) {
+async function deploy(keypair, wasmBytes, args, salt) {
   if (!(salt instanceof Uint8Array) || salt.length !== 32)
     throw new Error("Expected a 32-byte deployment salt");
   const wasmHash = hash(wasmBytes);
@@ -169,14 +189,14 @@ export async function deploy(keypair, wasmBytes, args, salt) {
   return id;
 }
 
-export async function codeHash(id) {
+async function codeHash(id) {
   return Buffer.from(
     hash(await server.getContractWasmByContractId(id)),
   ).toString("hex");
 }
 
 // A fresh standalone ledger may not have the native asset contract yet.
-export async function ensureNative(signer) {
+async function ensureNative(signer) {
   const asset = Asset.native();
   const key = new Contract(asset.contractId(network)).getFootprint();
   if (await lookup(key)) return;
@@ -185,4 +205,17 @@ export async function ensureNative(signer) {
   } catch (error) {
     if (!(await lookup(key))) throw error;
   }
+}
+
+async function pay(keypair,lines,memo){
+  await verify()
+  await fund(keypair)
+  const source=await server.getAccount(keypair.publicKey())
+  const tx=new TransactionBuilder(source,{fee:BASE_FEE,networkPassphrase:network})
+  if(memo)tx.addMemo(Memo.text(memo))
+  for(const {to,amount} of lines)tx.addOperation(Operation.payment({asset:Asset.native(),destination:to,amount}))
+  const result=await submit(keypair,tx.setTimeout(90).build(),"XLM payment")
+  return {hash:result.hash,ledger:result.ledger}
+}
+return {network,verify,fund,deploy,invoke,ensureNative,codeHash,pay}
 }

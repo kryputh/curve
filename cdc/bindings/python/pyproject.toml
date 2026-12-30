@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "curve-cdk"
+version = "0.2.0"
+description = "Python bindings for Curve CDK"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+py-modules = ["curve_cdk"]

@@ -1,0 +1,31 @@
+{
+  "name": "@curve/cdc",
+  "version": "0.1.0",
+  "description": "Define, deploy and use Stellar applications in plain language",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "curve": "./cli.mjs",
+    "curve-mcp": "./mcp.mjs"
+  },
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.mjs"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "*.mjs",
+    "*.wasm",
+    "money/money.wasm",
+    "vote/vote.wasm",
+    "flow/flow.wasm",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

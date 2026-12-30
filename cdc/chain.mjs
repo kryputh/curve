@@ -1,0 +1,188 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import {
+  Address,
+  Asset,
+  BASE_FEE,
+  Contract,
+  Networks,
+  Operation,
+  StrKey,
+  TransactionBuilder,
+  hash,
+  rpc,
+  scValToNative,
+  xdr,
+} from "@stellar/stellar-sdk";
+
+const local = process.env.CURVE_LOCAL === "1";
+export const network = local ? Networks.STANDALONE : Networks.TESTNET;
+const server = new rpc.Server(
+  local ? "http://127.0.0.1:8000/rpc" : "https://soroban-testnet.stellar.org",
+  {
+    allowHttp: local,
+    timeout: 20000,
+  },
+);
+const friendbot = local
+  ? "http://127.0.0.1:8000/friendbot"
+  : "https://friendbot.stellar.org";
+
+async function lookup(key) {
+  const { entries } = await server.getLedgerEntries(key);
+  return entries[0]?.val;
+}
+
+export async function fund(keypair) {
+  const key = xdr.LedgerKey.account(
+    new xdr.LedgerKeyAccount({ accountId: keypair.xdrPublicKey() }),
+  );
+  if (await lookup(key)) return;
+  const response = await fetch(
+    friendbot + "?addr=" + encodeURIComponent(keypair.publicKey()),
+    {
+      signal: AbortSignal.timeout(30000),
+    },
+  );
+  if (!response.ok && !(await lookup(key))) {
+    throw new Error(
+      `Friendbot HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`,
+    );
+  }
+  // RPC can lag Friendbot by a ledger.
+  for (let attempt = 0; attempt < 20; attempt++) {
+    if (await lookup(key)) return;
+    await sleep(1000);
+  }
+  throw new Error(
+    "Friendbot funding has not yet appeared on the ledger. Retry funding.",
+  );
+}
+
+async function execute(keypair, operation, label, readOnly = false) {
+  const account = await server.getAccount(keypair.publicKey());
+  const tx = new TransactionBuilder(account, {
+    fee: BASE_FEE,
+    networkPassphrase: network,
+  })
+    .addOperation(operation)
+    .setTimeout(90)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim))
+    throw new Error(`${label} simulation failed: ${sim.error}`);
+  if (rpc.Api.isSimulationRestore(sim))
+    throw new Error(
+      `${label} requires restoring archived ledger entries first`,
+    );
+  if (readOnly) return sim.result?.retval;
+  const ready = rpc.assembleTransaction(tx, sim).build();
+  ready.sign(keypair);
+  const sent = await server.sendTransaction(ready);
+  if (!["PENDING", "DUPLICATE"].includes(sent.status)) {
+    throw new Error(
+      `${label} submission ${sent.status} (${sent.hash}): ${sent.errorResult?.result.type ?? "retry later"}`,
+    );
+  }
+  const result = await server.pollTransaction(sent.hash, {
+    attempts: 45,
+    sleepStrategy: () => 1000,
+  });
+  if (result.status !== "SUCCESS") {
+    const detail =
+      result.status === "NOT_FOUND"
+        ? "confirmation timed out, check transaction before retrying"
+        : (result.resultXdr?.result.type ?? result.status);
+    throw new Error(`${label} (${sent.hash}): ${detail}`);
+  }
+  return result.returnValue;
+}
+
+export async function invoke(keypair, id, method, args, readOnly = false) {
+  const result = await execute(
+    keypair,
+    new Contract(id).call(method, ...args),
+    method,
+    readOnly,
+  );
+  return result == null || result.type === "scvVoid"
+    ? undefined
+    : scValToNative(result);
+}
+
+export async function deploy(keypair, wasmBytes, args, salt) {
+  if (!(salt instanceof Uint8Array) || salt.length !== 32)
+    throw new Error("Expected a 32-byte deployment salt");
+  const wasmHash = hash(wasmBytes);
+  const create = Operation.createCustomContract({
+    address: new Address(keypair.publicKey()),
+    wasmHash,
+    salt,
+    constructorArgs: args,
+  });
+  // The address depends on network, deployer and salt. Check the executable
+  // separately because neither the code nor constructor inputs affect the ID.
+  const { contractIdPreimage } =
+    create.body.invokeHostFunctionOp.hostFunction.createContractV2;
+  const preimage = xdr.HashIdPreimage.envelopeTypeContractId(
+    new xdr.HashIdPreimageContractId({
+      networkId: hash(network),
+      contractIdPreimage,
+    }),
+  );
+  const id = StrKey.encodeContract(hash(preimage.toXdr()));
+  async function deployed() {
+    const data = await lookup(new Contract(id).getFootprint());
+    if (!data) return false;
+    const executable = data.value.val.value.executable;
+    if (
+      executable.type !== "contractExecutableWasm" ||
+      !Buffer.from(wasmHash).equals(executable.value.value)
+    ) {
+      throw new Error(
+        `Deployment salt already used by different code at ${id}`,
+      );
+    }
+    return true;
+  }
+  if (await deployed()) return id;
+  const codeKey = xdr.LedgerKey.contractCode(
+    new xdr.LedgerKeyContractCode({ hash: wasmHash }),
+  );
+  if (!(await lookup(codeKey))) {
+    await execute(
+      keypair,
+      Operation.uploadContractWasm({ wasm: wasmBytes }),
+      "Upload WASM",
+    );
+  }
+  try {
+    await execute(keypair, create, "Create contract");
+  } catch (error) {
+    // Recover when another request won the race or the confirmation was lost.
+    if (await deployed()) return id;
+    throw error;
+  }
+  if (!(await deployed()))
+    throw new Error(
+      `Could not verify deployment at ${id}. Retry with the same salt.`,
+    );
+  return id;
+}
+
+export async function codeHash(id) {
+  return Buffer.from(
+    hash(await server.getContractWasmByContractId(id)),
+  ).toString("hex");
+}
+
+// A fresh standalone ledger may not have the native asset contract yet.
+export async function ensureNative(signer) {
+  const asset = Asset.native();
+  const key = new Contract(asset.contractId(network)).getFootprint();
+  if (await lookup(key)) return;
+  try {
+    await execute(signer, Operation.createStellarAssetContract({ asset }), "Enable native XLM");
+  } catch (error) {
+    if (!(await lookup(key))) throw error;
+  }
+}

@@ -80,6 +80,7 @@ public final class CDC {
             case "poll" -> new Poll(info);
             case "passes" -> new Passes(info);
             case "workflow" -> new Workflow(info);
+            case "treasury", "ballot", "passbook", "requests", "escrow", "vesting", "crowdfund", "split" -> new Contract(info);
             default -> throw new IllegalArgumentException("Unknown CDC module");
         };
     }
@@ -107,13 +108,14 @@ public final class CDC {
         return new Workflow(create("workflow", name, Map.of("stages", stages, "selfService", selfService)));
     }
 
-    public abstract sealed class App permits Money, Poll, Passes, Workflow {
+    public abstract sealed class App permits Money, Poll, Passes, Workflow, Contract {
         public final Info info;
         private App(Info info) { this.info = info; }
-        final JsonElement invoke(String action, String... args) {
+        public final JsonElement invoke(String action, String... args) {
             return call(info.name(), action, args);
         }
     }
+    public final class Contract extends App { private Contract(Info info) { super(info); } }
     public final class Money extends App {
         private Money(Info info) { super(info); }
         public String balance() { return invoke("balance").getAsString(); }

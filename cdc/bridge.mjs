@@ -19,6 +19,18 @@ export async function request(q) {
   if (op === "promote") return CDC.promote(name);
   const target = network === "testnet" ? CDC : CDC.mainnet();
   switch (op) {
+    case "assets":
+    case "exchange":
+    case "payments": {
+      const operations = {
+        assets: ["id", "trust", "balance", "send", "burn", "issue"],
+        exchange: ["sell", "swap", "cancel"],
+        payments: ["send", "split"],
+      };
+      if (!operations[op].includes(action) || !Array.isArray(params))
+        throw Error("Unknown native action.");
+      return target[op][action](...params);
+    }
     case "library":
       return CDC.library.sections();
     case "contract":

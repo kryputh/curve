@@ -59,3 +59,13 @@ class TestBridge(unittest.TestCase):
                 c.join("guest", p.id)
                 self.assertEqual(c.claim("guest"), 1)
                 self.assertEqual(c.remaining("guest"), 1)
+
+    @unittest.skipUnless(os.getenv("CURVE_LOCAL") == "1", "requires local Stellar")
+    def test_variant(self):
+        with TemporaryDirectory() as home, patch.dict(os.environ, CURVE_HOME=home):
+            c = Client()
+            c.create("passbook", "door", capacity=2, features=["redeem"])
+            self.assertEqual(c.call("door", "claim"), 1)
+            self.assertEqual(c.call("door", "redeem", c.account()), 1)
+            with self.assertRaises(CurveError):
+                c.call("door", "expand", 10)

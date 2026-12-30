@@ -129,3 +129,23 @@ func TestLocal(t *testing.T) {
 		t.Fatal(n, err)
 	}
 }
+
+func TestVariant(t *testing.T) {
+	if os.Getenv("CURVE_LOCAL") != "1" {
+		t.Skip("requires local Stellar")
+	}
+	t.Setenv("CURVE_HOME", t.TempDir())
+	c := Client{}
+	ctx := context.Background()
+	_, err := c.Create(ctx, "passbook", "door", map[string]any{"capacity": 2, "features": []string{"expand"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = c.Call(ctx, "door", "expand", "5"); err != nil {
+		t.Fatal(err)
+	}
+	v, err := c.Call(ctx, "door", "remaining")
+	if err != nil || string(v) != "7" {
+		t.Fatal(err, string(v))
+	}
+}

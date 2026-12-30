@@ -1,3 +1,4 @@
+import { native } from "./native.mjs";
 import { extra, bind, constructorArgs } from "./modules.mjs";
 import { library } from "./library/index.mjs";
 import { inspect, encode, decode } from "./abi.mjs";
@@ -483,6 +484,7 @@ export function runtime(mode, chain = connect(mode)) {
     ...Object.fromEntries(
       extra.map((k) => [k, (name, options) => ensure(name, plan(k, options))]),
     ),
+    ...native(chain, key, queue),
     contract,
     openContract,
     payments,

@@ -6,6 +6,10 @@ fn local_passes() -> Result<()> {
     assert_eq!(std::env::var("CURVE_LOCAL").as_deref(), Ok("1"));
     assert!(!std::env::var("CURVE_HOME").unwrap().is_empty());
     let cdc = Cdc::testnet();
+    cdc.create("passbook","door",serde_json::json!({"capacity":2,"features":["expand"]}))?;
+    assert!(matches!(cdc.open("door")?, Module::Contract(_)));
+    cdc.call::<()>("door","expand",&["5"])?;
+    assert_eq!(cdc.call::<u32>("door","remaining",&[])?,7);
     assert!(cdc.account()?.starts_with('G'));
     let passes = cdc.passes("event", "Rust \"demo\" 🎉", 3)?;
     assert!(passes.info.id.starts_with('C'));

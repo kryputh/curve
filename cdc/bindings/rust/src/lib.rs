@@ -89,6 +89,7 @@ impl Cdc {
             "passes" => Module::Passes(Passes { client, info }),
             "poll" => Module::Poll(Poll { client, info }),
             "workflow" => Module::Workflow(Workflow { client, info }),
+            "treasury" | "ballot" | "passbook" | "requests" | "escrow" | "vesting" | "crowdfund" | "split" => Module::Contract(Contract { client, info }),
             _ => {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
@@ -169,6 +170,7 @@ impl Cdc {
 
 #[derive(Debug)]
 pub enum Module {
+    Contract(Contract),
     Money(Money),
     Passes(Passes),
     Workflow(Workflow),
@@ -183,12 +185,13 @@ macro_rules! binding {
             pub info: Info,
         }
         impl $name {
-            fn call<T: DeserializeOwned>(&self, action: &str, params: &[&str]) -> Result<T> {
+            pub fn call<T: DeserializeOwned>(&self, action: &str, params: &[&str]) -> Result<T> {
                 self.client.call(&self.info.name, action, params)
             }
         }
     };
 }
+binding!(Contract);
 binding!(Money);
 binding!(Passes);
 binding!(Poll);

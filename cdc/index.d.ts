@@ -152,6 +152,8 @@ export function promote<T extends Instance>(
 ): Promise<T>;
 export function promote(name: string): Promise<Instance>;
 export function mainnet(): {
+  assets: typeof assets;
+  exchange: typeof exchange;
   payments: typeof payments;
   call: typeof call;
   list: typeof list;
@@ -159,6 +161,8 @@ export function mainnet(): {
   join: typeof join;
 };
 export const CDC: {
+  assets: typeof assets;
+  exchange: typeof exchange;
   finance: typeof finance;
   treasury: typeof treasury;
   ballot: typeof ballot;
@@ -442,3 +446,28 @@ export function contract(
   args?: Record<string, unknown>,
 ): Promise<Imported>;
 export function openContract(name: string): Imported;
+export const assets: {
+  id(code: string): string;
+  trust(id: string, limit?: Amount): Promise<PaymentReceipt>;
+  issue(code: string, value: Amount, to: string): Promise<PaymentReceipt>;
+  send(id: string, value: Amount, to: string): Promise<PaymentReceipt>;
+  burn(id: string, value: Amount): Promise<PaymentReceipt>;
+  balance(id: string): Promise<string>;
+};
+export const exchange: {
+  sell(
+    sell: string,
+    buy: string,
+    value: Amount,
+    priceNumerator: number,
+    priceDenominator: number,
+  ): Promise<PaymentReceipt & { offerId?: string }>;
+  cancel(sell: string, buy: string, offerId: string): Promise<PaymentReceipt>;
+  swap(
+    sell: string,
+    buy: string,
+    value: Amount,
+    minimum: Amount,
+    path?: string[],
+  ): Promise<PaymentReceipt>;
+};

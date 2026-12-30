@@ -266,5 +266,54 @@ export function connect(mode) {
     );
     return { hash: result.hash, ledger: result.ledger };
   }
-  return { network, verify, fund, deploy, invoke, ensureNative, codeHash, pay };
+  async function classic(keypair, op, label) {
+    await verify();
+    await fund(keypair);
+    const source = await server.getAccount(keypair.publicKey());
+    const tx = new TransactionBuilder(source, {
+      fee: BASE_FEE,
+      networkPassphrase: network,
+    })
+      .addOperation(op)
+      .setTimeout(90)
+      .build();
+    const result = await submit(keypair, tx, label);
+    const effect =
+      result.resultXdr?.result?.value?.[0]?.value?.value?.value?.offer;
+    return {
+      hash: result.hash,
+      ledger: result.ledger,
+      ...(effect?.value?.offerId != null
+        ? { offerId: String(effect.value.offerId) }
+        : {}),
+    };
+  }
+  async function balance(signer, asset) {
+    await verify();
+    const accountId = signer.xdrPublicKey();
+    const key = asset.isNative()
+      ? xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId }))
+      : xdr.LedgerKey.trustline(
+          new xdr.LedgerKeyTrustLine({
+            accountId,
+            asset: asset.toTrustLineXdrObject(),
+          }),
+        );
+    const entry = await lookup(key);
+    if (!entry) throw Error("Missing account or trustline.");
+    const n = BigInt(entry.value.balance);
+    return n / 10000000n + "." + String(n % 10000000n).padStart(7, "0");
+  }
+  return {
+    classic,
+    balance,
+    network,
+    verify,
+    fund,
+    deploy,
+    invoke,
+    ensureNative,
+    codeHash,
+    pay,
+  };
 }

@@ -23,6 +23,8 @@ export const {
   vesting,
   crowdfund,
   split,
+  assets,
+  exchange,
   payments,
   vault,
   wallet,
@@ -44,11 +46,21 @@ export function mainnet() {
       "Mainnet is disabled. Review the rules and explicitly set CURVE_ENABLE_MAINNET=YES.",
     );
   if (!production) {
-    const { payments, call, list, account, join, ensure } = runtime("mainnet");
-    production = { payments, call, list, account, join, ensure };
+    const { assets, exchange, payments, call, list, account, join, ensure } =
+      runtime("mainnet");
+    production = {
+      assets,
+      exchange,
+      payments,
+      call,
+      list,
+      account,
+      join,
+      ensure,
+    };
   }
-  const { payments, call, list, account, join } = production;
-  return { payments, call, list, account, join };
+  const { assets, exchange, payments, call, list, account, join } = production;
+  return { assets, exchange, payments, call, list, account, join };
 }
 export async function promote(instance) {
   mainnet();
@@ -86,6 +98,8 @@ export const CDC = {
   launch,
   html,
   parseHTML,
+  assets,
+  exchange,
   payments,
   wallets,
   dapps,

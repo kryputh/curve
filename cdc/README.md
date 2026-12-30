@@ -4,6 +4,8 @@
 
 Define Stellar apps in JavaScript, TypeScript, Python, Java, Go, Rust or declarative HTML. The shared Node runtime handles account creation on Testnet, deployment, signing and contract calls.
 
+[Browse the contract library](CONTRACTS.md) · 4,096 selectable variants across four families, plus escrow, vesting, crowdfunding, payment splits, issued assets and exchange operations.
+
 For Node.js 22.12+, install with `npm install @curve/cdc` once published. When working directly in this repository, run `npm ci` inside `cdc` and import from `./index.mjs` there. No Stellar CLI, Rust compiler, browser extension, API token or separate deployment command is required.
 
 ```js
@@ -66,7 +68,7 @@ Each module can also be imported by name and called with a name and options. Cal
 
 - Money uses test XLM. The deploying account controls the funds. Use decimal strings for exact amounts, up to seven places. The limit applies per transfer, including withdrawals. Repeated transfers can exceed it in total. Lock starts at deployment and applies to every withdrawal until expiry. Depositing again does not reset the clock. Send only to funded Stellar G addresses. A wallet is an owner-controlled balance contract, not a standalone account signer.
 - Durations use seconds, minutes, hours, days or weeks up to 365 days. Ledger expiry, archival or Testnet resets can interrupt access before that date.
-- Each address can get one numbered pass or vote once per poll. Poll choices start at 1. Votes are public. No identity verification or pass redemption is included.
+- Each address can get one numbered pass or vote once per poll. Poll choices start at 1. Votes are public. Use passbook with redeem for redemption. Addresses are not verified identities.
 - Anyone can open a workflow record. Only the owner can advance it unless selfService is true, in which case its creator can also advance it. A record moves one stage at a time.
 - Use `await CDC.join("city", sharedId)` on another machine to verify and connect to a poll, workflow or pass contract by ID. Call `await CDC.call("city", "vote", ["2"])` or use the returned client's methods. `CDC.account()` returns your public address and `CDC.list()` lists your local deployments and joined contracts.
 

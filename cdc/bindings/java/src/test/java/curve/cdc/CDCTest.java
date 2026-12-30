@@ -11,6 +11,10 @@ class CDCTest {
     void localWorkflow() {
         assertFalse(System.getenv().getOrDefault("CURVE_HOME", "").isBlank());
         CDC cdc = new CDC();
+        cdc.create("passbook", "door", java.util.Map.of("capacity", 2, "features", List.of("expand")));
+        assertInstanceOf(CDC.Contract.class, cdc.open("door"));
+        cdc.call("door", "expand", "5");
+        assertEquals(7, cdc.call("door", "remaining").getAsInt());
         assertTrue(cdc.account().startsWith("G"));
         var flow = cdc.workflow("case", List.of("New", "Ready ✅"), true);
         assertTrue(flow.info.id().startsWith("C"));

@@ -2,6 +2,8 @@
 
 [🟣 Curve CDC](cdc/README.md) · Import and use Stellar contracts without writing Rust.
 
+[Wallets, governance, access, DApps, finance and asset exchange](cdc/CONTRACTS.md)
+
 Website and API analytics for Stellar projects, built on Umami, OpenTelemetry and PostgreSQL. Project owners register, enroll their application, install a pinned browser tracker and export HTTP metrics. Operators approve enrollment, compare usage and issue read-only reporting keys. Reports include metric definitions and collection limitations.
 
 ## Run locally

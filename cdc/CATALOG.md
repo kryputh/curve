@@ -1,6 +1,6 @@
 # CDC blueprint catalog
 
-A blueprint names one reusable configuration of a CDC module. The catalog ships with six examples across five modules. It stores definitions in memory. Browsing, declaring and customizing them never creates an account or sends a transaction.
+A blueprint names one reusable configuration of a CDC module. The catalog ships with eleven examples across ten modules. It stores definitions in memory. Browsing, declaring and customizing them never creates an account or sends a transaction.
 
 | Category | Section | Blueprint | Slug | Module |
 |---|---|---|---|---|
@@ -10,6 +10,11 @@ A blueprint names one reusable configuration of a CDC module. The catalog ships 
 | Community | Events | Meetup time | meetup-time | poll |
 | Community | Grants | Grant review | grant-review | workflow |
 | Education | Learning | Course progress | course-progress | workflow |
+| Wallets | Treasuries | Team expenses | team-expenses | treasury |
+| Governance | Voting | Member election | member-election | ballot |
+| Access | Check-in | Door list | door-list | passbook |
+| DApps | Review | Appeals desk | appeals | requests |
+| Finance | Fundraising | Community fund | community-fund | crowdfund |
 
 The names describe suggested uses. Grant review tracks stages only. It does not award funds. The travel wallet limit applies per transfer.
 

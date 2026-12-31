@@ -1,5 +1,50 @@
 # Curve Development Contract library
 
+## Direct calls
+
+Import the function for the behavior you need. The first argument is a local name for the deployment. Reusing that name with the same arguments reconnects to it. Amounts below are XLM. Use decimal strings to preserve precision.
+
+```ts
+import { budget } from "@curve/cdc"
+
+const card = await budget("lunch", { amount: "25" })
+await card.deposit("100")
+await card.send("8", recipient)
+console.log(await card.remaining()) // "17.0000000" on the same UTC day
+```
+
+Calls that move funds repeat on every invocation. The limit is cumulative per UTC day. A deposit does not reset it. The remaining allowance may exceed the balance.
+
+| Section | Direct call | What the contract enforces |
+|---|---|---|
+| Wallets | `budget("daily", { amount: 25 })` | Only the owner can spend. The daily allowance resets at midnight UTC. |
+| Wallets | `notice("safe", { duration: "2 days" })` | Deposit, then request a withdrawal. Only the owner can collect after the wait. Canceling clears the request. |
+| Wallets | `joint("team", { beneficiary: approver })` | The owner proposes one payment with `propose(to, amount)`. The second signer approves its ID. A canceled ID cannot be reused. Losing either key can lock funds. |
+| Finance | `invoice("order", { amount: 90 })` | Payers can settle in installments via `pay(amount)`. Funds go to the issuer. Overpayment fails. |
+| Finance | `gift("birthday", { beneficiary, amount: 10, duration: "7 days" })` | The sender calls `fund()`. The beneficiary can claim before expiry. Only the sender can reclaim after expiry. The clock starts at deployment. |
+| Finance | `store("prints", { amount: 5, capacity: 20 })` | Buyers call `buy(quantity)`. The contract settles payment and records units sold per buyer. Delivery remains external. |
+| DApps | `roles("team")` | The administrator grants and revokes roles. Check membership with `has(user, role)`. Other apps must enforce their own access rules. |
+| DApps | `credentials("course", { duration: "52 weeks" })` | The issuer calls `issue(user, reference)` and can revoke by ID. Validity expires automatically. References are public. |
+| DApps | `registry("handles")` | Register, transfer, resolve or release a unique name in this contract. The creator receives root. Use lowercase letters, digits and internal hyphens, up to 32 bytes. |
+
+For a second signer, share the contract ID. In a separate signing profile call `const bill = await CDC.join("my-order", id)` then `await bill.pay("10")` in JavaScript. Always verify the contract ID and terms before paying.
+
+### Same daily budget in each binding
+
+Use the client initialized in the language guide. Each line independently creates or opens the same type of wallet.
+
+| Interface | Call |
+|---|---|
+| Python | `cdc.budget("daily", "25")` |
+| Go | `card, err := cdc.Budget(ctx, "daily", "25")` |
+| Java | `var card = cdc.budget("daily", "25");` |
+| Rust | `let card = cdc.budget("daily", "25")?;` |
+| HTML via CDC CLI | `<curve-budget name="daily" amount="25"></curve-budget>` |
+
+The nine functions above each have their own Rust implementation and compiled binary. Rebuild them from the CDC directory with `bash products/rebuild.sh` using Rust with the wasm32v1-none target. They have no independent security audit.
+
+## Configurable contracts
+
 Choose an application family and the actions it should permit. CDC selects the matching Soroban binary, validates the inputs and returns a callable client. Names are scoped to your local profile and network. A new name gives you a new deployment.
 
 ```ts

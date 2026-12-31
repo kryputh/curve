@@ -53,6 +53,15 @@ export interface Workflow extends ContractInfo {
 }
 
 export type Instance =
+  | Registry
+  | Credentials
+  | Roles
+  | Store
+  | Gift
+  | Invoice
+  | Joint
+  | Notice
+  | Budget
   | Escrow
   | Vesting
   | Campaign
@@ -78,7 +87,56 @@ export function workflow(
 declare const instanceType: unique symbol;
 type Definition<T extends Instance> = { readonly [instanceType]: T };
 
+export function budget(
+  name: string,
+  options: { amount: Amount },
+): Promise<Budget>;
+export function notice(
+  name: string,
+  options: { duration: string },
+): Promise<Notice>;
+export function joint(
+  name: string,
+  options: { beneficiary: string },
+): Promise<Joint>;
+export function invoice(
+  name: string,
+  options: { amount: Amount },
+): Promise<Invoice>;
+export function gift(
+  name: string,
+  options: { beneficiary: string; amount: Amount; duration: string },
+): Promise<Gift>;
+export function store(
+  name: string,
+  options: { amount: Amount; capacity: number },
+): Promise<Store>;
+export function roles(
+  name: string,
+  options?: Record<string, never>,
+): Promise<Roles>;
+export function credentials(
+  name: string,
+  options: { duration: string },
+): Promise<Credentials>;
+export function registry(
+  name: string,
+  options?: Record<string, never>,
+): Promise<Registry>;
 export interface AppBuilder {
+  registry(options?: Record<string, never>): Definition<Registry>;
+  credentials(options: { duration: string }): Definition<Credentials>;
+  roles(options?: Record<string, never>): Definition<Roles>;
+  store(options: { amount: Amount; capacity: number }): Definition<Store>;
+  gift(options: {
+    beneficiary: string;
+    amount: Amount;
+    duration: string;
+  }): Definition<Gift>;
+  invoice(options: { amount: Amount }): Definition<Invoice>;
+  joint(options: { beneficiary: string }): Definition<Joint>;
+  notice(options: { duration: string }): Definition<Notice>;
+  budget(options: { amount: Amount }): Definition<Budget>;
   escrow(options: EscrowOptions): Definition<Escrow>;
   vesting(options: VestingOptions): Definition<Vesting>;
   crowdfund(options: CrowdfundOptions): Definition<Campaign>;
@@ -131,11 +189,17 @@ export const payments: {
   ): Promise<PaymentReceipt>;
 };
 export const wallets: {
+  budget: typeof budget;
+  notice: typeof notice;
+  joint: typeof joint;
   treasury: typeof treasury;
   wallet: typeof wallet;
   vault: typeof vault;
 };
 export const dapps: {
+  roles: typeof roles;
+  credentials: typeof credentials;
+  registry: typeof registry;
   passbook: typeof passbook;
   ballot: typeof ballot;
   requests: typeof requests;
@@ -161,6 +225,15 @@ export function mainnet(): {
   join: typeof join;
 };
 export const CDC: {
+  budget: typeof budget;
+  notice: typeof notice;
+  joint: typeof joint;
+  invoice: typeof invoice;
+  gift: typeof gift;
+  store: typeof store;
+  roles: typeof roles;
+  credentials: typeof credentials;
+  registry: typeof registry;
   assets: typeof assets;
   exchange: typeof exchange;
   finance: typeof finance;
@@ -210,6 +283,18 @@ export type Blueprint = {
   category: string;
   section: string;
 } & (
+  | { kind: "budget"; options: { amount: Amount } }
+  | { kind: "notice"; options: { duration: string } }
+  | { kind: "joint"; options: { beneficiary: string } }
+  | { kind: "invoice"; options: { amount: Amount } }
+  | {
+      kind: "gift";
+      options: { beneficiary: string; amount: Amount; duration: string };
+    }
+  | { kind: "store"; options: { amount: Amount; capacity: number } }
+  | { kind: "roles"; options: Record<string, never> }
+  | { kind: "credentials"; options: { duration: string } }
+  | { kind: "registry"; options: Record<string, never> }
   | { kind: "poll"; options: PollOptions }
   | { kind: "workflow"; options: WorkflowOptions }
   | { kind: "passes"; options: PassesOptions }
@@ -423,6 +508,9 @@ export const library: {
   }): Variant[];
 };
 export const finance: {
+  invoice: typeof invoice;
+  gift: typeof gift;
+  store: typeof store;
   escrow: typeof escrow;
   vesting: typeof vesting;
   crowdfund: typeof crowdfund;
@@ -471,3 +559,65 @@ export const exchange: {
     path?: string[],
   ): Promise<PaymentReceipt>;
 };
+
+interface DepositAccount extends ContractInfo {
+  deposit(amount: Amount): Done;
+  balance(): Promise<string>;
+}
+export interface Budget extends DepositAccount {
+  remaining(): Promise<string>;
+  send(amount: Amount, to: string): Done;
+}
+export interface Notice extends DepositAccount {
+  pending(): Promise<string>;
+  ready(): Promise<Date>;
+  request(amount: Amount): Done;
+  cancel(): Done;
+  collect(): Done;
+}
+export interface Joint extends DepositAccount {
+  pending(): Promise<string>;
+  proposal(): Promise<number>;
+  recipient(): Promise<string>;
+  propose(to: string, amount: Amount): Promise<number>;
+  approve(id: number): Done;
+  cancel(id: number): Done;
+}
+export interface Invoice extends ContractInfo {
+  remaining(): Promise<string>;
+  collected(): Promise<string>;
+  pay(amount: Amount): Done;
+}
+export interface Gift extends ContractInfo {
+  fund(): Done;
+  claim(): Done;
+  reclaim(): Done;
+  status(): Promise<0 | 1 | 2 | 3>;
+  expires(): Promise<Date>;
+}
+export interface Store extends ContractInfo {
+  price(): Promise<string>;
+  remaining(): Promise<number>;
+  purchased(): Promise<number>;
+  buy(quantity: number): Done;
+}
+export interface Roles extends ContractInfo {
+  grant(user: string, role: string): Done;
+  revoke(user: string, role: string): Done;
+  has(user: string, role: string): Promise<boolean>;
+}
+export interface Credentials extends ContractInfo {
+  issue(user: string, reference: string): Promise<number>;
+  revoke(id: number): Done;
+  valid(id: number): Promise<boolean>;
+  holder(id: number): Promise<string>;
+  reference(id: number): Promise<string>;
+  expires(id: number): Promise<Date>;
+}
+export interface Registry extends ContractInfo {
+  register(name: string): Done;
+  release(name: string): Done;
+  transfer(name: string, to: string): Done;
+  taken(name: string): Promise<boolean>;
+  resolve(name: string): Promise<string>;
+}

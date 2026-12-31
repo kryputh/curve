@@ -4,7 +4,7 @@
 
 Define Stellar apps in JavaScript, TypeScript, Python, Java, Go, Rust or declarative HTML. The shared Node runtime handles account creation on Testnet, deployment, signing and contract calls.
 
-[Browse the contract library](CONTRACTS.md) · 4,096 selectable variants across four families, plus escrow, vesting, crowdfunding, payment splits, issued assets and exchange operations.
+[Browse direct contract calls](CONTRACTS.md) · 21 Rust contract implementations. Four support 4,096 total feature combinations. These combinations are counted separately from implementations.
 
 For Node.js 22.12+, install with `npm install @curve/cdc` once published. When working directly in this repository, run `npm ci` inside `cdc` and import from `./index.mjs` there. No Stellar CLI, Rust compiler, browser extension, API token or separate deployment command is required.
 

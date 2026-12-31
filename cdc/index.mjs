@@ -15,6 +15,15 @@ const test = runtime(process.env.CURVE_LOCAL === "1" ? "local" : "testnet");
 export const {
   contract,
   openContract,
+  budget,
+  notice,
+  joint,
+  invoice,
+  gift,
+  store,
+  roles,
+  credentials,
+  registry,
   treasury,
   ballot,
   passbook,
@@ -69,8 +78,18 @@ export async function promote(instance) {
   );
   return production.ensure(name, rules);
 }
-export const wallets = Object.freeze({ wallet, vault, treasury });
+export const wallets = Object.freeze({
+  wallet,
+  vault,
+  treasury,
+  budget,
+  notice,
+  joint,
+});
 export const dapps = Object.freeze({
+  roles,
+  credentials,
+  registry,
   poll,
   passes,
   workflow,
@@ -78,11 +97,28 @@ export const dapps = Object.freeze({
   passbook,
   requests,
 });
-export const finance = Object.freeze({ escrow, vesting, crowdfund, split });
+export const finance = Object.freeze({
+  escrow,
+  vesting,
+  crowdfund,
+  split,
+  invoice,
+  gift,
+  store,
+});
 export const CDC = {
   inspect,
   contract,
   openContract,
+  budget,
+  notice,
+  joint,
+  invoice,
+  gift,
+  store,
+  roles,
+  credentials,
+  registry,
   library,
   finance,
   treasury,

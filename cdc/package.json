@@ -37,6 +37,7 @@
     "crowdfund/crowdfund.wasm",
     "vesting/vesting.wasm",
     "split/split.wasm",
+    "products/*.wasm",
     "CONTRACTS.md"
   ],
   "dependencies": {

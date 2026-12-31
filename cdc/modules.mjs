@@ -2,7 +2,19 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { library } from "./library/index.mjs";
 import { encode, inspect } from "./abi.mjs";
 import { amount, seconds, integer, xlm } from "./definition.mjs";
+export const products = {
+  budget: ["amount"],
+  notice: ["duration"],
+  joint: ["beneficiary"],
+  invoice: ["amount"],
+  gift: ["beneficiary", "amount", "duration"],
+  store: ["amount", "capacity"],
+  roles: [],
+  credentials: ["duration"],
+  registry: [],
+};
 const fields = {
+  ...products,
   treasury: [],
   ballot: ["options", "duration"],
   passbook: ["capacity"],
@@ -99,11 +111,15 @@ export function constructorArgs(wasm, rules, signer, asset) {
   );
 }
 const reads = new Set(
-  "administrator balance options results closes pass remaining redeemed reference status expires total collected pledged deadline end claimed available recipients shares".split(
+  "administrator balance options results closes pass remaining redeemed reference status expires total collected pledged deadline end claimed available ready pending proposal recipient purchased price has valid holder taken resolve recipients shares".split(
     " ",
   ),
 );
 const actor = {
+  buy: "buyer",
+  purchased: "buyer",
+  register: "user",
+  release: "user",
   deposit: "from",
   draw: "delegate",
   vote: "voter",

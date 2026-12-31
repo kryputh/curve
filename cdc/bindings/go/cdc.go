@@ -214,3 +214,39 @@ func (c Client) Create(ctx context.Context, kind, name string, options map[strin
 func (c Client) Call(ctx context.Context, name, action string, params ...string) (json.RawMessage, error) {
 	return call[json.RawMessage](ctx, c, name, action, params...)
 }
+
+func (c Client) Budget(ctx context.Context, name string, amount string) (Instance, error) {
+	return c.Create(ctx, "budget", name, map[string]any{"amount": amount})
+}
+
+func (c Client) Notice(ctx context.Context, name string, duration string) (Instance, error) {
+	return c.Create(ctx, "notice", name, map[string]any{"duration": duration})
+}
+
+func (c Client) Joint(ctx context.Context, name string, beneficiary string) (Instance, error) {
+	return c.Create(ctx, "joint", name, map[string]any{"beneficiary": beneficiary})
+}
+
+func (c Client) Invoice(ctx context.Context, name string, amount string) (Instance, error) {
+	return c.Create(ctx, "invoice", name, map[string]any{"amount": amount})
+}
+
+func (c Client) Gift(ctx context.Context, name string, beneficiary string, amount string, duration string) (Instance, error) {
+	return c.Create(ctx, "gift", name, map[string]any{"beneficiary": beneficiary, "amount": amount, "duration": duration})
+}
+
+func (c Client) Store(ctx context.Context, name string, amount string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "store", name, map[string]any{"amount": amount, "capacity": capacity})
+}
+
+func (c Client) Roles(ctx context.Context, name string) (Instance, error) {
+	return c.Create(ctx, "roles", name, map[string]any{})
+}
+
+func (c Client) Credentials(ctx context.Context, name string, duration string) (Instance, error) {
+	return c.Create(ctx, "credentials", name, map[string]any{"duration": duration})
+}
+
+func (c Client) Registry(ctx context.Context, name string) (Instance, error) {
+	return c.Create(ctx, "registry", name, map[string]any{})
+}

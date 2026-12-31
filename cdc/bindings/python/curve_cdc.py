@@ -86,6 +86,33 @@ class Client:
     def promote(self, name: str) -> Instance:
         return Instance(**self._request("promote", name=name))
 
+    def budget(self, name: str, amount: str) -> Instance:
+        return self._create("budget", name, amount=amount)
+
+    def notice(self, name: str, duration: str) -> Instance:
+        return self._create("notice", name, duration=duration)
+
+    def joint(self, name: str, beneficiary: str) -> Instance:
+        return self._create("joint", name, beneficiary=beneficiary)
+
+    def invoice(self, name: str, amount: str) -> Instance:
+        return self._create("invoice", name, amount=amount)
+
+    def gift(self, name: str, beneficiary: str, amount: str, duration: str) -> Instance:
+        return self._create("gift", name, beneficiary=beneficiary, amount=amount, duration=duration)
+
+    def store(self, name: str, amount: str, capacity: int) -> Instance:
+        return self._create("store", name, amount=amount, capacity=capacity)
+
+    def roles(self, name: str) -> Instance:
+        return self._create("roles", name)
+
+    def credentials(self, name: str, duration: str) -> Instance:
+        return self._create("credentials", name, duration=duration)
+
+    def registry(self, name: str) -> Instance:
+        return self._create("registry", name)
+
     def wallet(self, name: str, *, limit: str | None = None) -> Instance:
         return self._create("wallet", name, limit=limit)
 

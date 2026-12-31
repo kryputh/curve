@@ -80,7 +80,7 @@ public final class CDC {
             case "poll" -> new Poll(info);
             case "passes" -> new Passes(info);
             case "workflow" -> new Workflow(info);
-            case "treasury", "ballot", "passbook", "requests", "escrow", "vesting", "crowdfund", "split" -> new Contract(info);
+            case "treasury", "ballot", "passbook", "requests", "escrow", "vesting", "crowdfund", "split", "budget", "notice", "joint", "invoice", "gift", "store", "roles", "credentials", "registry" -> new Contract(info);
             default -> throw new IllegalArgumentException("Unknown CDC module");
         };
     }
@@ -89,6 +89,33 @@ public final class CDC {
                 "name", name, "options", options)), Info.class);
     }
     private record MoneyOptions(String lock, String limit) {}
+    public Contract budget(String name, String amount) {
+        return new Contract(create("budget", name, Map.of("amount", amount)));
+    }
+    public Contract notice(String name, String duration) {
+        return new Contract(create("notice", name, Map.of("duration", duration)));
+    }
+    public Contract joint(String name, String beneficiary) {
+        return new Contract(create("joint", name, Map.of("beneficiary", beneficiary)));
+    }
+    public Contract invoice(String name, String amount) {
+        return new Contract(create("invoice", name, Map.of("amount", amount)));
+    }
+    public Contract gift(String name, String beneficiary, String amount, String duration) {
+        return new Contract(create("gift", name, Map.of("beneficiary", beneficiary, "amount", amount, "duration", duration)));
+    }
+    public Contract store(String name, String amount, int capacity) {
+        return new Contract(create("store", name, Map.of("amount", amount, "capacity", capacity)));
+    }
+    public Contract roles(String name) {
+        return new Contract(create("roles", name, Map.of()));
+    }
+    public Contract credentials(String name, String duration) {
+        return new Contract(create("credentials", name, Map.of("duration", duration)));
+    }
+    public Contract registry(String name) {
+        return new Contract(create("registry", name, Map.of()));
+    }
     public Money wallet(String name) { return wallet(name, null); }
     public Money wallet(String name, String limit) {
         return new Money(create("wallet", name, new MoneyOptions(null, limit)));

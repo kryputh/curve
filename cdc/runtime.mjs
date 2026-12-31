@@ -1,5 +1,5 @@
 import { native } from "./native.mjs";
-import { extra, bind, constructorArgs } from "./modules.mjs";
+import { products, extra, bind, constructorArgs } from "./modules.mjs";
 import { library } from "./library/index.mjs";
 import { inspect, encode, decode } from "./abi.mjs";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
@@ -21,7 +21,12 @@ export function runtime(mode, chain = connect(mode)) {
   const live = mode === "mainnet";
   const dir = path(process.env.CURVE_HOME || path(homedir(), ".curve"), mode);
   const artifacts = {
-    ...Object.fromEntries(extra.map((k) => [k, k + "/" + k])),
+    ...Object.fromEntries(
+      extra.map((k) => [
+        k,
+        (Object.hasOwn(products, k) ? "products" : k) + "/" + k,
+      ]),
+    ),
     vault: "money/money",
     wallet: "money/money",
     workflow: "flow/flow",
@@ -244,6 +249,12 @@ export function runtime(mode, chain = connect(mode)) {
       await fund(signer);
       if (
         [
+          "budget",
+          "notice",
+          "joint",
+          "invoice",
+          "gift",
+          "store",
           "wallet",
           "vault",
           "treasury",
@@ -379,6 +390,7 @@ export function runtime(mode, chain = connect(mode)) {
       const kind =
         variant?.family ??
         [
+          ...Object.keys(products),
           "passes",
           "poll",
           "workflow",

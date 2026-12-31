@@ -35,7 +35,7 @@ export function parseHTML(html) {
   take(/[ \t\r\n]*/y);
   while (cursor < html.length) {
     const [, kind] = take(
-      /<curve-(wallet|vault|passes|poll|workflow|treasury|ballot|requests|passbook|escrow|vesting|split|crowdfund)/y,
+      /<curve-(wallet|vault|passes|poll|workflow|treasury|ballot|requests|passbook|escrow|vesting|split|crowdfund|budget|notice|joint|invoice|gift|store|roles|credentials|registry)/y,
     );
     const attributes = new Map();
     while (true) {

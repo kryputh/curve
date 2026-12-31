@@ -89,7 +89,7 @@ impl Cdc {
             "passes" => Module::Passes(Passes { client, info }),
             "poll" => Module::Poll(Poll { client, info }),
             "workflow" => Module::Workflow(Workflow { client, info }),
-            "treasury" | "ballot" | "passbook" | "requests" | "escrow" | "vesting" | "crowdfund" | "split" => Module::Contract(Contract { client, info }),
+            "treasury" | "ballot" | "passbook" | "requests" | "escrow" | "vesting" | "crowdfund" | "split" | "budget" | "notice" | "joint" | "invoice" | "gift" | "store" | "roles" | "credentials" | "registry" => Module::Contract(Contract { client, info }),
             _ => {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
@@ -113,6 +113,33 @@ impl Cdc {
         self.request(json!({"op":"create","name":name,"kind":kind,"options":options}))
     }
 
+    pub fn budget(&self, name: &str, amount: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("budget", name, json!({"amount":amount}))? })
+    }
+    pub fn notice(&self, name: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("notice", name, json!({"duration":duration}))? })
+    }
+    pub fn joint(&self, name: &str, beneficiary: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("joint", name, json!({"beneficiary":beneficiary}))? })
+    }
+    pub fn invoice(&self, name: &str, amount: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("invoice", name, json!({"amount":amount}))? })
+    }
+    pub fn gift(&self, name: &str, beneficiary: &str, amount: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("gift", name, json!({"beneficiary":beneficiary, "amount":amount, "duration":duration}))? })
+    }
+    pub fn store(&self, name: &str, amount: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("store", name, json!({"amount":amount, "capacity":capacity}))? })
+    }
+    pub fn roles(&self, name: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("roles", name, json!({}))? })
+    }
+    pub fn credentials(&self, name: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("credentials", name, json!({"duration":duration}))? })
+    }
+    pub fn registry(&self, name: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("registry", name, json!({}))? })
+    }
     pub fn wallet(&self, name: &str, limit: Option<&str>) -> Result<Money> {
         Ok(Money {
             client: *self,

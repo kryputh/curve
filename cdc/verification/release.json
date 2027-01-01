@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "c66e374b3248fefcb66c6a65d4d80fab8786d147",
+  "workflow": "https://github.com/kryputh/curve/actions/runs/53172842838",
+  "verification": "passed",
+  "ledgerTests": {
+    "passed": 192,
+    "failed": 0,
+    "skipped": 0
+  },
+  "bindings": [
+    "Python",
+    "Go",
+    "Java",
+    "Rust"
+  ],
+  "installedPackageCheck": "passed",
+  "publicTestnetEvidence": "testnet.json",
+  "publication": {
+    "package": "@curve/cdc",
+    "version": "0.3.0",
+    "status": "failed",
+    "error": "ENEEDAUTH",
+    "requiredAction": "Configure an authorized npm publishing credential as the repository Actions secret NPM_TOKEN, then rerun the failed publish job."
+  },
+  "coverageNote": "This verification does not establish complete lifecycle coverage for every contract or complete all sectors described in COVERAGE.md."
+}

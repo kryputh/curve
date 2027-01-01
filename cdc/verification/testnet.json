@@ -1,0 +1,10 @@
+{
+  "network": "Stellar Testnet",
+  "contract": "CBTJJB7ARBTMKL5XIATCVPDZZFAI6VURUTE33KLSOTZG67YYM7JEMAWA",
+  "owner": "GA4E3UXJM5MBUTNXHOXRL64MHEFHQZPIJK27UU3D64J4J4VXV4UWXB7Y",
+  "capacity": 3,
+  "remaining": 2,
+  "verifiedAt": "2027-01-01T17:31:39.419Z",
+  "workflow": "https://github.com/kryputh/curve/actions/runs/53173609231",
+  "sourceCommit": "365ead97d45b7e05289bfff98c1e7f5a44259b51"
+}

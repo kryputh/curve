@@ -35,12 +35,10 @@ jobs:
       - name: Launch private Stellar network
         run: |
           docker run -d --name stellar -p 127.0.0.1:8000:8000 stellar/quickstart@sha256:5c69f3a4d6abb224472606afe5e246c0fbd8685d9724f8b08452c8a2b8123690 --local --enable core,rpc
-          for i in {1..90}; do
-            if curl -sf -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' http://127.0.0.1:8000/rpc | grep -q healthy; then exit 0; fi
-            sleep 2
-          done
-          docker logs --tail 60 stellar
-          exit 1
+          node scripts/wait-ledger.mjs
+      - name: Ledger diagnostics
+        if: failure()
+        run: docker logs --tail 150 stellar
       - name: Exercise CDC and bindings
         run: |
           export CURVE_LOCAL=1 CURVE_CDC_BIN="$PWD/cli.mjs"

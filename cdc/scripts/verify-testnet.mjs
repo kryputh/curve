@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+if(process.env.CURVE_LOCAL==='1'||process.env.CURVE_ENABLE_MAINNET==='YES')throw Error('Public Testnet check requires Testnet mode');
+process.env.CURVE_HOME=mkdtempSync(join(tmpdir(),'cdc-public-testnet-'));
+const {default:CDC}=await import('../index.mjs');
+const usage=await CDC.quota('testnet-smoke',{capacity:3,duration:'1 day'});
+const owner=await CDC.account();
+await usage.charge(owner,1);
+assert.equal(await usage.left(owner),2);
+const reopened=await CDC.quota('testnet-smoke',{capacity:3,duration:'1 day'});
+assert.equal(reopened.id,usage.id);
+const report={network:'Stellar Testnet',contract:usage.id,owner,capacity:3,remaining:2,verifiedAt:new Date().toISOString()};
+writeFileSync('testnet-verification.json',JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify(report));

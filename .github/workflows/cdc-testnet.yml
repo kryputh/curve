@@ -19,7 +19,11 @@ jobs:
           cache-dependency-path: cdc/package-lock.json
       - run: npm ci --ignore-scripts
       - name: Deploy and exercise on public Stellar Testnet
-        run: node scripts/verify-testnet.mjs
+        run: |
+          package_dir=$(mktemp -d)
+          npm pack --ignore-scripts --pack-destination "$package_dir"
+          npm install --prefix "$package_dir" --offline --ignore-scripts --no-audit --no-fund "$package_dir"/*.tgz
+          CDC_TESTNET_ENTRY="$package_dir/node_modules/@curve/cdc/index.mjs" node scripts/verify-testnet.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: cdc-testnet-verification

@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 if(process.env.CURVE_LOCAL==='1'||process.env.CURVE_ENABLE_MAINNET==='YES')throw Error('Public Testnet check requires Testnet mode');
 process.env.CURVE_HOME=mkdtempSync(join(tmpdir(),'cdc-public-testnet-'));
-const {default:CDC}=await import('../index.mjs');
+const {default:CDC}=await import(process.env.CDC_TESTNET_ENTRY || '../index.mjs');
 const usage=await CDC.quota('testnet-smoke',{capacity:3,duration:'1 day'});
 const owner=await CDC.account();
 await usage.charge(owner,1);

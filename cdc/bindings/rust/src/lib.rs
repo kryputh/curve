@@ -90,17 +90,23 @@ impl Cdc {
             "poll" => Module::Poll(Poll { client, info }),
             "workflow" => Module::Workflow(Workflow { client, info }),
 // BEGIN CDC open
-            "airdrop"
+            "agenda"
+            | "airdrop"
             | "allowancewallet"
             | "attendance"
             | "auction"
             | "authorship"
             | "batchcredit"
             | "bond"
+            | "bonding"
+            | "bookkeeping"
             | "bookloan"
+            | "bounty"
             | "bundle"
+            | "buyback"
             | "calibration"
             | "capped"
+            | "changeorder"
             | "checkpoint"
             | "circle"
             | "circuit"
@@ -116,41 +122,56 @@ impl Cdc {
             | "directory"
             | "donationbox"
             | "duel"
+            | "dutchsale"
+            | "earnest"
             | "endorsements"
             | "envelope"
             | "equipment"
             | "exam"
             | "feed"
+            | "finding"
             | "follows"
             | "forum"
             | "forwarding"
             | "fusion"
             | "goalvault"
             | "gradebook"
+            | "groupbuy"
+            | "groupentry"
             | "guardian"
             | "guestbook"
             | "handover"
             | "heartbeat"
+            | "helpdesk"
             | "inheritance"
             | "inspection"
+            | "inspectionpay"
             | "installment"
             | "journal"
             | "leaderboard"
             | "lease"
             | "leavebank"
+            | "legalhold"
+            | "limitbook"
             | "loyalty"
             | "maintenance"
+            | "mandate"
             | "manifest"
             | "matched"
+            | "mediation"
             | "mentorship"
             | "metered"
             | "mileage"
+            | "milestones"
             | "moderation"
             | "motion"
+            | "netting"
             | "newsroom"
             | "officehours"
             | "payroll"
             | "petition"
+            | "plusone"
+            | "preorder"
             | "prerequisite"
             | "procurement"
             | "production"
@@ -162,32 +183,50 @@ impl Cdc {
             | "rebate"
             | "recall"
             | "receipt"
+            | "recording"
+            | "recusal"
             | "redemption"
             | "referendum"
+            | "reimbursement"
             | "rental"
             | "reservation"
             | "reservevault"
             | "rewardpool"
+            | "roomplan"
             | "rota"
+            | "roundup"
             | "routing"
             | "royalty"
             | "safelist"
+            | "salary"
+            | "savingsclub"
             | "scholarship"
+            | "seasonpass"
+            | "seating"
             | "shifts"
             | "shipment"
             | "showcase"
+            | "sinkingfund"
+            | "speakerqueue"
+            | "sponsorship"
+            | "stagecue"
             | "stamina"
             | "stockroom"
             | "subscription"
             | "sweep"
             | "syllabus"
+            | "timebank"
+            | "timedgate"
             | "timesheet"
             | "tipping"
             | "vaultshares"
             | "veto"
             | "voucherbook"
             | "waitlist"
-            | "warranty" => Module::Contract(Contract { client, info }),
+            | "warranty"
+            | "witness"
+            | "workshop"
+            | "wristband" => Module::Contract(Contract { client, info }),
 // END CDC open
             "treasury" | "ballot" | "passbook" | "requests" | "escrow" | "vesting" | "crowdfund" | "split" | "budget" | "notice" | "joint" | "invoice" | "gift" | "store" | "roles" | "credentials" | "registry" => Module::Contract(Contract { client, info }),
             _ => {
@@ -214,6 +253,9 @@ impl Cdc {
     }
 
 // BEGIN CDC constructors
+    pub fn agenda(&self, name: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("agenda", name, json!({"capacity": capacity}))? })
+    }
     pub fn airdrop(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("airdrop", name, json!({"capacity": capacity, "duration": duration}))? })
     }
@@ -235,17 +277,32 @@ impl Cdc {
     pub fn bond(&self, name: &str, seller: &str, beneficiary: &str, amount: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("bond", name, json!({"seller": seller, "beneficiary": beneficiary, "amount": amount, "duration": duration}))? })
     }
+    pub fn bonding(&self, name: &str, amount: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("bonding", name, json!({"amount": amount, "capacity": capacity}))? })
+    }
+    pub fn bookkeeping(&self, name: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("bookkeeping", name, json!({"capacity": capacity}))? })
+    }
     pub fn bookloan(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("bookloan", name, json!({"capacity": capacity, "duration": duration}))? })
     }
+    pub fn bounty(&self, name: &str, amount: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("bounty", name, json!({"amount": amount, "duration": duration}))? })
+    }
     pub fn bundle(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("bundle", name, json!({"capacity": capacity}))? })
+    }
+    pub fn buyback(&self, name: &str, amount: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("buyback", name, json!({"amount": amount}))? })
     }
     pub fn calibration(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("calibration", name, json!({"capacity": capacity, "duration": duration}))? })
     }
     pub fn capped(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("capped", name, json!({"capacity": capacity}))? })
+    }
+    pub fn changeorder(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("changeorder", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
     }
     pub fn checkpoint(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("checkpoint", name, json!({"capacity": capacity}))? })
@@ -292,6 +349,12 @@ impl Cdc {
     pub fn duel(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("duel", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
     }
+    pub fn dutchsale(&self, name: &str, goal: &str, amount: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("dutchsale", name, json!({"goal": goal, "amount": amount, "duration": duration}))? })
+    }
+    pub fn earnest(&self, name: &str, seller: &str, amount: &str, goal: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("earnest", name, json!({"seller": seller, "amount": amount, "goal": goal, "duration": duration}))? })
+    }
     pub fn endorsements(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("endorsements", name, json!({"capacity": capacity}))? })
     }
@@ -306,6 +369,9 @@ impl Cdc {
     }
     pub fn feed(&self, name: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("feed", name, json!({"duration": duration}))? })
+    }
+    pub fn finding(&self, name: &str, beneficiary: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("finding", name, json!({"beneficiary": beneficiary}))? })
     }
     pub fn follows(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("follows", name, json!({}))? })
@@ -325,6 +391,12 @@ impl Cdc {
     pub fn gradebook(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("gradebook", name, json!({"capacity": capacity}))? })
     }
+    pub fn groupbuy(&self, name: &str, amount: &str, capacity: u32, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("groupbuy", name, json!({"amount": amount, "capacity": capacity, "duration": duration}))? })
+    }
+    pub fn groupentry(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("groupentry", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
+    }
     pub fn guardian(&self, name: &str, beneficiary: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("guardian", name, json!({"beneficiary": beneficiary, "duration": duration}))? })
     }
@@ -337,11 +409,17 @@ impl Cdc {
     pub fn heartbeat(&self, name: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("heartbeat", name, json!({"duration": duration}))? })
     }
+    pub fn helpdesk(&self, name: &str, beneficiary: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("helpdesk", name, json!({"beneficiary": beneficiary, "duration": duration}))? })
+    }
     pub fn inheritance(&self, name: &str, beneficiary: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("inheritance", name, json!({"beneficiary": beneficiary, "duration": duration}))? })
     }
     pub fn inspection(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("inspection", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
+    }
+    pub fn inspectionpay(&self, name: &str, seller: &str, amount: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("inspectionpay", name, json!({"seller": seller, "amount": amount, "duration": duration}))? })
     }
     pub fn installment(&self, name: &str, beneficiary: &str, amount: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("installment", name, json!({"beneficiary": beneficiary, "amount": amount, "capacity": capacity, "duration": duration}))? })
@@ -358,17 +436,29 @@ impl Cdc {
     pub fn leavebank(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("leavebank", name, json!({}))? })
     }
+    pub fn legalhold(&self, name: &str, beneficiary: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("legalhold", name, json!({"beneficiary": beneficiary}))? })
+    }
+    pub fn limitbook(&self, name: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("limitbook", name, json!({"capacity": capacity}))? })
+    }
     pub fn loyalty(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("loyalty", name, json!({"capacity": capacity}))? })
     }
     pub fn maintenance(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("maintenance", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
     }
+    pub fn mandate(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("mandate", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
+    }
     pub fn manifest(&self, name: &str, beneficiary: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("manifest", name, json!({"beneficiary": beneficiary}))? })
     }
     pub fn matched(&self, name: &str, beneficiary: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("matched", name, json!({"beneficiary": beneficiary, "duration": duration}))? })
+    }
+    pub fn mediation(&self, name: &str, seller: &str, beneficiary: &str, amount: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("mediation", name, json!({"seller": seller, "beneficiary": beneficiary, "amount": amount, "duration": duration}))? })
     }
     pub fn mentorship(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("mentorship", name, json!({"capacity": capacity}))? })
@@ -379,11 +469,17 @@ impl Cdc {
     pub fn mileage(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("mileage", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
     }
+    pub fn milestones(&self, name: &str, seller: &str, amount: &str, capacity: u32, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("milestones", name, json!({"seller": seller, "amount": amount, "capacity": capacity, "duration": duration}))? })
+    }
     pub fn moderation(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("moderation", name, json!({"capacity": capacity}))? })
     }
     pub fn motion(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("motion", name, json!({}))? })
+    }
+    pub fn netting(&self, name: &str, beneficiary: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("netting", name, json!({"beneficiary": beneficiary, "duration": duration}))? })
     }
     pub fn newsroom(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("newsroom", name, json!({}))? })
@@ -396,6 +492,12 @@ impl Cdc {
     }
     pub fn petition(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("petition", name, json!({"capacity": capacity}))? })
+    }
+    pub fn plusone(&self, name: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("plusone", name, json!({}))? })
+    }
+    pub fn preorder(&self, name: &str, amount: &str, capacity: u32, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("preorder", name, json!({"amount": amount, "capacity": capacity, "duration": duration}))? })
     }
     pub fn prerequisite(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("prerequisite", name, json!({}))? })
@@ -430,11 +532,20 @@ impl Cdc {
     pub fn receipt(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("receipt", name, json!({"capacity": capacity}))? })
     }
+    pub fn recording(&self, name: &str, beneficiary: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("recording", name, json!({"beneficiary": beneficiary}))? })
+    }
+    pub fn recusal(&self, name: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("recusal", name, json!({}))? })
+    }
     pub fn redemption(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("redemption", name, json!({}))? })
     }
     pub fn referendum(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("referendum", name, json!({"capacity": capacity, "duration": duration}))? })
+    }
+    pub fn reimbursement(&self, name: &str, beneficiary: &str, amount: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("reimbursement", name, json!({"beneficiary": beneficiary, "amount": amount}))? })
     }
     pub fn rental(&self, name: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("rental", name, json!({"duration": duration}))? })
@@ -448,8 +559,14 @@ impl Cdc {
     pub fn rewardpool(&self, name: &str, amount: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("rewardpool", name, json!({"amount": amount, "duration": duration}))? })
     }
+    pub fn roomplan(&self, name: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("roomplan", name, json!({"capacity": capacity}))? })
+    }
     pub fn rota(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("rota", name, json!({"capacity": capacity}))? })
+    }
+    pub fn roundup(&self, name: &str, amount: &str, beneficiary: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("roundup", name, json!({"amount": amount, "beneficiary": beneficiary}))? })
     }
     pub fn routing(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("routing", name, json!({"capacity": capacity}))? })
@@ -460,8 +577,20 @@ impl Cdc {
     pub fn safelist(&self, name: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("safelist", name, json!({"duration": duration}))? })
     }
+    pub fn salary(&self, name: &str, beneficiary: &str, amount: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("salary", name, json!({"beneficiary": beneficiary, "amount": amount, "duration": duration}))? })
+    }
+    pub fn savingsclub(&self, name: &str, beneficiary: &str, amount: &str, capacity: u32, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("savingsclub", name, json!({"beneficiary": beneficiary, "amount": amount, "capacity": capacity, "duration": duration}))? })
+    }
     pub fn scholarship(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("scholarship", name, json!({"capacity": capacity, "duration": duration}))? })
+    }
+    pub fn seasonpass(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("seasonpass", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
+    }
+    pub fn seating(&self, name: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("seating", name, json!({"capacity": capacity}))? })
     }
     pub fn shifts(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("shifts", name, json!({"capacity": capacity}))? })
@@ -471,6 +600,18 @@ impl Cdc {
     }
     pub fn showcase(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("showcase", name, json!({"capacity": capacity}))? })
+    }
+    pub fn sinkingfund(&self, name: &str, beneficiary: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("sinkingfund", name, json!({"beneficiary": beneficiary}))? })
+    }
+    pub fn speakerqueue(&self, name: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("speakerqueue", name, json!({"capacity": capacity}))? })
+    }
+    pub fn sponsorship(&self, name: &str, seller: &str, beneficiary: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("sponsorship", name, json!({"seller": seller, "beneficiary": beneficiary, "duration": duration}))? })
+    }
+    pub fn stagecue(&self, name: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("stagecue", name, json!({}))? })
     }
     pub fn stamina(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("stamina", name, json!({"capacity": capacity, "duration": duration}))? })
@@ -486,6 +627,12 @@ impl Cdc {
     }
     pub fn syllabus(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("syllabus", name, json!({"capacity": capacity}))? })
+    }
+    pub fn timebank(&self, name: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("timebank", name, json!({"duration": duration}))? })
+    }
+    pub fn timedgate(&self, name: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("timedgate", name, json!({"duration": duration}))? })
     }
     pub fn timesheet(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("timesheet", name, json!({}))? })
@@ -507,6 +654,15 @@ impl Cdc {
     }
     pub fn warranty(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("warranty", name, json!({"capacity": capacity, "duration": duration}))? })
+    }
+    pub fn witness(&self, name: &str, beneficiary: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("witness", name, json!({"beneficiary": beneficiary}))? })
+    }
+    pub fn workshop(&self, name: &str, capacity: u32, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("workshop", name, json!({"capacity": capacity, "duration": duration}))? })
+    }
+    pub fn wristband(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
+        Ok(Contract { client: *self, info: self.create("wristband", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })
     }
 // END CDC constructors
     pub fn budget(&self, name: &str, amount: &str) -> Result<Contract> {

@@ -87,6 +87,9 @@ class Client:
         return Instance(**self._request("promote", name=name))
 
 # BEGIN CDC constructors
+    def agenda(self, name: str, capacity: int) -> Instance:
+        return self._create("agenda", name, capacity=capacity)
+
     def airdrop(self, name: str, capacity: int, duration: str) -> Instance:
         return self._create("airdrop", name, capacity=capacity, duration=duration)
 
@@ -108,17 +111,32 @@ class Client:
     def bond(self, name: str, seller: str, beneficiary: str, amount: str, duration: str) -> Instance:
         return self._create("bond", name, seller=seller, beneficiary=beneficiary, amount=amount, duration=duration)
 
+    def bonding(self, name: str, amount: str, capacity: int) -> Instance:
+        return self._create("bonding", name, amount=amount, capacity=capacity)
+
+    def bookkeeping(self, name: str, capacity: int) -> Instance:
+        return self._create("bookkeeping", name, capacity=capacity)
+
     def bookloan(self, name: str, capacity: int, duration: str) -> Instance:
         return self._create("bookloan", name, capacity=capacity, duration=duration)
 
+    def bounty(self, name: str, amount: str, duration: str) -> Instance:
+        return self._create("bounty", name, amount=amount, duration=duration)
+
     def bundle(self, name: str, capacity: int) -> Instance:
         return self._create("bundle", name, capacity=capacity)
+
+    def buyback(self, name: str, amount: str) -> Instance:
+        return self._create("buyback", name, amount=amount)
 
     def calibration(self, name: str, capacity: int, duration: str) -> Instance:
         return self._create("calibration", name, capacity=capacity, duration=duration)
 
     def capped(self, name: str, capacity: int) -> Instance:
         return self._create("capped", name, capacity=capacity)
+
+    def changeorder(self, name: str, beneficiary: str, capacity: int) -> Instance:
+        return self._create("changeorder", name, beneficiary=beneficiary, capacity=capacity)
 
     def checkpoint(self, name: str, capacity: int) -> Instance:
         return self._create("checkpoint", name, capacity=capacity)
@@ -165,6 +183,12 @@ class Client:
     def duel(self, name: str, beneficiary: str, capacity: int) -> Instance:
         return self._create("duel", name, beneficiary=beneficiary, capacity=capacity)
 
+    def dutchsale(self, name: str, goal: str, amount: str, duration: str) -> Instance:
+        return self._create("dutchsale", name, goal=goal, amount=amount, duration=duration)
+
+    def earnest(self, name: str, seller: str, amount: str, goal: str, duration: str) -> Instance:
+        return self._create("earnest", name, seller=seller, amount=amount, goal=goal, duration=duration)
+
     def endorsements(self, name: str, capacity: int) -> Instance:
         return self._create("endorsements", name, capacity=capacity)
 
@@ -179,6 +203,9 @@ class Client:
 
     def feed(self, name: str, duration: str) -> Instance:
         return self._create("feed", name, duration=duration)
+
+    def finding(self, name: str, beneficiary: str) -> Instance:
+        return self._create("finding", name, beneficiary=beneficiary)
 
     def follows(self, name: str) -> Instance:
         return self._create("follows", name)
@@ -198,6 +225,12 @@ class Client:
     def gradebook(self, name: str, capacity: int) -> Instance:
         return self._create("gradebook", name, capacity=capacity)
 
+    def groupbuy(self, name: str, amount: str, capacity: int, duration: str) -> Instance:
+        return self._create("groupbuy", name, amount=amount, capacity=capacity, duration=duration)
+
+    def groupentry(self, name: str, beneficiary: str, capacity: int) -> Instance:
+        return self._create("groupentry", name, beneficiary=beneficiary, capacity=capacity)
+
     def guardian(self, name: str, beneficiary: str, duration: str) -> Instance:
         return self._create("guardian", name, beneficiary=beneficiary, duration=duration)
 
@@ -210,11 +243,17 @@ class Client:
     def heartbeat(self, name: str, duration: str) -> Instance:
         return self._create("heartbeat", name, duration=duration)
 
+    def helpdesk(self, name: str, beneficiary: str, duration: str) -> Instance:
+        return self._create("helpdesk", name, beneficiary=beneficiary, duration=duration)
+
     def inheritance(self, name: str, beneficiary: str, duration: str) -> Instance:
         return self._create("inheritance", name, beneficiary=beneficiary, duration=duration)
 
     def inspection(self, name: str, beneficiary: str, capacity: int) -> Instance:
         return self._create("inspection", name, beneficiary=beneficiary, capacity=capacity)
+
+    def inspectionpay(self, name: str, seller: str, amount: str, duration: str) -> Instance:
+        return self._create("inspectionpay", name, seller=seller, amount=amount, duration=duration)
 
     def installment(self, name: str, beneficiary: str, amount: str, capacity: int, duration: str) -> Instance:
         return self._create("installment", name, beneficiary=beneficiary, amount=amount, capacity=capacity, duration=duration)
@@ -231,17 +270,29 @@ class Client:
     def leavebank(self, name: str) -> Instance:
         return self._create("leavebank", name)
 
+    def legalhold(self, name: str, beneficiary: str) -> Instance:
+        return self._create("legalhold", name, beneficiary=beneficiary)
+
+    def limitbook(self, name: str, capacity: int) -> Instance:
+        return self._create("limitbook", name, capacity=capacity)
+
     def loyalty(self, name: str, capacity: int) -> Instance:
         return self._create("loyalty", name, capacity=capacity)
 
     def maintenance(self, name: str, beneficiary: str, capacity: int) -> Instance:
         return self._create("maintenance", name, beneficiary=beneficiary, capacity=capacity)
 
+    def mandate(self, name: str, beneficiary: str, capacity: int) -> Instance:
+        return self._create("mandate", name, beneficiary=beneficiary, capacity=capacity)
+
     def manifest(self, name: str, beneficiary: str) -> Instance:
         return self._create("manifest", name, beneficiary=beneficiary)
 
     def matched(self, name: str, beneficiary: str, duration: str) -> Instance:
         return self._create("matched", name, beneficiary=beneficiary, duration=duration)
+
+    def mediation(self, name: str, seller: str, beneficiary: str, amount: str, duration: str) -> Instance:
+        return self._create("mediation", name, seller=seller, beneficiary=beneficiary, amount=amount, duration=duration)
 
     def mentorship(self, name: str, capacity: int) -> Instance:
         return self._create("mentorship", name, capacity=capacity)
@@ -252,11 +303,17 @@ class Client:
     def mileage(self, name: str, beneficiary: str, capacity: int) -> Instance:
         return self._create("mileage", name, beneficiary=beneficiary, capacity=capacity)
 
+    def milestones(self, name: str, seller: str, amount: str, capacity: int, duration: str) -> Instance:
+        return self._create("milestones", name, seller=seller, amount=amount, capacity=capacity, duration=duration)
+
     def moderation(self, name: str, capacity: int) -> Instance:
         return self._create("moderation", name, capacity=capacity)
 
     def motion(self, name: str) -> Instance:
         return self._create("motion", name)
+
+    def netting(self, name: str, beneficiary: str, duration: str) -> Instance:
+        return self._create("netting", name, beneficiary=beneficiary, duration=duration)
 
     def newsroom(self, name: str) -> Instance:
         return self._create("newsroom", name)
@@ -269,6 +326,12 @@ class Client:
 
     def petition(self, name: str, capacity: int) -> Instance:
         return self._create("petition", name, capacity=capacity)
+
+    def plusone(self, name: str) -> Instance:
+        return self._create("plusone", name)
+
+    def preorder(self, name: str, amount: str, capacity: int, duration: str) -> Instance:
+        return self._create("preorder", name, amount=amount, capacity=capacity, duration=duration)
 
     def prerequisite(self, name: str) -> Instance:
         return self._create("prerequisite", name)
@@ -303,11 +366,20 @@ class Client:
     def receipt(self, name: str, capacity: int) -> Instance:
         return self._create("receipt", name, capacity=capacity)
 
+    def recording(self, name: str, beneficiary: str) -> Instance:
+        return self._create("recording", name, beneficiary=beneficiary)
+
+    def recusal(self, name: str) -> Instance:
+        return self._create("recusal", name)
+
     def redemption(self, name: str) -> Instance:
         return self._create("redemption", name)
 
     def referendum(self, name: str, capacity: int, duration: str) -> Instance:
         return self._create("referendum", name, capacity=capacity, duration=duration)
+
+    def reimbursement(self, name: str, beneficiary: str, amount: str) -> Instance:
+        return self._create("reimbursement", name, beneficiary=beneficiary, amount=amount)
 
     def rental(self, name: str, duration: str) -> Instance:
         return self._create("rental", name, duration=duration)
@@ -321,8 +393,14 @@ class Client:
     def rewardpool(self, name: str, amount: str, duration: str) -> Instance:
         return self._create("rewardpool", name, amount=amount, duration=duration)
 
+    def roomplan(self, name: str, capacity: int) -> Instance:
+        return self._create("roomplan", name, capacity=capacity)
+
     def rota(self, name: str, capacity: int) -> Instance:
         return self._create("rota", name, capacity=capacity)
+
+    def roundup(self, name: str, amount: str, beneficiary: str) -> Instance:
+        return self._create("roundup", name, amount=amount, beneficiary=beneficiary)
 
     def routing(self, name: str, capacity: int) -> Instance:
         return self._create("routing", name, capacity=capacity)
@@ -333,8 +411,20 @@ class Client:
     def safelist(self, name: str, duration: str) -> Instance:
         return self._create("safelist", name, duration=duration)
 
+    def salary(self, name: str, beneficiary: str, amount: str, duration: str) -> Instance:
+        return self._create("salary", name, beneficiary=beneficiary, amount=amount, duration=duration)
+
+    def savingsclub(self, name: str, beneficiary: str, amount: str, capacity: int, duration: str) -> Instance:
+        return self._create("savingsclub", name, beneficiary=beneficiary, amount=amount, capacity=capacity, duration=duration)
+
     def scholarship(self, name: str, capacity: int, duration: str) -> Instance:
         return self._create("scholarship", name, capacity=capacity, duration=duration)
+
+    def seasonpass(self, name: str, beneficiary: str, capacity: int) -> Instance:
+        return self._create("seasonpass", name, beneficiary=beneficiary, capacity=capacity)
+
+    def seating(self, name: str, capacity: int) -> Instance:
+        return self._create("seating", name, capacity=capacity)
 
     def shifts(self, name: str, capacity: int) -> Instance:
         return self._create("shifts", name, capacity=capacity)
@@ -344,6 +434,18 @@ class Client:
 
     def showcase(self, name: str, capacity: int) -> Instance:
         return self._create("showcase", name, capacity=capacity)
+
+    def sinkingfund(self, name: str, beneficiary: str) -> Instance:
+        return self._create("sinkingfund", name, beneficiary=beneficiary)
+
+    def speakerqueue(self, name: str, capacity: int) -> Instance:
+        return self._create("speakerqueue", name, capacity=capacity)
+
+    def sponsorship(self, name: str, seller: str, beneficiary: str, duration: str) -> Instance:
+        return self._create("sponsorship", name, seller=seller, beneficiary=beneficiary, duration=duration)
+
+    def stagecue(self, name: str) -> Instance:
+        return self._create("stagecue", name)
 
     def stamina(self, name: str, capacity: int, duration: str) -> Instance:
         return self._create("stamina", name, capacity=capacity, duration=duration)
@@ -359,6 +461,12 @@ class Client:
 
     def syllabus(self, name: str, capacity: int) -> Instance:
         return self._create("syllabus", name, capacity=capacity)
+
+    def timebank(self, name: str, duration: str) -> Instance:
+        return self._create("timebank", name, duration=duration)
+
+    def timedgate(self, name: str, duration: str) -> Instance:
+        return self._create("timedgate", name, duration=duration)
 
     def timesheet(self, name: str) -> Instance:
         return self._create("timesheet", name)
@@ -380,6 +488,15 @@ class Client:
 
     def warranty(self, name: str, capacity: int, duration: str) -> Instance:
         return self._create("warranty", name, capacity=capacity, duration=duration)
+
+    def witness(self, name: str, beneficiary: str) -> Instance:
+        return self._create("witness", name, beneficiary=beneficiary)
+
+    def workshop(self, name: str, capacity: int, duration: str) -> Instance:
+        return self._create("workshop", name, capacity=capacity, duration=duration)
+
+    def wristband(self, name: str, beneficiary: str, capacity: int) -> Instance:
+        return self._create("wristband", name, beneficiary=beneficiary, capacity=capacity)
 # END CDC constructors
     def budget(self, name: str, amount: str) -> Instance:
         return self._create("budget", name, amount=amount)

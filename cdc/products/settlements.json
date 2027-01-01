@@ -1,0 +1,167 @@
+{
+  "reimbursement": {
+    "section": "finance",
+    "description": "The employee files numbered claims below a per-claim cap. An employer approval pays the employee atomically. Rejected or settled identifiers cannot be reused.",
+    "reads": [
+      "balance",
+      "status",
+      "cost"
+    ],
+    "actors": {}
+  },
+  "salary": {
+    "section": "finance",
+    "description": "An employer prepays a linear salary stream. Cancellation refunds unearned wages while leaving accrued wages available to the employee.",
+    "reads": [
+      "balance",
+      "earned",
+      "available",
+      "paid",
+      "stopped"
+    ],
+    "actors": {}
+  },
+  "savingsclub": {
+    "section": "finance",
+    "description": "The owner admits members. Equal stakes are released to the chosen beneficiary only after all seats fill and every member votes yes. Otherwise each member can recover their stake at expiry.",
+    "reads": [
+      "balance",
+      "members",
+      "approvals",
+      "expires",
+      "released"
+    ],
+    "actors": {
+      "join": "user",
+      "approve": "user",
+      "refund": "user"
+    }
+  },
+  "groupbuy": {
+    "section": "finance",
+    "description": "Customers reserve a fixed-price unit each. The merchant receives the pool immediately at full capacity. An incomplete order can be refunded at expiry. Delivery remains external.",
+    "reads": [
+      "balance",
+      "quantity",
+      "expires",
+      "complete",
+      "reserved"
+    ],
+    "actors": {
+      "reserve": "buyer",
+      "refund": "buyer"
+    }
+  },
+  "timebank": {
+    "section": "finance",
+    "description": "Every deposit receives an independent maturity and receipt number. The receipt owner can assign a pending deposit to a new recipient or redeem it at maturity.",
+    "reads": [
+      "balance",
+      "holder",
+      "value",
+      "maturity"
+    ],
+    "actors": {
+      "open": "from"
+    }
+  },
+  "inspectionpay": {
+    "section": "finance",
+    "description": "A buyer prepays a seller for an inspection period. The buyer can return the payment during that window. Approval or expiry pays the seller.",
+    "reads": [
+      "balance",
+      "deadline",
+      "closed"
+    ],
+    "actors": {}
+  },
+  "mediation": {
+    "section": "finance",
+    "description": "Buyer and seller can settle by release or refund. Either may escalate to the named beneficiary as mediator before expiry. An unresolved case refunds the buyer at expiry.",
+    "reads": [
+      "balance",
+      "deadline",
+      "disputed",
+      "closed"
+    ],
+    "actors": {
+      "escalate": "party"
+    }
+  },
+  "milestones": {
+    "section": "finance",
+    "description": "A client locks equal payments for several milestones. The contractor submits each in sequence. The client may accept, reject for rework or refund unfinished work at expiry.",
+    "reads": [
+      "balance",
+      "approved",
+      "pending",
+      "expires",
+      "closed"
+    ],
+    "actors": {}
+  },
+  "dutchsale": {
+    "section": "finance",
+    "description": "One sale record is awarded to the first buyer accepting a falling price. The price descends from goal to amount over duration and remains at the floor.",
+    "reads": [
+      "balance",
+      "price",
+      "sold",
+      "buyer"
+    ],
+    "actors": {
+      "buy": "buyer"
+    }
+  },
+  "earnest": {
+    "section": "finance",
+    "description": "A buyer reserves with a deposit of amount. Paying the remainder of goal closes the sale. The merchant may cancel and refund, otherwise a missed deadline forfeits the deposit.",
+    "reads": [
+      "balance",
+      "deadline",
+      "status"
+    ],
+    "actors": {}
+  },
+  "bounty": {
+    "section": "finance",
+    "description": "The sponsor funds one reward. Entrants submit one unique public reference per address. The sponsor selects a winner before the deadline or reclaims the reward afterward.",
+    "reads": [
+      "balance",
+      "deadline",
+      "closed",
+      "entry",
+      "winner"
+    ],
+    "actors": {
+      "submit": "user"
+    }
+  },
+  "sponsorship": {
+    "section": "finance",
+    "description": "A sponsor funds a service allowance. Only the beneficiary can authorize numbered payments to the specified provider. Unspent credit returns to the sponsor after expiry.",
+    "reads": [
+      "balance",
+      "expires",
+      "payment"
+    ],
+    "actors": {}
+  },
+  "netting": {
+    "section": "finance",
+    "description": "Two parties record reciprocal liabilities against prepaid collateral. At expiry each withdraws its unused collateral plus its counterparty’s obligations.",
+    "reads": [
+      "balance",
+      "expires",
+      "collateral",
+      "committed",
+      "due",
+      "withdrawn"
+    ],
+    "actors": {
+      "post": "user",
+      "commit": "user",
+      "settle": "user"
+    }
+  }
+}

@@ -3,6 +3,10 @@ package cdc
 
 import "context"
 
+func (c Client) Agenda(ctx context.Context, name string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "agenda", name, map[string]any{"capacity": capacity})
+}
+
 func (c Client) Airdrop(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
 	return c.Create(ctx, "airdrop", name, map[string]any{"capacity": capacity, "duration": duration})
 }
@@ -31,12 +35,28 @@ func (c Client) Bond(ctx context.Context, name string, seller string, beneficiar
 	return c.Create(ctx, "bond", name, map[string]any{"seller": seller, "beneficiary": beneficiary, "amount": amount, "duration": duration})
 }
 
+func (c Client) Bonding(ctx context.Context, name string, amount string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "bonding", name, map[string]any{"amount": amount, "capacity": capacity})
+}
+
+func (c Client) Bookkeeping(ctx context.Context, name string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "bookkeeping", name, map[string]any{"capacity": capacity})
+}
+
 func (c Client) Bookloan(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
 	return c.Create(ctx, "bookloan", name, map[string]any{"capacity": capacity, "duration": duration})
 }
 
+func (c Client) Bounty(ctx context.Context, name string, amount string, duration string) (Instance, error) {
+	return c.Create(ctx, "bounty", name, map[string]any{"amount": amount, "duration": duration})
+}
+
 func (c Client) Bundle(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "bundle", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Buyback(ctx context.Context, name string, amount string) (Instance, error) {
+	return c.Create(ctx, "buyback", name, map[string]any{"amount": amount})
 }
 
 func (c Client) Calibration(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
@@ -45,6 +65,10 @@ func (c Client) Calibration(ctx context.Context, name string, capacity uint32, d
 
 func (c Client) Capped(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "capped", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Changeorder(ctx context.Context, name string, beneficiary string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "changeorder", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
 }
 
 func (c Client) Checkpoint(ctx context.Context, name string, capacity uint32) (Instance, error) {
@@ -107,6 +131,14 @@ func (c Client) Duel(ctx context.Context, name string, beneficiary string, capac
 	return c.Create(ctx, "duel", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
 }
 
+func (c Client) Dutchsale(ctx context.Context, name string, goal string, amount string, duration string) (Instance, error) {
+	return c.Create(ctx, "dutchsale", name, map[string]any{"goal": goal, "amount": amount, "duration": duration})
+}
+
+func (c Client) Earnest(ctx context.Context, name string, seller string, amount string, goal string, duration string) (Instance, error) {
+	return c.Create(ctx, "earnest", name, map[string]any{"seller": seller, "amount": amount, "goal": goal, "duration": duration})
+}
+
 func (c Client) Endorsements(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "endorsements", name, map[string]any{"capacity": capacity})
 }
@@ -125,6 +157,10 @@ func (c Client) Exam(ctx context.Context, name string, duration string) (Instanc
 
 func (c Client) Feed(ctx context.Context, name string, duration string) (Instance, error) {
 	return c.Create(ctx, "feed", name, map[string]any{"duration": duration})
+}
+
+func (c Client) Finding(ctx context.Context, name string, beneficiary string) (Instance, error) {
+	return c.Create(ctx, "finding", name, map[string]any{"beneficiary": beneficiary})
 }
 
 func (c Client) Follows(ctx context.Context, name string) (Instance, error) {
@@ -151,6 +187,14 @@ func (c Client) Gradebook(ctx context.Context, name string, capacity uint32) (In
 	return c.Create(ctx, "gradebook", name, map[string]any{"capacity": capacity})
 }
 
+func (c Client) Groupbuy(ctx context.Context, name string, amount string, capacity uint32, duration string) (Instance, error) {
+	return c.Create(ctx, "groupbuy", name, map[string]any{"amount": amount, "capacity": capacity, "duration": duration})
+}
+
+func (c Client) Groupentry(ctx context.Context, name string, beneficiary string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "groupentry", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
+}
+
 func (c Client) Guardian(ctx context.Context, name string, beneficiary string, duration string) (Instance, error) {
 	return c.Create(ctx, "guardian", name, map[string]any{"beneficiary": beneficiary, "duration": duration})
 }
@@ -167,12 +211,20 @@ func (c Client) Heartbeat(ctx context.Context, name string, duration string) (In
 	return c.Create(ctx, "heartbeat", name, map[string]any{"duration": duration})
 }
 
+func (c Client) Helpdesk(ctx context.Context, name string, beneficiary string, duration string) (Instance, error) {
+	return c.Create(ctx, "helpdesk", name, map[string]any{"beneficiary": beneficiary, "duration": duration})
+}
+
 func (c Client) Inheritance(ctx context.Context, name string, beneficiary string, duration string) (Instance, error) {
 	return c.Create(ctx, "inheritance", name, map[string]any{"beneficiary": beneficiary, "duration": duration})
 }
 
 func (c Client) Inspection(ctx context.Context, name string, beneficiary string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "inspection", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
+}
+
+func (c Client) Inspectionpay(ctx context.Context, name string, seller string, amount string, duration string) (Instance, error) {
+	return c.Create(ctx, "inspectionpay", name, map[string]any{"seller": seller, "amount": amount, "duration": duration})
 }
 
 func (c Client) Installment(ctx context.Context, name string, beneficiary string, amount string, capacity uint32, duration string) (Instance, error) {
@@ -195,6 +247,14 @@ func (c Client) Leavebank(ctx context.Context, name string) (Instance, error) {
 	return c.Create(ctx, "leavebank", name, map[string]any{})
 }
 
+func (c Client) Legalhold(ctx context.Context, name string, beneficiary string) (Instance, error) {
+	return c.Create(ctx, "legalhold", name, map[string]any{"beneficiary": beneficiary})
+}
+
+func (c Client) Limitbook(ctx context.Context, name string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "limitbook", name, map[string]any{"capacity": capacity})
+}
+
 func (c Client) Loyalty(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "loyalty", name, map[string]any{"capacity": capacity})
 }
@@ -203,12 +263,20 @@ func (c Client) Maintenance(ctx context.Context, name string, beneficiary string
 	return c.Create(ctx, "maintenance", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
 }
 
+func (c Client) Mandate(ctx context.Context, name string, beneficiary string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "mandate", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
+}
+
 func (c Client) Manifest(ctx context.Context, name string, beneficiary string) (Instance, error) {
 	return c.Create(ctx, "manifest", name, map[string]any{"beneficiary": beneficiary})
 }
 
 func (c Client) Matched(ctx context.Context, name string, beneficiary string, duration string) (Instance, error) {
 	return c.Create(ctx, "matched", name, map[string]any{"beneficiary": beneficiary, "duration": duration})
+}
+
+func (c Client) Mediation(ctx context.Context, name string, seller string, beneficiary string, amount string, duration string) (Instance, error) {
+	return c.Create(ctx, "mediation", name, map[string]any{"seller": seller, "beneficiary": beneficiary, "amount": amount, "duration": duration})
 }
 
 func (c Client) Mentorship(ctx context.Context, name string, capacity uint32) (Instance, error) {
@@ -223,12 +291,20 @@ func (c Client) Mileage(ctx context.Context, name string, beneficiary string, ca
 	return c.Create(ctx, "mileage", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
 }
 
+func (c Client) Milestones(ctx context.Context, name string, seller string, amount string, capacity uint32, duration string) (Instance, error) {
+	return c.Create(ctx, "milestones", name, map[string]any{"seller": seller, "amount": amount, "capacity": capacity, "duration": duration})
+}
+
 func (c Client) Moderation(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "moderation", name, map[string]any{"capacity": capacity})
 }
 
 func (c Client) Motion(ctx context.Context, name string) (Instance, error) {
 	return c.Create(ctx, "motion", name, map[string]any{})
+}
+
+func (c Client) Netting(ctx context.Context, name string, beneficiary string, duration string) (Instance, error) {
+	return c.Create(ctx, "netting", name, map[string]any{"beneficiary": beneficiary, "duration": duration})
 }
 
 func (c Client) Newsroom(ctx context.Context, name string) (Instance, error) {
@@ -245,6 +321,14 @@ func (c Client) Payroll(ctx context.Context, name string) (Instance, error) {
 
 func (c Client) Petition(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "petition", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Plusone(ctx context.Context, name string) (Instance, error) {
+	return c.Create(ctx, "plusone", name, map[string]any{})
+}
+
+func (c Client) Preorder(ctx context.Context, name string, amount string, capacity uint32, duration string) (Instance, error) {
+	return c.Create(ctx, "preorder", name, map[string]any{"amount": amount, "capacity": capacity, "duration": duration})
 }
 
 func (c Client) Prerequisite(ctx context.Context, name string) (Instance, error) {
@@ -291,12 +375,24 @@ func (c Client) Receipt(ctx context.Context, name string, capacity uint32) (Inst
 	return c.Create(ctx, "receipt", name, map[string]any{"capacity": capacity})
 }
 
+func (c Client) Recording(ctx context.Context, name string, beneficiary string) (Instance, error) {
+	return c.Create(ctx, "recording", name, map[string]any{"beneficiary": beneficiary})
+}
+
+func (c Client) Recusal(ctx context.Context, name string) (Instance, error) {
+	return c.Create(ctx, "recusal", name, map[string]any{})
+}
+
 func (c Client) Redemption(ctx context.Context, name string) (Instance, error) {
 	return c.Create(ctx, "redemption", name, map[string]any{})
 }
 
 func (c Client) Referendum(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
 	return c.Create(ctx, "referendum", name, map[string]any{"capacity": capacity, "duration": duration})
+}
+
+func (c Client) Reimbursement(ctx context.Context, name string, beneficiary string, amount string) (Instance, error) {
+	return c.Create(ctx, "reimbursement", name, map[string]any{"beneficiary": beneficiary, "amount": amount})
 }
 
 func (c Client) Rental(ctx context.Context, name string, duration string) (Instance, error) {
@@ -315,8 +411,16 @@ func (c Client) Rewardpool(ctx context.Context, name string, amount string, dura
 	return c.Create(ctx, "rewardpool", name, map[string]any{"amount": amount, "duration": duration})
 }
 
+func (c Client) Roomplan(ctx context.Context, name string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "roomplan", name, map[string]any{"capacity": capacity})
+}
+
 func (c Client) Rota(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "rota", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Roundup(ctx context.Context, name string, amount string, beneficiary string) (Instance, error) {
+	return c.Create(ctx, "roundup", name, map[string]any{"amount": amount, "beneficiary": beneficiary})
 }
 
 func (c Client) Routing(ctx context.Context, name string, capacity uint32) (Instance, error) {
@@ -331,8 +435,24 @@ func (c Client) Safelist(ctx context.Context, name string, duration string) (Ins
 	return c.Create(ctx, "safelist", name, map[string]any{"duration": duration})
 }
 
+func (c Client) Salary(ctx context.Context, name string, beneficiary string, amount string, duration string) (Instance, error) {
+	return c.Create(ctx, "salary", name, map[string]any{"beneficiary": beneficiary, "amount": amount, "duration": duration})
+}
+
+func (c Client) Savingsclub(ctx context.Context, name string, beneficiary string, amount string, capacity uint32, duration string) (Instance, error) {
+	return c.Create(ctx, "savingsclub", name, map[string]any{"beneficiary": beneficiary, "amount": amount, "capacity": capacity, "duration": duration})
+}
+
 func (c Client) Scholarship(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
 	return c.Create(ctx, "scholarship", name, map[string]any{"capacity": capacity, "duration": duration})
+}
+
+func (c Client) Seasonpass(ctx context.Context, name string, beneficiary string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "seasonpass", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
+}
+
+func (c Client) Seating(ctx context.Context, name string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "seating", name, map[string]any{"capacity": capacity})
 }
 
 func (c Client) Shifts(ctx context.Context, name string, capacity uint32) (Instance, error) {
@@ -345,6 +465,22 @@ func (c Client) Shipment(ctx context.Context, name string) (Instance, error) {
 
 func (c Client) Showcase(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "showcase", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Sinkingfund(ctx context.Context, name string, beneficiary string) (Instance, error) {
+	return c.Create(ctx, "sinkingfund", name, map[string]any{"beneficiary": beneficiary})
+}
+
+func (c Client) Speakerqueue(ctx context.Context, name string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "speakerqueue", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Sponsorship(ctx context.Context, name string, seller string, beneficiary string, duration string) (Instance, error) {
+	return c.Create(ctx, "sponsorship", name, map[string]any{"seller": seller, "beneficiary": beneficiary, "duration": duration})
+}
+
+func (c Client) Stagecue(ctx context.Context, name string) (Instance, error) {
+	return c.Create(ctx, "stagecue", name, map[string]any{})
 }
 
 func (c Client) Stamina(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
@@ -365,6 +501,14 @@ func (c Client) Sweep(ctx context.Context, name string, beneficiary string, amou
 
 func (c Client) Syllabus(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "syllabus", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Timebank(ctx context.Context, name string, duration string) (Instance, error) {
+	return c.Create(ctx, "timebank", name, map[string]any{"duration": duration})
+}
+
+func (c Client) Timedgate(ctx context.Context, name string, duration string) (Instance, error) {
+	return c.Create(ctx, "timedgate", name, map[string]any{"duration": duration})
 }
 
 func (c Client) Timesheet(ctx context.Context, name string) (Instance, error) {
@@ -393,4 +537,16 @@ func (c Client) Waitlist(ctx context.Context, name string) (Instance, error) {
 
 func (c Client) Warranty(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
 	return c.Create(ctx, "warranty", name, map[string]any{"capacity": capacity, "duration": duration})
+}
+
+func (c Client) Witness(ctx context.Context, name string, beneficiary string) (Instance, error) {
+	return c.Create(ctx, "witness", name, map[string]any{"beneficiary": beneficiary})
+}
+
+func (c Client) Workshop(ctx context.Context, name string, capacity uint32, duration string) (Instance, error) {
+	return c.Create(ctx, "workshop", name, map[string]any{"capacity": capacity, "duration": duration})
+}
+
+func (c Client) Wristband(ctx context.Context, name string, beneficiary string, capacity uint32) (Instance, error) {
+	return c.Create(ctx, "wristband", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
 }

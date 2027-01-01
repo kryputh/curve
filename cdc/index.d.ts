@@ -53,6 +53,18 @@ export interface Workflow extends ContractInfo {
 }
 
 // BEGIN CDC types
+/** Publish a fixed agenda after invited speakers confirm their titles. */
+export interface AgendaContract extends ContractInfo {
+  title(slot: number): Promise<string>;
+  accept(slot: number, title: string): Promise<void>;
+  publish(): Promise<void>;
+  speaker(slot: number): Promise<string>;
+  schedule(slot: number, speaker: string, title: string): Promise<void>;
+  confirmed(slot: number): Promise<boolean>;
+  published(): Promise<boolean>;
+}
+export function agenda(name: string, options: { capacity: number }): Promise<AgendaContract>;
+
 /** Allocate integer points to a list of recipients. Seal the list before claims. Unclaimed allocations expire at a common deadline. */
 export interface AirdropContract extends ContractInfo {
   seal(): Promise<void>;
@@ -131,6 +143,29 @@ export interface BondContract extends ContractInfo {
 }
 export function bond(name: string, options: { seller: string; beneficiary: string; amount: Amount; duration: string }): Promise<BondContract>;
 
+/** Issue integer units on a linear bonding curve with exact reverse pricing. Users choose slippage limits on purchases and sales. */
+export interface BondingContract extends ContractInfo {
+  ask(): Promise<string>;
+  bid(): Promise<string>;
+  buy(maximum: Amount): Promise<void>;
+  sell(minimum: Amount): Promise<void>;
+  units(holder: string): Promise<number>;
+  supply(): Promise<number>;
+  balance(): Promise<string>;
+}
+export function bonding(name: string, options: { amount: Amount; capacity: number }): Promise<BondingContract>;
+
+/** Record balanced debit and credit entries with irreversible reversal records. */
+export interface BookkeepingContract extends ContractInfo {
+  post(reference: string, debit: number, credit: number, units: number): Promise<void>;
+  debits(account: number): Promise<number>;
+  posted(reference: string): Promise<boolean>;
+  credits(account: number): Promise<number>;
+  reverse(reference: string): Promise<void>;
+  reversed(reference: string): Promise<boolean>;
+}
+export function bookkeeping(name: string, options: { capacity: number }): Promise<BookkeepingContract>;
+
 /** Track numbered physical copies up to capacity. A librarian issues and checks in loans with due dates and grants one renewal per loan. */
 export interface BookloanContract extends ContractInfo {
   due(copy: number): Promise<Date>;
@@ -143,6 +178,20 @@ export interface BookloanContract extends ContractInfo {
 }
 export function bookloan(name: string, options: { capacity: number; duration: string }): Promise<BookloanContract>;
 
+/** The sponsor funds one reward. Entrants submit one unique public reference per address. The sponsor selects a winner before the deadline or reclaims the reward afterward. */
+export interface BountyContract extends ContractInfo {
+  fund(): Promise<void>;
+  award(user: string): Promise<void>;
+  entry(user: string): Promise<string>;
+  closed(): Promise<boolean>;
+  submit(reference: string): Promise<void>;
+  winner(): Promise<string>;
+  balance(): Promise<string>;
+  reclaim(): Promise<void>;
+  deadline(): Promise<Date>;
+}
+export function bounty(name: string, options: { amount: Amount; duration: string }): Promise<BountyContract>;
+
 /** Define a fixed bill of materials with up to sixteen components. Packing and unpacking consume and restore components atomically. */
 export interface BundleContract extends ContractInfo {
   define(part: number, quantity: number): Promise<void>;
@@ -154,6 +203,18 @@ export interface BundleContract extends ContractInfo {
   remaining(part: number): Promise<number>;
 }
 export function bundle(name: string, options: { capacity: number }): Promise<BundleContract>;
+
+/** An issuer assigns limited units before funding a fixed-price buyback. Sellers redeem their own remaining units. Only excess backing can be withdrawn. */
+export interface BuybackContract extends ContractInfo {
+  units(holder: string): Promise<number>;
+  assign(holder: string, units: number): Promise<void>;
+  excess(): Promise<void>;
+  redeem(units: number): Promise<void>;
+  balance(): Promise<string>;
+  activate(): Promise<void>;
+  reserved(): Promise<string>;
+}
+export function buyback(name: string, options: { amount: Amount }): Promise<BuybackContract>;
 
 /** A lab certifies instrument readings against a reference and maximum absolute error. Failed recalibration immediately invalidates previous coverage. Each attempt records an immutable error. */
 export interface CalibrationContract extends ContractInfo {
@@ -175,6 +236,16 @@ export interface CappedContract extends ContractInfo {
   transfer(to: string, units: number): Promise<void>;
 }
 export function capped(name: string, options: { capacity: number }): Promise<CappedContract>;
+
+/** Require a counterparty to approve proposed changes within a total budget. */
+export interface ChangeorderContract extends ContractInfo {
+  units(reference: string): Promise<number>;
+  decide(reference: string, approve: boolean): Promise<void>;
+  status(reference: string): Promise<number>;
+  propose(reference: string, units: number): Promise<void>;
+  remaining(): Promise<number>;
+}
+export function changeorder(name: string, options: { beneficiary: string; capacity: number }): Promise<ChangeorderContract>;
 
 /** Configure a route of named signers who must attest in sequence. Record a public receipt reference and ledger time at each stop. */
 export interface CheckpointContract extends ContractInfo {
@@ -333,6 +404,28 @@ export interface DuelContract extends ContractInfo {
 }
 export function duel(name: string, options: { beneficiary: string; capacity: number }): Promise<DuelContract>;
 
+/** One sale record is awarded to the first buyer accepting a falling price. The price descends from goal to amount over duration and remains at the floor. */
+export interface DutchsaleContract extends ContractInfo {
+  buy(maximum: Amount): Promise<string>;
+  sold(): Promise<boolean>;
+  buyer(): Promise<string>;
+  price(): Promise<string>;
+  balance(): Promise<string>;
+}
+export function dutchsale(name: string, options: { goal: Amount; amount: Amount; duration: string }): Promise<DutchsaleContract>;
+
+/** A buyer reserves with a deposit of amount. Paying the remainder of goal closes the sale. The merchant may cancel and refund, otherwise a missed deadline forfeits the deposit. */
+export interface EarnestContract extends ContractInfo {
+  cancel(): Promise<void>;
+  status(): Promise<number>;
+  balance(): Promise<string>;
+  forfeit(): Promise<void>;
+  reserve(): Promise<void>;
+  complete(): Promise<void>;
+  deadline(): Promise<Date>;
+}
+export function earnest(name: string, options: { seller: string; amount: Amount; goal: Amount; duration: string }): Promise<EarnestContract>;
+
 /** Users allocate a limited personal supply of endorsements to other addresses by skill. Retracting one restores a slot. */
 export interface EndorsementsContract extends ContractInfo {
   endorse(target: string, skill: string): Promise<void>;
@@ -384,6 +477,18 @@ export interface FeedContract extends ContractInfo {
   sequence(): Promise<number>;
 }
 export function feed(name: string, options: { duration: string }): Promise<FeedContract>;
+
+/** Track audit findings, remediation revisions and independent acceptance. */
+export interface FindingContract extends ContractInfo {
+  remedy(issue: string, evidence: string): Promise<number>;
+  report(issue: string): Promise<void>;
+  review(issue: string, revision: number, close: boolean): Promise<void>;
+  status(issue: string): Promise<number>;
+  evidence(issue: string, revision: number): Promise<string>;
+  revisions(issue: string): Promise<number>;
+  outstanding(): Promise<number>;
+}
+export function finding(name: string, options: { beneficiary: string }): Promise<FindingContract>;
 
 /** Maintain directed follows. A target can block a follower, remove the relationship and prevent new follows until unblocked. */
 export interface FollowsContract extends ContractInfo {
@@ -447,6 +552,29 @@ export interface GradebookContract extends ContractInfo {
 }
 export function gradebook(name: string, options: { capacity: number }): Promise<GradebookContract>;
 
+/** Customers reserve a fixed-price unit each. The merchant receives the pool immediately at full capacity. An incomplete order can be refunded at expiry. Delivery remains external. */
+export interface GroupbuyContract extends ContractInfo {
+  refund(): Promise<void>;
+  balance(): Promise<string>;
+  expires(): Promise<Date>;
+  reserve(): Promise<void>;
+  complete(): Promise<boolean>;
+  quantity(): Promise<number>;
+  reserved(user: string): Promise<boolean>;
+}
+export function groupbuy(name: string, options: { amount: Amount; capacity: number; duration: string }): Promise<GroupbuyContract>;
+
+/** Allocate group admission quotas and account for admission and released places. */
+export interface GroupentryContract extends ContractInfo {
+  free(): Promise<number>;
+  admit(leader: string, places: number): Promise<void>;
+  issue(leader: string, places: number): Promise<void>;
+  release(leader: string, places: number): Promise<void>;
+  admitted(): Promise<number>;
+  remaining(leader: string): Promise<number>;
+}
+export function groupentry(name: string, options: { beneficiary: string; capacity: number }): Promise<GroupentryContract>;
+
 /** A guardian can suspend spending once per owner authorization. The owner can rearm after the suspension ends. */
 export interface GuardianContract extends ContractInfo {
   send(amount: Amount, to: string): Promise<void>;
@@ -490,6 +618,17 @@ export interface HeartbeatContract extends ContractInfo {
 }
 export function heartbeat(name: string, options: { duration: string }): Promise<HeartbeatContract>;
 
+/** Accept public tickets with operator responses and response deadlines. */
+export interface HelpdeskContract extends ContractInfo {
+  file(reference: string): Promise<number>;
+  late(id: number): Promise<boolean>;
+  answer(id: number, response: string): Promise<void>;
+  ticket(id: number): Promise<string>;
+  response(id: number): Promise<string>;
+  deadline_at(id: number): Promise<Date>;
+}
+export function helpdesk(name: string, options: { beneficiary: string; duration: string }): Promise<HelpdeskContract>;
+
 /** The owner renews an inactivity deadline by checking in. At expiry only the named heir can withdraw. */
 export interface InheritanceContract extends ContractInfo {
   send(amount: Amount, to: string): Promise<void>;
@@ -512,6 +651,17 @@ export interface InspectionContract extends ContractInfo {
   inspected(): Promise<number>;
 }
 export function inspection(name: string, options: { beneficiary: string; capacity: number }): Promise<InspectionContract>;
+
+/** A buyer prepays a seller for an inspection period. The buyer can return the payment during that window. Approval or expiry pays the seller. */
+export interface InspectionpayContract extends ContractInfo {
+  fund(): Promise<void>;
+  closed(): Promise<boolean>;
+  balance(): Promise<string>;
+  decline(): Promise<void>;
+  release(): Promise<void>;
+  deadline(): Promise<Date>;
+}
+export function inspectionpay(name: string, options: { seller: string; amount: Amount; duration: string }): Promise<InspectionpayContract>;
 
 /** A fixed prepaid grant is released in equal installments after each period. The last installment absorbs rounding. */
 export interface InstallmentContract extends ContractInfo {
@@ -563,6 +713,30 @@ export interface LeavebankContract extends ContractInfo {
 }
 export function leavebank(name: string, options?: Record<string, never>): Promise<LeavebankContract>;
 
+/** Prevent document retirement while any legal hold remains active. */
+export interface LegalholdContract extends ContractInfo {
+  held(document: string, case_id: string): Promise<boolean>;
+  hold(document: string, case_id: string): Promise<void>;
+  holds(document: string): Promise<number>;
+  retire(document: string): Promise<void>;
+  release(document: string, case_id: string): Promise<void>;
+  retired(document: string): Promise<boolean>;
+  register(document: string): Promise<void>;
+}
+export function legalhold(name: string, options: { beneficiary: string }): Promise<LegalholdContract>;
+
+/** An issuer creates a capped supply of integer units. A seller can list units at a fixed price and another account can atomically fill part of that listing. */
+export interface LimitbookContract extends ContractInfo {
+  fill(seller: string, quantity: number, price: Amount): Promise<void>;
+  issue(to: string, units: number): Promise<void>;
+  price(seller: string): Promise<string>;
+  units(holder: string): Promise<number>;
+  cancel(): Promise<void>;
+  listed(seller: string): Promise<number>;
+  list_units(units: number, price: Amount): Promise<void>;
+}
+export function limitbook(name: string, options: { capacity: number }): Promise<LimitbookContract>;
+
 /** A merchant records purchases once. Each threshold of accumulated stamps can be exchanged for a recorded reward. */
 export interface LoyaltyContract extends ContractInfo {
   stamp(to: string, order: string): Promise<void>;
@@ -582,6 +756,18 @@ export interface MaintenanceContract extends ContractInfo {
   intervalleft(): Promise<number>;
 }
 export function maintenance(name: string, options: { beneficiary: string; capacity: number }): Promise<MaintenanceContract>;
+
+/** Delegate a bounded number of actions under a specified scope. */
+export interface MandateContract extends ContractInfo {
+  scope(): Promise<string>;
+  record(scope: string, reference: string): Promise<void>;
+  revoke(): Promise<void>;
+  revoked(): Promise<boolean>;
+  recorded(reference: string): Promise<boolean>;
+  authorize(scope: string): Promise<void>;
+  remaining(): Promise<number>;
+}
+export function mandate(name: string, options: { beneficiary: string; capacity: number }): Promise<MandateContract>;
 
 /** A shipper seals a list of distinct freight references. Only the consignee can reconcile unloaded references. Completion requires every listed item. */
 export interface ManifestContract extends ContractInfo {
@@ -606,6 +792,18 @@ export interface MatchedContract extends ContractInfo {
   deadline(): Promise<Date>;
 }
 export function matched(name: string, options: { beneficiary: string; duration: string }): Promise<MatchedContract>;
+
+/** Buyer and seller can settle by release or refund. Either may escalate to the named beneficiary as mediator before expiry. An unresolved case refunds the buyer at expiry. */
+export interface MediationContract extends ContractInfo {
+  fund(): Promise<void>;
+  closed(): Promise<boolean>;
+  settle(release: boolean): Promise<void>;
+  balance(): Promise<string>;
+  deadline(): Promise<Date>;
+  disputed(): Promise<boolean>;
+  escalate(): Promise<void>;
+}
+export function mediation(name: string, options: { seller: string; beneficiary: string; amount: Amount; duration: string }): Promise<MediationContract>;
 
 /** Learners request one mentor at a time. Mentors accept up to capacity each. Either party can terminate an active match. */
 export interface MentorshipContract extends ContractInfo {
@@ -644,6 +842,20 @@ export interface MileageContract extends ContractInfo {
 }
 export function mileage(name: string, options: { beneficiary: string; capacity: number }): Promise<MileageContract>;
 
+/** A client locks equal payments for several milestones. The contractor submits each in sequence. The client may accept, reject for rework or refund unfinished work at expiry. */
+export interface MilestonesContract extends ContractInfo {
+  fund(): Promise<void>;
+  closed(): Promise<boolean>;
+  refund(): Promise<void>;
+  review(step: number, accept: boolean): Promise<void>;
+  submit(step: number): Promise<void>;
+  balance(): Promise<string>;
+  expires(): Promise<Date>;
+  pending(): Promise<boolean>;
+  approved(): Promise<number>;
+}
+export function milestones(name: string, options: { seller: string; amount: Amount; capacity: number; duration: string }): Promise<MilestonesContract>;
+
 /** Each address can flag a public reference once. A threshold hides it until a moderator issues a binding decision. */
 export interface ModerationContract extends ContractInfo {
   flag(reference: string): Promise<void>;
@@ -664,6 +876,20 @@ export interface MotionContract extends ContractInfo {
   reference(id: number): Promise<string>;
 }
 export function motion(name: string, options?: Record<string, never>): Promise<MotionContract>;
+
+/** Two parties record reciprocal liabilities against prepaid collateral. At expiry each withdraws its unused collateral plus its counterparty’s obligations. */
+export interface NettingContract extends ContractInfo {
+  due(user: string): Promise<string>;
+  post(amount: Amount): Promise<void>;
+  commit(amount: Amount): Promise<void>;
+  settle(): Promise<string>;
+  balance(): Promise<string>;
+  expires(): Promise<Date>;
+  committed(user: string): Promise<string>;
+  withdrawn(user: string): Promise<boolean>;
+  collateral(user: string): Promise<string>;
+}
+export function netting(name: string, options: { beneficiary: string; duration: string }): Promise<NettingContract>;
 
 /** Publish reports with a public revision history. The publisher can append corrections against an exact previous revision or permanently retract a report. */
 export interface NewsroomContract extends ContractInfo {
@@ -709,6 +935,31 @@ export interface PetitionContract extends ContractInfo {
   signatures(): Promise<number>;
 }
 export function petition(name: string, options: { capacity: number }): Promise<PetitionContract>;
+
+/** Allow an invited attendee to nominate one companion before admission. */
+export interface PlusoneContract extends ContractInfo {
+  solo(user: string): Promise<void>;
+  admit(user: string, guest: string): Promise<void>;
+  clear(): Promise<void>;
+  invite(user: string): Promise<void>;
+  invited(user: string): Promise<boolean>;
+  admitted(user: string): Promise<boolean>;
+  nominate(guest: string): Promise<void>;
+  companion(user: string): Promise<string>;
+}
+export function plusone(name: string, options?: Record<string, never>): Promise<PlusoneContract>;
+
+/** Buyers reserve a fixed-price product before launch. The seller can confirm fulfillment once to collect or each buyer may cancel before confirmation. An expired order book cannot be confirmed. */
+export interface PreorderContract extends ContractInfo {
+  open(): Promise<void>;
+  cancel(): Promise<void>;
+  orders(): Promise<number>;
+  balance(): Promise<string>;
+  confirm(): Promise<void>;
+  reserve(): Promise<void>;
+  confirmed(): Promise<boolean>;
+}
+export function preorder(name: string, options: { amount: Amount; capacity: number; duration: string }): Promise<PreorderContract>;
 
 /** Define an immutable course hierarchy. Each course requires one earlier course or zero for a root. The registrar awards completion only when the prerequisite is met. */
 export interface PrerequisiteContract extends ContractInfo {
@@ -831,6 +1082,30 @@ export interface ReceiptContract extends ContractInfo {
 }
 export function receipt(name: string, options: { capacity: number }): Promise<ReceiptContract>;
 
+/** Require speaker consent for each version of a recording before publication. */
+export interface RecordingContract extends ContractInfo {
+  approve(version: number, reference: string): Promise<void>;
+  propose(reference: string): Promise<number>;
+  publish(version: number): Promise<void>;
+  version(): Promise<number>;
+  approved(): Promise<boolean>;
+  released(): Promise<boolean>;
+  withdraw(version: number, speaker: boolean): Promise<void>;
+  reference(): Promise<string>;
+}
+export function recording(name: string, options: { beneficiary: string }): Promise<RecordingContract>;
+
+/** Assign reviewers to matters and track recusals and submitted opinions. */
+export interface RecusalContract extends ContractInfo {
+  assign(matter: string, reviewer: string): Promise<void>;
+  recuse(matter: string): Promise<void>;
+  status(matter: string, reviewer: string): Promise<number>;
+  submit(matter: string, opinion: string): Promise<void>;
+  opinion(matter: string, reviewer: string): Promise<string>;
+  received(matter: string): Promise<number>;
+}
+export function recusal(name: string, options?: Record<string, never>): Promise<RecusalContract>;
+
 /** An issuer assigns single-use public voucher serials to recipients. Revoked or spent serials cannot be reissued. */
 export interface RedemptionContract extends ContractInfo {
   void(serial: string): Promise<void>;
@@ -851,6 +1126,17 @@ export interface ReferendumContract extends ContractInfo {
   eligible(user: string): Promise<boolean>;
 }
 export function referendum(name: string, options: { capacity: number; duration: string }): Promise<ReferendumContract>;
+
+/** The employee files numbered claims below a per-claim cap. An employer approval pays the employee atomically. Rejected or settled identifiers cannot be reused. */
+export interface ReimbursementContract extends ContractInfo {
+  cost(receipt: number): Promise<string>;
+  file(receipt: number, amount: Amount): Promise<void>;
+  reject(receipt: number): Promise<void>;
+  status(receipt: number): Promise<number>;
+  approve(receipt: number): Promise<void>;
+  balance(): Promise<string>;
+}
+export function reimbursement(name: string, options: { beneficiary: string; amount: Amount }): Promise<ReimbursementContract>;
 
 /** Temporarily assign use rights to a single digital item. Title cannot transfer during the rental and the borrower may release early. */
 export interface RentalContract extends ContractInfo {
@@ -898,6 +1184,17 @@ export interface RewardpoolContract extends ContractInfo {
 }
 export function rewardpool(name: string, options: { amount: Amount; duration: string }): Promise<RewardpoolContract>;
 
+/** Assign presenters to rooms and time slots, with relocation and cancellation. */
+export interface RoomplanContract extends ContractInfo {
+  book(room: number, slot: number, user: string): Promise<void>;
+  room(user: string, slot: number): Promise<number>;
+  cancel(room: number, slot: number): Promise<void>;
+  occupied(room: number, slot: number): Promise<boolean>;
+  relocate(room: number, slot: number, destination: number): Promise<void>;
+  presenter(room: number, slot: number): Promise<string>;
+}
+export function roomplan(name: string, options: { capacity: number }): Promise<RoomplanContract>;
+
 /** Fill an ordered roster with distinct addresses. Only the current participant can hand the turn to the next person in rotation. */
 export interface RotaContract extends ContractInfo {
   turn(): Promise<number>;
@@ -907,6 +1204,14 @@ export interface RotaContract extends ContractInfo {
   completed(user: string): Promise<number>;
 }
 export function rota(name: string, options: { capacity: number }): Promise<RotaContract>;
+
+/** A buyer pays a merchant and sends the difference to the next configured price multiple to a designated savings address. The buyer sets the maximum total. */
+export interface RoundupContract extends ContractInfo {
+  pay(amount: Amount, maximum: Amount): Promise<void>;
+  saved(buyer: string): Promise<string>;
+  spent(buyer: string): Promise<string>;
+}
+export function roundup(name: string, options: { amount: Amount; beneficiary: string }): Promise<RoundupContract>;
 
 /** The operator cycles through a fixed set of distinct destinations to assign jobs in round-robin order. */
 export interface RoutingContract extends ContractInfo {
@@ -940,6 +1245,33 @@ export interface SafelistContract extends ContractInfo {
 }
 export function safelist(name: string, options: { duration: string }): Promise<SafelistContract>;
 
+/** An employer prepays a linear salary stream. Cancellation refunds unearned wages while leaving accrued wages available to the employee. */
+export interface SalaryContract extends ContractInfo {
+  paid(): Promise<string>;
+  stop(): Promise<void>;
+  claim(): Promise<string>;
+  start(): Promise<void>;
+  earned(): Promise<string>;
+  balance(): Promise<string>;
+  stopped(): Promise<boolean>;
+  available(): Promise<string>;
+}
+export function salary(name: string, options: { beneficiary: string; amount: Amount; duration: string }): Promise<SalaryContract>;
+
+/** The owner admits members. Equal stakes are released to the chosen beneficiary only after all seats fill and every member votes yes. Otherwise each member can recover their stake at expiry. */
+export interface SavingsclubContract extends ContractInfo {
+  join(): Promise<void>;
+  invite(user: string): Promise<void>;
+  refund(): Promise<void>;
+  approve(): Promise<void>;
+  balance(): Promise<string>;
+  expires(): Promise<Date>;
+  members(): Promise<number>;
+  released(): Promise<boolean>;
+  approvals(): Promise<number>;
+}
+export function savingsclub(name: string, options: { beneficiary: string; amount: Amount; capacity: number; duration: string }): Promise<SavingsclubContract>;
+
 /** Record public scholarship applications with a deadline and a limited number of offers. Applicants can decline to return a seat. This records awards only and transfers no funds. */
 export interface ScholarshipContract extends ContractInfo {
   apply(reference: string): Promise<void>;
@@ -951,6 +1283,30 @@ export interface ScholarshipContract extends ContractInfo {
   remaining(): Promise<number>;
 }
 export function scholarship(name: string, options: { capacity: number; duration: string }): Promise<ScholarshipContract>;
+
+/** Issue transferable season tickets with one admission per fixture. */
+export interface SeasonpassContract extends ContractInfo {
+  scan(id: number, user: string, fixture: number): Promise<void>;
+  used(id: number, fixture: number): Promise<boolean>;
+  issue(user: string): Promise<number>;
+  holder(id: number): Promise<string>;
+  entered(id: number, fixture: number): Promise<string>;
+  transfer(id: number, to: string): Promise<void>;
+}
+export function seasonpass(name: string, options: { beneficiary: string; capacity: number }): Promise<SeasonpassContract>;
+
+/** Assign numbered seats and require both holders to consent to swaps. */
+export interface SeatingContract extends ContractInfo {
+  seat(user: string): Promise<number>;
+  offer(to: string): Promise<void>;
+  accept(_from: string, wanted: number): Promise<void>;
+  assign(user: string, seat: number): Promise<void>;
+  cancel(): Promise<void>;
+  freeze(): Promise<void>;
+  frozen(): Promise<boolean>;
+  holder(seat: number): Promise<string>;
+}
+export function seating(name: string, options: { capacity: number }): Promise<SeatingContract>;
 
 /** An employer opens named shifts with limited seats. Workers can leave before the shift roster is locked. */
 export interface ShiftsContract extends ContractInfo {
@@ -986,6 +1342,56 @@ export interface ShowcaseContract extends ContractInfo {
   reference(artist: string): Promise<string>;
 }
 export function showcase(name: string, options: { capacity: number }): Promise<ShowcaseContract>;
+
+/** The owner partitions a long-term savings balance into individual two-party projects. Both the owner and the beneficiary have separate steps before the beneficiary receives the money. */
+export interface SinkingfundContract extends ContractInfo {
+  cancel(project: string): Promise<void>;
+  approve(project: string): Promise<void>;
+  balance(): Promise<string>;
+  collect(project: string): Promise<void>;
+  earmark(project: string, amount: Amount): Promise<void>;
+  approved(project: string): Promise<boolean>;
+  allocated(project: string): Promise<string>;
+}
+export function sinkingfund(name: string, options: { beneficiary: string }): Promise<SinkingfundContract>;
+
+/** Accept audience questions, collect endorsements and select one speaker at a time. */
+export interface SpeakerqueueContract extends ContractInfo {
+  ask(question: string): Promise<number>;
+  votes(id: number): Promise<number>;
+  finish(id: number): Promise<void>;
+  select(id: number): Promise<void>;
+  current(): Promise<number>;
+  endorse(id: number): Promise<void>;
+  speaker(id: number): Promise<string>;
+  answered(id: number): Promise<boolean>;
+  question(id: number): Promise<string>;
+}
+export function speakerqueue(name: string, options: { capacity: number }): Promise<SpeakerqueueContract>;
+
+/** A sponsor funds a service allowance. Only the beneficiary can authorize numbered payments to the specified provider. Unspent credit returns to the sponsor after expiry. */
+export interface SponsorshipContract extends ContractInfo {
+  fund(amount: Amount): Promise<void>;
+  balance(): Promise<string>;
+  expires(): Promise<Date>;
+  payment(order: number): Promise<string>;
+  recover(): Promise<void>;
+  authorize(order: number, amount: Amount): Promise<void>;
+}
+export function sponsorship(name: string, options: { seller: string; beneficiary: string; duration: string }): Promise<SponsorshipContract>;
+
+/** Queue performers and record sequential performance start and end times. */
+export interface StagecueContract extends ContractInfo {
+  cue(performer: string): Promise<number>;
+  ended(id: number): Promise<Date>;
+  start(id: number): Promise<void>;
+  finish(id: number, forced: boolean): Promise<void>;
+  status(id: number): Promise<number>;
+  current(): Promise<number>;
+  started(id: number): Promise<Date>;
+  performer(id: number): Promise<string>;
+}
+export function stagecue(name: string, options?: Record<string, never>): Promise<StagecueContract>;
 
 /** Give each enrolled player a capped energy meter. Spending starts recharge at one unit per duration without losing partial progress. */
 export interface StaminaContract extends ContractInfo {
@@ -1036,6 +1442,31 @@ export interface SyllabusContract extends ContractInfo {
   submission(student: string): Promise<string>;
 }
 export function syllabus(name: string, options: { capacity: number }): Promise<SyllabusContract>;
+
+/** Every deposit receives an independent maturity and receipt number. The receipt owner can assign a pending deposit to a new recipient or redeem it at maturity. */
+export interface TimebankContract extends ContractInfo {
+  open(amount: Amount): Promise<number>;
+  value(ticket: number): Promise<string>;
+  assign(ticket: number, to: string): Promise<void>;
+  holder(ticket: number): Promise<string>;
+  redeem(ticket: number): Promise<void>;
+  balance(): Promise<string>;
+  maturity(ticket: number): Promise<Date>;
+}
+export function timebank(name: string, options: { duration: string }): Promise<TimebankContract>;
+
+/** Admit invited guests during an operator controlled time window. */
+export interface TimedgateContract extends ContractInfo {
+  open(): Promise<void>;
+  close(): Promise<void>;
+  enter(guest: string): Promise<void>;
+  active(): Promise<boolean>;
+  closes(): Promise<Date>;
+  invite(guest: string): Promise<void>;
+  arrived(): Promise<number>;
+  checkin(guest: string): Promise<Date>;
+}
+export function timedgate(name: string, options: { duration: string }): Promise<TimedgateContract>;
 
 /** An employee submits minutes by date reference. The manager approves or rejects each entry once. Rejected minutes can be corrected. */
 export interface TimesheetContract extends ContractInfo {
@@ -1110,6 +1541,52 @@ export interface WarrantyContract extends ContractInfo {
   remaining(serial: string): Promise<number>;
 }
 export function warranty(name: string, options: { capacity: number; duration: string }): Promise<WarrantyContract>;
+
+/** Require a second party to attest to a statement before confirmation. */
+export interface WitnessContract extends ContractInfo {
+  attest(id: number, reference: string): Promise<void>;
+  confirm(id: number): Promise<void>;
+  declare(reference: string): Promise<number>;
+  confirmed(id: number): Promise<boolean>;
+  statement(id: number): Promise<string>;
+  witnessed(id: number): Promise<boolean>;
+}
+export function witness(name: string, options: { beneficiary: string }): Promise<WitnessContract>;
+
+/** Run invited enrollment with capacity limits and an enrollment window. */
+export interface WorkshopContract extends ContractInfo {
+  join(): Promise<void>;
+  open(): Promise<void>;
+  leave(): Promise<void>;
+  invite(user: string): Promise<void>;
+  enrolled(): Promise<number>;
+  confirmed(): Promise<boolean>;
+  countdown(): Promise<Date>;
+  registered(user: string): Promise<boolean>;
+}
+export function workshop(name: string, options: { capacity: number; duration: string }): Promise<WorkshopContract>;
+
+/** Issue wristbands and track entry, exit, occupancy and permanent retirement. */
+export interface WristbandContract extends ContractInfo {
+  scan(user: string, entering: boolean): Promise<void>;
+  issue(user: string): Promise<void>;
+  inside(user: string): Promise<boolean>;
+  retire(user: string): Promise<void>;
+  visits(user: string): Promise<number>;
+  retired(user: string): Promise<boolean>;
+  occupancy(): Promise<number>;
+}
+export function wristband(name: string, options: { beneficiary: string; capacity: number }): Promise<WristbandContract>;
+export const business: {
+  bookkeeping: typeof bookkeeping;
+  changeorder: typeof changeorder;
+  finding: typeof finding;
+  helpdesk: typeof helpdesk;
+  legalhold: typeof legalhold;
+  mandate: typeof mandate;
+  recusal: typeof recusal;
+  witness: typeof witness;
+};
 export const collectibles: {
   collection: typeof collection;
   fusion: typeof fusion;
@@ -1137,6 +1614,20 @@ export const employment: {
   leavebank: typeof leavebank;
   shifts: typeof shifts;
   timesheet: typeof timesheet;
+};
+export const events: {
+  agenda: typeof agenda;
+  groupentry: typeof groupentry;
+  plusone: typeof plusone;
+  recording: typeof recording;
+  roomplan: typeof roomplan;
+  seasonpass: typeof seasonpass;
+  seating: typeof seating;
+  speakerqueue: typeof speakerqueue;
+  stagecue: typeof stagecue;
+  timedgate: typeof timedgate;
+  workshop: typeof workshop;
+  wristband: typeof wristband;
 };
 export const gaming: {
   duel: typeof duel;
@@ -1183,6 +1674,12 @@ export const manufacturing: {
   production: typeof production;
   warranty: typeof warranty;
 };
+export const markets: {
+  bonding: typeof bonding;
+  buyback: typeof buyback;
+  limitbook: typeof limitbook;
+  preorder: typeof preorder;
+};
 export const rentals: {
   mileage: typeof mileage;
 };
@@ -1215,6 +1712,7 @@ export const tokens: {
 // END CDC types
 export type Instance =
 // BEGIN CDC instances
+  | AgendaContract
   | AirdropContract
   | AllowancewalletContract
   | AttendanceContract
@@ -1222,10 +1720,15 @@ export type Instance =
   | AuthorshipContract
   | BatchcreditContract
   | BondContract
+  | BondingContract
+  | BookkeepingContract
   | BookloanContract
+  | BountyContract
   | BundleContract
+  | BuybackContract
   | CalibrationContract
   | CappedContract
+  | ChangeorderContract
   | CheckpointContract
   | CircleContract
   | CircuitContract
@@ -1241,41 +1744,56 @@ export type Instance =
   | DirectoryContract
   | DonationboxContract
   | DuelContract
+  | DutchsaleContract
+  | EarnestContract
   | EndorsementsContract
   | EnvelopeContract
   | EquipmentContract
   | ExamContract
   | FeedContract
+  | FindingContract
   | FollowsContract
   | ForumContract
   | ForwardingContract
   | FusionContract
   | GoalvaultContract
   | GradebookContract
+  | GroupbuyContract
+  | GroupentryContract
   | GuardianContract
   | GuestbookContract
   | HandoverContract
   | HeartbeatContract
+  | HelpdeskContract
   | InheritanceContract
   | InspectionContract
+  | InspectionpayContract
   | InstallmentContract
   | JournalContract
   | LeaderboardContract
   | LeaseContract
   | LeavebankContract
+  | LegalholdContract
+  | LimitbookContract
   | LoyaltyContract
   | MaintenanceContract
+  | MandateContract
   | ManifestContract
   | MatchedContract
+  | MediationContract
   | MentorshipContract
   | MeteredContract
   | MileageContract
+  | MilestonesContract
   | ModerationContract
   | MotionContract
+  | NettingContract
   | NewsroomContract
   | OfficehoursContract
   | PayrollContract
   | PetitionContract
+  | PlusoneContract
+  | PreorderContract
   | PrerequisiteContract
   | ProcurementContract
   | ProductionContract
@@ -1287,25 +1805,40 @@ export type Instance =
   | RebateContract
   | RecallContract
   | ReceiptContract
+  | RecordingContract
+  | RecusalContract
   | RedemptionContract
   | ReferendumContract
+  | ReimbursementContract
   | RentalContract
   | ReservationContract
   | ReservevaultContract
   | RewardpoolContract
+  | RoomplanContract
   | RotaContract
+  | RoundupContract
   | RoutingContract
   | RoyaltyContract
   | SafelistContract
+  | SalaryContract
+  | SavingsclubContract
   | ScholarshipContract
+  | SeasonpassContract
+  | SeatingContract
   | ShiftsContract
   | ShipmentContract
   | ShowcaseContract
+  | SinkingfundContract
+  | SpeakerqueueContract
+  | SponsorshipContract
+  | StagecueContract
   | StaminaContract
   | StockroomContract
   | SubscriptionContract
   | SweepContract
   | SyllabusContract
+  | TimebankContract
+  | TimedgateContract
   | TimesheetContract
   | TippingContract
   | VaultsharesContract
@@ -1313,6 +1846,9 @@ export type Instance =
   | VoucherbookContract
   | WaitlistContract
   | WarrantyContract
+  | WitnessContract
+  | WorkshopContract
+  | WristbandContract
 // END CDC instances
   | Registry
   | Credentials
@@ -1386,6 +1922,7 @@ export function registry(
 ): Promise<Registry>;
 export interface AppBuilder {
 // BEGIN CDC builders
+  agenda(options: { capacity: number }): Definition<AgendaContract>;
   airdrop(options: { capacity: number; duration: string }): Definition<AirdropContract>;
   allowancewallet(options: { beneficiary: string; amount: Amount; duration: string }): Definition<AllowancewalletContract>;
   attendance(options: { capacity: number }): Definition<AttendanceContract>;
@@ -1393,10 +1930,15 @@ export interface AppBuilder {
   authorship(options?: Record<string, never>): Definition<AuthorshipContract>;
   batchcredit(options: { duration: string }): Definition<BatchcreditContract>;
   bond(options: { seller: string; beneficiary: string; amount: Amount; duration: string }): Definition<BondContract>;
+  bonding(options: { amount: Amount; capacity: number }): Definition<BondingContract>;
+  bookkeeping(options: { capacity: number }): Definition<BookkeepingContract>;
   bookloan(options: { capacity: number; duration: string }): Definition<BookloanContract>;
+  bounty(options: { amount: Amount; duration: string }): Definition<BountyContract>;
   bundle(options: { capacity: number }): Definition<BundleContract>;
+  buyback(options: { amount: Amount }): Definition<BuybackContract>;
   calibration(options: { capacity: number; duration: string }): Definition<CalibrationContract>;
   capped(options: { capacity: number }): Definition<CappedContract>;
+  changeorder(options: { beneficiary: string; capacity: number }): Definition<ChangeorderContract>;
   checkpoint(options: { capacity: number }): Definition<CheckpointContract>;
   circle(options: { capacity: number }): Definition<CircleContract>;
   circuit(options: { beneficiary: string; duration: string }): Definition<CircuitContract>;
@@ -1412,41 +1954,56 @@ export interface AppBuilder {
   directory(options?: Record<string, never>): Definition<DirectoryContract>;
   donationbox(options?: Record<string, never>): Definition<DonationboxContract>;
   duel(options: { beneficiary: string; capacity: number }): Definition<DuelContract>;
+  dutchsale(options: { goal: Amount; amount: Amount; duration: string }): Definition<DutchsaleContract>;
+  earnest(options: { seller: string; amount: Amount; goal: Amount; duration: string }): Definition<EarnestContract>;
   endorsements(options: { capacity: number }): Definition<EndorsementsContract>;
   envelope(options: { capacity: number }): Definition<EnvelopeContract>;
   equipment(options: { capacity: number }): Definition<EquipmentContract>;
   exam(options: { duration: string }): Definition<ExamContract>;
   feed(options: { duration: string }): Definition<FeedContract>;
+  finding(options: { beneficiary: string }): Definition<FindingContract>;
   follows(options?: Record<string, never>): Definition<FollowsContract>;
   forum(options?: Record<string, never>): Definition<ForumContract>;
   forwarding(options: { beneficiary: string }): Definition<ForwardingContract>;
   fusion(options: { capacity: number }): Definition<FusionContract>;
   goalvault(options: { goal: Amount }): Definition<GoalvaultContract>;
   gradebook(options: { capacity: number }): Definition<GradebookContract>;
+  groupbuy(options: { amount: Amount; capacity: number; duration: string }): Definition<GroupbuyContract>;
+  groupentry(options: { beneficiary: string; capacity: number }): Definition<GroupentryContract>;
   guardian(options: { beneficiary: string; duration: string }): Definition<GuardianContract>;
   guestbook(options?: Record<string, never>): Definition<GuestbookContract>;
   handover(options: { duration: string }): Definition<HandoverContract>;
   heartbeat(options: { duration: string }): Definition<HeartbeatContract>;
+  helpdesk(options: { beneficiary: string; duration: string }): Definition<HelpdeskContract>;
   inheritance(options: { beneficiary: string; duration: string }): Definition<InheritanceContract>;
   inspection(options: { beneficiary: string; capacity: number }): Definition<InspectionContract>;
+  inspectionpay(options: { seller: string; amount: Amount; duration: string }): Definition<InspectionpayContract>;
   installment(options: { beneficiary: string; amount: Amount; capacity: number; duration: string }): Definition<InstallmentContract>;
   journal(options?: Record<string, never>): Definition<JournalContract>;
   leaderboard(options: { duration: string }): Definition<LeaderboardContract>;
   lease(options: { duration: string }): Definition<LeaseContract>;
   leavebank(options?: Record<string, never>): Definition<LeavebankContract>;
+  legalhold(options: { beneficiary: string }): Definition<LegalholdContract>;
+  limitbook(options: { capacity: number }): Definition<LimitbookContract>;
   loyalty(options: { capacity: number }): Definition<LoyaltyContract>;
   maintenance(options: { beneficiary: string; capacity: number }): Definition<MaintenanceContract>;
+  mandate(options: { beneficiary: string; capacity: number }): Definition<MandateContract>;
   manifest(options: { beneficiary: string }): Definition<ManifestContract>;
   matched(options: { beneficiary: string; duration: string }): Definition<MatchedContract>;
+  mediation(options: { seller: string; beneficiary: string; amount: Amount; duration: string }): Definition<MediationContract>;
   mentorship(options: { capacity: number }): Definition<MentorshipContract>;
   metered(options: { beneficiary: string; amount: Amount }): Definition<MeteredContract>;
   mileage(options: { beneficiary: string; capacity: number }): Definition<MileageContract>;
+  milestones(options: { seller: string; amount: Amount; capacity: number; duration: string }): Definition<MilestonesContract>;
   moderation(options: { capacity: number }): Definition<ModerationContract>;
   motion(options?: Record<string, never>): Definition<MotionContract>;
+  netting(options: { beneficiary: string; duration: string }): Definition<NettingContract>;
   newsroom(options?: Record<string, never>): Definition<NewsroomContract>;
   officehours(options: { capacity: number; duration: string }): Definition<OfficehoursContract>;
   payroll(options?: Record<string, never>): Definition<PayrollContract>;
   petition(options: { capacity: number }): Definition<PetitionContract>;
+  plusone(options?: Record<string, never>): Definition<PlusoneContract>;
+  preorder(options: { amount: Amount; capacity: number; duration: string }): Definition<PreorderContract>;
   prerequisite(options?: Record<string, never>): Definition<PrerequisiteContract>;
   procurement(options: { capacity: number; duration: string }): Definition<ProcurementContract>;
   production(options: { beneficiary: string; capacity: number }): Definition<ProductionContract>;
@@ -1458,25 +2015,40 @@ export interface AppBuilder {
   rebate(options: { amount: Amount; goal: Amount }): Definition<RebateContract>;
   recall(options: { capacity: number }): Definition<RecallContract>;
   receipt(options: { capacity: number }): Definition<ReceiptContract>;
+  recording(options: { beneficiary: string }): Definition<RecordingContract>;
+  recusal(options?: Record<string, never>): Definition<RecusalContract>;
   redemption(options?: Record<string, never>): Definition<RedemptionContract>;
   referendum(options: { capacity: number; duration: string }): Definition<ReferendumContract>;
+  reimbursement(options: { beneficiary: string; amount: Amount }): Definition<ReimbursementContract>;
   rental(options: { duration: string }): Definition<RentalContract>;
   reservation(options: { capacity: number; duration: string }): Definition<ReservationContract>;
   reservevault(options: { amount: Amount; duration: string }): Definition<ReservevaultContract>;
   rewardpool(options: { amount: Amount; duration: string }): Definition<RewardpoolContract>;
+  roomplan(options: { capacity: number }): Definition<RoomplanContract>;
   rota(options: { capacity: number }): Definition<RotaContract>;
+  roundup(options: { amount: Amount; beneficiary: string }): Definition<RoundupContract>;
   routing(options: { capacity: number }): Definition<RoutingContract>;
   royalty(options: { amount: Amount }): Definition<RoyaltyContract>;
   safelist(options: { duration: string }): Definition<SafelistContract>;
+  salary(options: { beneficiary: string; amount: Amount; duration: string }): Definition<SalaryContract>;
+  savingsclub(options: { beneficiary: string; amount: Amount; capacity: number; duration: string }): Definition<SavingsclubContract>;
   scholarship(options: { capacity: number; duration: string }): Definition<ScholarshipContract>;
+  seasonpass(options: { beneficiary: string; capacity: number }): Definition<SeasonpassContract>;
+  seating(options: { capacity: number }): Definition<SeatingContract>;
   shifts(options: { capacity: number }): Definition<ShiftsContract>;
   shipment(options?: Record<string, never>): Definition<ShipmentContract>;
   showcase(options: { capacity: number }): Definition<ShowcaseContract>;
+  sinkingfund(options: { beneficiary: string }): Definition<SinkingfundContract>;
+  speakerqueue(options: { capacity: number }): Definition<SpeakerqueueContract>;
+  sponsorship(options: { seller: string; beneficiary: string; duration: string }): Definition<SponsorshipContract>;
+  stagecue(options?: Record<string, never>): Definition<StagecueContract>;
   stamina(options: { capacity: number; duration: string }): Definition<StaminaContract>;
   stockroom(options: { beneficiary: string }): Definition<StockroomContract>;
   subscription(options: { beneficiary: string; amount: Amount; duration: string }): Definition<SubscriptionContract>;
   sweep(options: { beneficiary: string; amount: Amount }): Definition<SweepContract>;
   syllabus(options: { capacity: number }): Definition<SyllabusContract>;
+  timebank(options: { duration: string }): Definition<TimebankContract>;
+  timedgate(options: { duration: string }): Definition<TimedgateContract>;
   timesheet(options?: Record<string, never>): Definition<TimesheetContract>;
   tipping(options: { amount: Amount }): Definition<TippingContract>;
   vaultshares(options?: Record<string, never>): Definition<VaultsharesContract>;
@@ -1484,6 +2056,9 @@ export interface AppBuilder {
   voucherbook(options?: Record<string, never>): Definition<VoucherbookContract>;
   waitlist(options?: Record<string, never>): Definition<WaitlistContract>;
   warranty(options: { capacity: number; duration: string }): Definition<WarrantyContract>;
+  witness(options: { beneficiary: string }): Definition<WitnessContract>;
+  workshop(options: { capacity: number; duration: string }): Definition<WorkshopContract>;
+  wristband(options: { beneficiary: string; capacity: number }): Definition<WristbandContract>;
 // END CDC builders
   registry(options?: Record<string, never>): Definition<Registry>;
   credentials(options: { duration: string }): Definition<Credentials>;
@@ -1608,6 +2183,7 @@ export function mainnet(): {
 };
 export const CDC: {
 // BEGIN CDC members
+  agenda: typeof agenda;
   airdrop: typeof airdrop;
   allowancewallet: typeof allowancewallet;
   attendance: typeof attendance;
@@ -1615,10 +2191,15 @@ export const CDC: {
   authorship: typeof authorship;
   batchcredit: typeof batchcredit;
   bond: typeof bond;
+  bonding: typeof bonding;
+  bookkeeping: typeof bookkeeping;
   bookloan: typeof bookloan;
+  bounty: typeof bounty;
   bundle: typeof bundle;
+  buyback: typeof buyback;
   calibration: typeof calibration;
   capped: typeof capped;
+  changeorder: typeof changeorder;
   checkpoint: typeof checkpoint;
   circle: typeof circle;
   circuit: typeof circuit;
@@ -1634,41 +2215,56 @@ export const CDC: {
   directory: typeof directory;
   donationbox: typeof donationbox;
   duel: typeof duel;
+  dutchsale: typeof dutchsale;
+  earnest: typeof earnest;
   endorsements: typeof endorsements;
   envelope: typeof envelope;
   equipment: typeof equipment;
   exam: typeof exam;
   feed: typeof feed;
+  finding: typeof finding;
   follows: typeof follows;
   forum: typeof forum;
   forwarding: typeof forwarding;
   fusion: typeof fusion;
   goalvault: typeof goalvault;
   gradebook: typeof gradebook;
+  groupbuy: typeof groupbuy;
+  groupentry: typeof groupentry;
   guardian: typeof guardian;
   guestbook: typeof guestbook;
   handover: typeof handover;
   heartbeat: typeof heartbeat;
+  helpdesk: typeof helpdesk;
   inheritance: typeof inheritance;
   inspection: typeof inspection;
+  inspectionpay: typeof inspectionpay;
   installment: typeof installment;
   journal: typeof journal;
   leaderboard: typeof leaderboard;
   lease: typeof lease;
   leavebank: typeof leavebank;
+  legalhold: typeof legalhold;
+  limitbook: typeof limitbook;
   loyalty: typeof loyalty;
   maintenance: typeof maintenance;
+  mandate: typeof mandate;
   manifest: typeof manifest;
   matched: typeof matched;
+  mediation: typeof mediation;
   mentorship: typeof mentorship;
   metered: typeof metered;
   mileage: typeof mileage;
+  milestones: typeof milestones;
   moderation: typeof moderation;
   motion: typeof motion;
+  netting: typeof netting;
   newsroom: typeof newsroom;
   officehours: typeof officehours;
   payroll: typeof payroll;
   petition: typeof petition;
+  plusone: typeof plusone;
+  preorder: typeof preorder;
   prerequisite: typeof prerequisite;
   procurement: typeof procurement;
   production: typeof production;
@@ -1680,25 +2276,40 @@ export const CDC: {
   rebate: typeof rebate;
   recall: typeof recall;
   receipt: typeof receipt;
+  recording: typeof recording;
+  recusal: typeof recusal;
   redemption: typeof redemption;
   referendum: typeof referendum;
+  reimbursement: typeof reimbursement;
   rental: typeof rental;
   reservation: typeof reservation;
   reservevault: typeof reservevault;
   rewardpool: typeof rewardpool;
+  roomplan: typeof roomplan;
   rota: typeof rota;
+  roundup: typeof roundup;
   routing: typeof routing;
   royalty: typeof royalty;
   safelist: typeof safelist;
+  salary: typeof salary;
+  savingsclub: typeof savingsclub;
   scholarship: typeof scholarship;
+  seasonpass: typeof seasonpass;
+  seating: typeof seating;
   shifts: typeof shifts;
   shipment: typeof shipment;
   showcase: typeof showcase;
+  sinkingfund: typeof sinkingfund;
+  speakerqueue: typeof speakerqueue;
+  sponsorship: typeof sponsorship;
+  stagecue: typeof stagecue;
   stamina: typeof stamina;
   stockroom: typeof stockroom;
   subscription: typeof subscription;
   sweep: typeof sweep;
   syllabus: typeof syllabus;
+  timebank: typeof timebank;
+  timedgate: typeof timedgate;
   timesheet: typeof timesheet;
   tipping: typeof tipping;
   vaultshares: typeof vaultshares;
@@ -1706,16 +2317,22 @@ export const CDC: {
   voucherbook: typeof voucherbook;
   waitlist: typeof waitlist;
   warranty: typeof warranty;
+  witness: typeof witness;
+  workshop: typeof workshop;
+  wristband: typeof wristband;
+  business: typeof business;
   collectibles: typeof collectibles;
   community: typeof community;
   education: typeof education;
   employment: typeof employment;
+  events: typeof events;
   gaming: typeof gaming;
   governance: typeof governance;
   infrastructure: typeof infrastructure;
   inventory: typeof inventory;
   logistics: typeof logistics;
   manufacturing: typeof manufacturing;
+  markets: typeof markets;
   rentals: typeof rentals;
   security: typeof security;
   social: typeof social;
@@ -1792,6 +2409,7 @@ export type Blueprint = {
   | { kind: "credentials"; options: { duration: string } }
   | { kind: "registry"; options: Record<string, never> }
 // BEGIN CDC blueprints
+  | { kind: "agenda"; options: { capacity: number } }
   | { kind: "airdrop"; options: { capacity: number; duration: string } }
   | { kind: "allowancewallet"; options: { beneficiary: string; amount: Amount; duration: string } }
   | { kind: "attendance"; options: { capacity: number } }
@@ -1799,10 +2417,15 @@ export type Blueprint = {
   | { kind: "authorship"; options: Record<string, never> }
   | { kind: "batchcredit"; options: { duration: string } }
   | { kind: "bond"; options: { seller: string; beneficiary: string; amount: Amount; duration: string } }
+  | { kind: "bonding"; options: { amount: Amount; capacity: number } }
+  | { kind: "bookkeeping"; options: { capacity: number } }
   | { kind: "bookloan"; options: { capacity: number; duration: string } }
+  | { kind: "bounty"; options: { amount: Amount; duration: string } }
   | { kind: "bundle"; options: { capacity: number } }
+  | { kind: "buyback"; options: { amount: Amount } }
   | { kind: "calibration"; options: { capacity: number; duration: string } }
   | { kind: "capped"; options: { capacity: number } }
+  | { kind: "changeorder"; options: { beneficiary: string; capacity: number } }
   | { kind: "checkpoint"; options: { capacity: number } }
   | { kind: "circle"; options: { capacity: number } }
   | { kind: "circuit"; options: { beneficiary: string; duration: string } }
@@ -1818,41 +2441,56 @@ export type Blueprint = {
   | { kind: "directory"; options: Record<string, never> }
   | { kind: "donationbox"; options: Record<string, never> }
   | { kind: "duel"; options: { beneficiary: string; capacity: number } }
+  | { kind: "dutchsale"; options: { goal: Amount; amount: Amount; duration: string } }
+  | { kind: "earnest"; options: { seller: string; amount: Amount; goal: Amount; duration: string } }
   | { kind: "endorsements"; options: { capacity: number } }
   | { kind: "envelope"; options: { capacity: number } }
   | { kind: "equipment"; options: { capacity: number } }
   | { kind: "exam"; options: { duration: string } }
   | { kind: "feed"; options: { duration: string } }
+  | { kind: "finding"; options: { beneficiary: string } }
   | { kind: "follows"; options: Record<string, never> }
   | { kind: "forum"; options: Record<string, never> }
   | { kind: "forwarding"; options: { beneficiary: string } }
   | { kind: "fusion"; options: { capacity: number } }
   | { kind: "goalvault"; options: { goal: Amount } }
   | { kind: "gradebook"; options: { capacity: number } }
+  | { kind: "groupbuy"; options: { amount: Amount; capacity: number; duration: string } }
+  | { kind: "groupentry"; options: { beneficiary: string; capacity: number } }
   | { kind: "guardian"; options: { beneficiary: string; duration: string } }
   | { kind: "guestbook"; options: Record<string, never> }
   | { kind: "handover"; options: { duration: string } }
   | { kind: "heartbeat"; options: { duration: string } }
+  | { kind: "helpdesk"; options: { beneficiary: string; duration: string } }
   | { kind: "inheritance"; options: { beneficiary: string; duration: string } }
   | { kind: "inspection"; options: { beneficiary: string; capacity: number } }
+  | { kind: "inspectionpay"; options: { seller: string; amount: Amount; duration: string } }
   | { kind: "installment"; options: { beneficiary: string; amount: Amount; capacity: number; duration: string } }
   | { kind: "journal"; options: Record<string, never> }
   | { kind: "leaderboard"; options: { duration: string } }
   | { kind: "lease"; options: { duration: string } }
   | { kind: "leavebank"; options: Record<string, never> }
+  | { kind: "legalhold"; options: { beneficiary: string } }
+  | { kind: "limitbook"; options: { capacity: number } }
   | { kind: "loyalty"; options: { capacity: number } }
   | { kind: "maintenance"; options: { beneficiary: string; capacity: number } }
+  | { kind: "mandate"; options: { beneficiary: string; capacity: number } }
   | { kind: "manifest"; options: { beneficiary: string } }
   | { kind: "matched"; options: { beneficiary: string; duration: string } }
+  | { kind: "mediation"; options: { seller: string; beneficiary: string; amount: Amount; duration: string } }
   | { kind: "mentorship"; options: { capacity: number } }
   | { kind: "metered"; options: { beneficiary: string; amount: Amount } }
   | { kind: "mileage"; options: { beneficiary: string; capacity: number } }
+  | { kind: "milestones"; options: { seller: string; amount: Amount; capacity: number; duration: string } }
   | { kind: "moderation"; options: { capacity: number } }
   | { kind: "motion"; options: Record<string, never> }
+  | { kind: "netting"; options: { beneficiary: string; duration: string } }
   | { kind: "newsroom"; options: Record<string, never> }
   | { kind: "officehours"; options: { capacity: number; duration: string } }
   | { kind: "payroll"; options: Record<string, never> }
   | { kind: "petition"; options: { capacity: number } }
+  | { kind: "plusone"; options: Record<string, never> }
+  | { kind: "preorder"; options: { amount: Amount; capacity: number; duration: string } }
   | { kind: "prerequisite"; options: Record<string, never> }
   | { kind: "procurement"; options: { capacity: number; duration: string } }
   | { kind: "production"; options: { beneficiary: string; capacity: number } }
@@ -1864,25 +2502,40 @@ export type Blueprint = {
   | { kind: "rebate"; options: { amount: Amount; goal: Amount } }
   | { kind: "recall"; options: { capacity: number } }
   | { kind: "receipt"; options: { capacity: number } }
+  | { kind: "recording"; options: { beneficiary: string } }
+  | { kind: "recusal"; options: Record<string, never> }
   | { kind: "redemption"; options: Record<string, never> }
   | { kind: "referendum"; options: { capacity: number; duration: string } }
+  | { kind: "reimbursement"; options: { beneficiary: string; amount: Amount } }
   | { kind: "rental"; options: { duration: string } }
   | { kind: "reservation"; options: { capacity: number; duration: string } }
   | { kind: "reservevault"; options: { amount: Amount; duration: string } }
   | { kind: "rewardpool"; options: { amount: Amount; duration: string } }
+  | { kind: "roomplan"; options: { capacity: number } }
   | { kind: "rota"; options: { capacity: number } }
+  | { kind: "roundup"; options: { amount: Amount; beneficiary: string } }
   | { kind: "routing"; options: { capacity: number } }
   | { kind: "royalty"; options: { amount: Amount } }
   | { kind: "safelist"; options: { duration: string } }
+  | { kind: "salary"; options: { beneficiary: string; amount: Amount; duration: string } }
+  | { kind: "savingsclub"; options: { beneficiary: string; amount: Amount; capacity: number; duration: string } }
   | { kind: "scholarship"; options: { capacity: number; duration: string } }
+  | { kind: "seasonpass"; options: { beneficiary: string; capacity: number } }
+  | { kind: "seating"; options: { capacity: number } }
   | { kind: "shifts"; options: { capacity: number } }
   | { kind: "shipment"; options: Record<string, never> }
   | { kind: "showcase"; options: { capacity: number } }
+  | { kind: "sinkingfund"; options: { beneficiary: string } }
+  | { kind: "speakerqueue"; options: { capacity: number } }
+  | { kind: "sponsorship"; options: { seller: string; beneficiary: string; duration: string } }
+  | { kind: "stagecue"; options: Record<string, never> }
   | { kind: "stamina"; options: { capacity: number; duration: string } }
   | { kind: "stockroom"; options: { beneficiary: string } }
   | { kind: "subscription"; options: { beneficiary: string; amount: Amount; duration: string } }
   | { kind: "sweep"; options: { beneficiary: string; amount: Amount } }
   | { kind: "syllabus"; options: { capacity: number } }
+  | { kind: "timebank"; options: { duration: string } }
+  | { kind: "timedgate"; options: { duration: string } }
   | { kind: "timesheet"; options: Record<string, never> }
   | { kind: "tipping"; options: { amount: Amount } }
   | { kind: "vaultshares"; options: Record<string, never> }
@@ -1890,6 +2543,9 @@ export type Blueprint = {
   | { kind: "voucherbook"; options: Record<string, never> }
   | { kind: "waitlist"; options: Record<string, never> }
   | { kind: "warranty"; options: { capacity: number; duration: string } }
+  | { kind: "witness"; options: { beneficiary: string } }
+  | { kind: "workshop"; options: { capacity: number; duration: string } }
+  | { kind: "wristband"; options: { beneficiary: string; capacity: number } }
 // END CDC blueprints
   | { kind: "poll"; options: PollOptions }
   | { kind: "workflow"; options: WorkflowOptions }
@@ -2107,11 +2763,26 @@ export const finance: {
 // BEGIN CDC finance
   auction: typeof auction;
   bond: typeof bond;
+  bounty: typeof bounty;
+  dutchsale: typeof dutchsale;
+  earnest: typeof earnest;
   forwarding: typeof forwarding;
+  groupbuy: typeof groupbuy;
+  inspectionpay: typeof inspectionpay;
+  mediation: typeof mediation;
+  milestones: typeof milestones;
+  netting: typeof netting;
   payroll: typeof payroll;
   rebate: typeof rebate;
+  reimbursement: typeof reimbursement;
   rewardpool: typeof rewardpool;
+  roundup: typeof roundup;
   royalty: typeof royalty;
+  salary: typeof salary;
+  savingsclub: typeof savingsclub;
+  sinkingfund: typeof sinkingfund;
+  sponsorship: typeof sponsorship;
+  timebank: typeof timebank;
   tipping: typeof tipping;
 // END CDC finance
   invoice: typeof invoice;

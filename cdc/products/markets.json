@@ -1,0 +1,77 @@
+{
+  "buyback": {
+    "section": "markets",
+    "description": "An issuer assigns limited units before funding a fixed-price buyback. Sellers redeem their own remaining units. Only excess backing can be withdrawn.",
+    "reads": [
+      "units",
+      "reserved",
+      "balance"
+    ],
+    "actors": {
+      "redeem": "user"
+    }
+  },
+  "bonding": {
+    "section": "markets",
+    "description": "Issue integer units on a linear bonding curve with exact reverse pricing. Users choose slippage limits on purchases and sales.",
+    "reads": [
+      "supply",
+      "balance",
+      "units",
+      "ask",
+      "bid"
+    ],
+    "actors": {
+      "buy": "user",
+      "sell": "user"
+    }
+  },
+  "limitbook": {
+    "section": "markets",
+    "description": "An issuer creates a capped supply of integer units. A seller can list units at a fixed price and another account can atomically fill part of that listing.",
+    "reads": [
+      "units",
+      "listed",
+      "price"
+    ],
+    "actors": {
+      "list_units": "user",
+      "cancel": "user",
+      "fill": "user"
+    }
+  },
+  "preorder": {
+    "section": "markets",
+    "description": "Buyers reserve a fixed-price product before launch. The seller can confirm fulfillment once to collect or each buyer may cancel before confirmation. An expired order book cannot be confirmed.",
+    "reads": [
+      "orders",
+      "confirmed",
+      "balance"
+    ],
+    "actors": {
+      "reserve": "user",
+      "cancel": "user"
+    }
+  },
+  "roundup": {
+    "section": "finance",
+    "description": "A buyer pays a merchant and sends the difference to the next configured price multiple to a designated savings address. The buyer sets the maximum total.",
+    "reads": [
+      "saved",
+      "spent"
+    ],
+    "actors": {
+      "pay": "user"
+    }
+  },
+  "sinkingfund": {
+    "section": "finance",
+    "description": "The owner partitions a long-term savings balance into individual two-party projects. Both the owner and the beneficiary have separate steps before the beneficiary receives the money.",
+    "reads": [
+      "balance",
+      "allocated",
+      "approved"
+    ],
+    "actors": {}
+  }
+}

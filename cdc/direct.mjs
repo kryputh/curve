@@ -1,5 +1,21 @@
 // Generated from the compiled Soroban interfaces by products/generate.mjs.
 export const direct = {
+  "agenda": {
+    "section": "events",
+    "description": "Publish a fixed agenda after invited speakers confirm their titles.",
+    "fields": [
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "confirmed",
+      "speaker",
+      "title",
+      "published"
+    ],
+    "hash": "a7b6a28945deffd433c3333bef42989db2683192323735ba9c346793c58b4afc"
+  },
   "airdrop": {
     "section": "tokens",
     "description": "Allocate integer points to a list of recipients. Seal the list before claims. Unclaimed allocations expire at a common deadline.",
@@ -126,6 +142,43 @@ export const direct = {
     ],
     "hash": "9aa11557573429b03a2db3ec237c8c011bdaa1688007608f9e323a58acef7984"
   },
+  "bonding": {
+    "section": "markets",
+    "description": "Issue integer units on a linear bonding curve with exact reverse pricing. Users choose slippage limits on purchases and sales.",
+    "fields": [
+      "amount",
+      "capacity"
+    ],
+    "asset": true,
+    "actors": {
+      "buy": "user",
+      "sell": "user"
+    },
+    "reads": [
+      "supply",
+      "balance",
+      "units",
+      "ask",
+      "bid"
+    ],
+    "hash": "47839e4ed12e627707054ca9a18fe35ed104585728bcd33073f55ac1abc7bb5e"
+  },
+  "bookkeeping": {
+    "section": "business",
+    "description": "Record balanced debit and credit entries with irreversible reversal records.",
+    "fields": [
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "debits",
+      "credits",
+      "reversed",
+      "posted"
+    ],
+    "hash": "4887f9c093d3cc42a3a67c8d40bed2bdca7147f6f8ea9ca338caf381c4291b08"
+  },
   "bookloan": {
     "section": "education",
     "description": "Track numbered physical copies up to capacity. A librarian issues and checks in loans with due dates and grants one renewal per loan.",
@@ -143,6 +196,26 @@ export const direct = {
     ],
     "hash": "7819b6fd7de1db3479fc319cf075458bb97601c6c3ab0a44423e79355f47db0f"
   },
+  "bounty": {
+    "section": "finance",
+    "description": "The sponsor funds one reward. Entrants submit one unique public reference per address. The sponsor selects a winner before the deadline or reclaims the reward afterward.",
+    "fields": [
+      "amount",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "submit": "user"
+    },
+    "reads": [
+      "balance",
+      "deadline",
+      "closed",
+      "entry",
+      "winner"
+    ],
+    "hash": "810eaaec42ffed6f8c7ccc005a356be88805cd5d9e74165193562b94ba042f3d"
+  },
   "bundle": {
     "section": "inventory",
     "description": "Define a fixed bill of materials with up to sixteen components. Packing and unpacking consume and restore components atomically.",
@@ -157,6 +230,23 @@ export const direct = {
       "required"
     ],
     "hash": "926b1995aadcfdb32adc71eb224a07049839fc1449e65564f3d4029d4d33734a"
+  },
+  "buyback": {
+    "section": "markets",
+    "description": "An issuer assigns limited units before funding a fixed-price buyback. Sellers redeem their own remaining units. Only excess backing can be withdrawn.",
+    "fields": [
+      "amount"
+    ],
+    "asset": true,
+    "actors": {
+      "redeem": "user"
+    },
+    "reads": [
+      "units",
+      "reserved",
+      "balance"
+    ],
+    "hash": "58a2e252e95908015ba7f2a0dddfa7bb6087107b05600744e20f2101447e3c0a"
   },
   "calibration": {
     "section": "manufacturing",
@@ -192,6 +282,22 @@ export const direct = {
       "balance"
     ],
     "hash": "70fa841d24688cbcdc09896f074ffd4528225eded5c3c9aaa904183cdec288a7"
+  },
+  "changeorder": {
+    "section": "business",
+    "description": "Require a counterparty to approve proposed changes within a total budget.",
+    "fields": [
+      "beneficiary",
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "remaining",
+      "status",
+      "units"
+    ],
+    "hash": "7599bbd28f66440eb1e01341db499fa692395224693e3e85d03fb8de5d33099d"
   },
   "checkpoint": {
     "section": "logistics",
@@ -444,6 +550,44 @@ export const direct = {
     ],
     "hash": "69ed6fd8a496c729c38fb0b14153e30be26599ed7ab34c7145901899517b4c53"
   },
+  "dutchsale": {
+    "section": "finance",
+    "description": "One sale record is awarded to the first buyer accepting a falling price. The price descends from goal to amount over duration and remains at the floor.",
+    "fields": [
+      "goal",
+      "amount",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "buy": "buyer"
+    },
+    "reads": [
+      "balance",
+      "price",
+      "sold",
+      "buyer"
+    ],
+    "hash": "98344f9adc3d24b6ab14fc706e4f9237547df9f3a72f046030a412a3807a7daf"
+  },
+  "earnest": {
+    "section": "finance",
+    "description": "A buyer reserves with a deposit of amount. Paying the remainder of goal closes the sale. The merchant may cancel and refund, otherwise a missed deadline forfeits the deposit.",
+    "fields": [
+      "seller",
+      "amount",
+      "goal",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "balance",
+      "deadline",
+      "status"
+    ],
+    "hash": "6d21cded58f0fc105192c949bd05f1715572cea0bb1dfd349bc5a97c2144af29"
+  },
   "endorsements": {
     "section": "social",
     "description": "Users allocate a limited personal supply of endorsements to other addresses by skill. Retracting one restores a slot.",
@@ -522,6 +666,22 @@ export const direct = {
       "sequence"
     ],
     "hash": "03df41534a6010a781cfa6b4c5346b538d2fd2c3b6cc82c25be09539a65f3a0e"
+  },
+  "finding": {
+    "section": "business",
+    "description": "Track audit findings, remediation revisions and independent acceptance.",
+    "fields": [
+      "beneficiary"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "status",
+      "outstanding",
+      "revisions",
+      "evidence"
+    ],
+    "hash": "b597f75c3010ae73145762501d6bcf2335a0ecfc91cd33182be60ce344b7c484"
   },
   "follows": {
     "section": "social",
@@ -623,6 +783,44 @@ export const direct = {
     ],
     "hash": "47a0a3b5258a06a98ebcf929d4b17c2246bae8dc1c63c0e7659c10910d6cd311"
   },
+  "groupbuy": {
+    "section": "finance",
+    "description": "Customers reserve a fixed-price unit each. The merchant receives the pool immediately at full capacity. An incomplete order can be refunded at expiry. Delivery remains external.",
+    "fields": [
+      "amount",
+      "capacity",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "reserve": "buyer",
+      "refund": "buyer"
+    },
+    "reads": [
+      "balance",
+      "quantity",
+      "expires",
+      "complete",
+      "reserved"
+    ],
+    "hash": "3d1d83436e6a39463837bcd16b31c75754d3f9819e75289c3a9cd07ccf2cc7a0"
+  },
+  "groupentry": {
+    "section": "events",
+    "description": "Allocate group admission quotas and account for admission and released places.",
+    "fields": [
+      "beneficiary",
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "free",
+      "admitted",
+      "remaining"
+    ],
+    "hash": "02f633a9eb24230eacef492bd56c62f841cf3cdbd5cbd1380f482c5e9c368c43"
+  },
   "guardian": {
     "section": "wallets",
     "description": "A guardian can suspend spending once per owner authorization. The owner can rearm after the suspension ends.",
@@ -686,6 +884,26 @@ export const direct = {
     ],
     "hash": "b726e7905201c562274e4de037f350d997eb927f27d9bdd7d30e039eaac7ab40"
   },
+  "helpdesk": {
+    "section": "business",
+    "description": "Accept public tickets with operator responses and response deadlines.",
+    "fields": [
+      "beneficiary",
+      "duration"
+    ],
+    "asset": false,
+    "actors": {
+      "file": "user"
+    },
+    "reads": [
+      "file",
+      "ticket",
+      "response",
+      "deadline_at",
+      "late"
+    ],
+    "hash": "a2435c0e7de03b02d1c983e98ade877050197df52f1abc07143d435ef5b9dbbc"
+  },
   "inheritance": {
     "section": "wallets",
     "description": "The owner renews an inactivity deadline by checking in. At expiry only the named heir can withdraw.",
@@ -720,6 +938,23 @@ export const direct = {
       "outcome"
     ],
     "hash": "f79e590f6215770c1cd25a64b5d81fe87181d9a9794e462b3455dc17b520676f"
+  },
+  "inspectionpay": {
+    "section": "finance",
+    "description": "A buyer prepays a seller for an inspection period. The buyer can return the payment during that window. Approval or expiry pays the seller.",
+    "fields": [
+      "seller",
+      "amount",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "balance",
+      "deadline",
+      "closed"
+    ],
+    "hash": "b39413f78b176056d5dbea0f31066473836273f7d54c25c6927b7f8824464928"
   },
   "installment": {
     "section": "wallets",
@@ -800,6 +1035,40 @@ export const direct = {
     ],
     "hash": "e21ef281abf52e3f6f33f8cee1e14e148a061f30635f76bf3421600200be4a0a"
   },
+  "legalhold": {
+    "section": "business",
+    "description": "Prevent document retirement while any legal hold remains active.",
+    "fields": [
+      "beneficiary"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "holds",
+      "held",
+      "retired"
+    ],
+    "hash": "89d3657b42ce4a62ff222f562a4fbab1e7fa5805c205da6d1b91082f9caf8f70"
+  },
+  "limitbook": {
+    "section": "markets",
+    "description": "An issuer creates a capped supply of integer units. A seller can list units at a fixed price and another account can atomically fill part of that listing.",
+    "fields": [
+      "capacity"
+    ],
+    "asset": true,
+    "actors": {
+      "list_units": "user",
+      "cancel": "user",
+      "fill": "user"
+    },
+    "reads": [
+      "units",
+      "listed",
+      "price"
+    ],
+    "hash": "efec1843cde414ecb3d458c74b4e5632002ab794d17a8dc3e0cba09d842353f0"
+  },
   "loyalty": {
     "section": "tokens",
     "description": "A merchant records purchases once. Each threshold of accumulated stamps can be exchanged for a recorded reward.",
@@ -832,6 +1101,23 @@ export const direct = {
       "record"
     ],
     "hash": "382aaaadc9dede322c4931f1ba8b42716c70fa1579c75799bcbbe65d2d13010c"
+  },
+  "mandate": {
+    "section": "business",
+    "description": "Delegate a bounded number of actions under a specified scope.",
+    "fields": [
+      "beneficiary",
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "scope",
+      "remaining",
+      "recorded",
+      "revoked"
+    ],
+    "hash": "b8545550eb35ec91d89096cbe0a02437a552c967342dac1ad9902545697bdf2e"
   },
   "manifest": {
     "section": "logistics",
@@ -867,6 +1153,27 @@ export const direct = {
       "matched"
     ],
     "hash": "0b9d576912a68abd0e52c0f2598069acb250daa68fcd4e4ebf732a72fa393737"
+  },
+  "mediation": {
+    "section": "finance",
+    "description": "Buyer and seller can settle by release or refund. Either may escalate to the named beneficiary as mediator before expiry. An unresolved case refunds the buyer at expiry.",
+    "fields": [
+      "seller",
+      "beneficiary",
+      "amount",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "escalate": "party"
+    },
+    "reads": [
+      "balance",
+      "deadline",
+      "disputed",
+      "closed"
+    ],
+    "hash": "be987c83cc743b98816c47cdb720784af3046e9033dfcf1b0ec4e41d7341fcbd"
   },
   "mentorship": {
     "section": "education",
@@ -922,6 +1229,26 @@ export const direct = {
     ],
     "hash": "bd6a46e5d0e1df50f77319e6aee220387659f4972ef168c1b878e7ca143bc76d"
   },
+  "milestones": {
+    "section": "finance",
+    "description": "A client locks equal payments for several milestones. The contractor submits each in sequence. The client may accept, reject for rework or refund unfinished work at expiry.",
+    "fields": [
+      "seller",
+      "amount",
+      "capacity",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "balance",
+      "approved",
+      "pending",
+      "expires",
+      "closed"
+    ],
+    "hash": "9ed4468e3b3c9efd2d3d734ef8e1187c26497435c9b4c844f6ea8725287f125b"
+  },
   "moderation": {
     "section": "social",
     "description": "Each address can flag a public reference once. A threshold hides it until a moderator issues a binding decision.",
@@ -954,6 +1281,29 @@ export const direct = {
       "sponsor"
     ],
     "hash": "80bb1d146face9ac56f34785f02bddd1dea823238430fe063656490a90b3fe65"
+  },
+  "netting": {
+    "section": "finance",
+    "description": "Two parties record reciprocal liabilities against prepaid collateral. At expiry each withdraws its unused collateral plus its counterparty’s obligations.",
+    "fields": [
+      "beneficiary",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "post": "user",
+      "commit": "user",
+      "settle": "user"
+    },
+    "reads": [
+      "balance",
+      "expires",
+      "collateral",
+      "committed",
+      "due",
+      "withdrawn"
+    ],
+    "hash": "7477967fe67785a20d09b189418ba82596c7b734407dd984d37c088cd1839303"
   },
   "newsroom": {
     "section": "social",
@@ -1021,6 +1371,42 @@ export const direct = {
       "signed"
     ],
     "hash": "b9e69ba45654792c192ecad6ac12f9e4fcc9ca53a2aff6061e2b3e2b76a42509"
+  },
+  "plusone": {
+    "section": "events",
+    "description": "Allow an invited attendee to nominate one companion before admission.",
+    "fields": [],
+    "asset": false,
+    "actors": {
+      "nominate": "user",
+      "clear": "user"
+    },
+    "reads": [
+      "invited",
+      "admitted",
+      "companion"
+    ],
+    "hash": "4a10600f611d8d8f51ea795c2026057ca6152cd308a4c5f5974b2a97f7f0c59b"
+  },
+  "preorder": {
+    "section": "markets",
+    "description": "Buyers reserve a fixed-price product before launch. The seller can confirm fulfillment once to collect or each buyer may cancel before confirmation. An expired order book cannot be confirmed.",
+    "fields": [
+      "amount",
+      "capacity",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "reserve": "user",
+      "cancel": "user"
+    },
+    "reads": [
+      "orders",
+      "confirmed",
+      "balance"
+    ],
+    "hash": "1f650757283d092368ba3fe18bdf2fe182ce777a282af8912fc5158c5db7c72f"
   },
   "prerequisite": {
     "section": "education",
@@ -1213,6 +1599,38 @@ export const direct = {
     ],
     "hash": "ab111e4df912ff1a5051063ad56d9f50ad3d9028b4e6c1326bdddfa786cfc937"
   },
+  "recording": {
+    "section": "events",
+    "description": "Require speaker consent for each version of a recording before publication.",
+    "fields": [
+      "beneficiary"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "version",
+      "reference",
+      "approved",
+      "released"
+    ],
+    "hash": "7628b6d65681d9f8ec633c6fdccf5d3d075cef71c842c0101cd2629390932b90"
+  },
+  "recusal": {
+    "section": "business",
+    "description": "Assign reviewers to matters and track recusals and submitted opinions.",
+    "fields": [],
+    "asset": false,
+    "actors": {
+      "recuse": "user",
+      "submit": "user"
+    },
+    "reads": [
+      "status",
+      "received",
+      "opinion"
+    ],
+    "hash": "2d3449aad681ee687ef416449b7f9cee8d2f6fa0dcaa3342d9e7f14dbdcf217a"
+  },
   "redemption": {
     "section": "security",
     "description": "An issuer assigns single-use public voucher serials to recipients. Revoked or spent serials cannot be reissued.",
@@ -1245,6 +1663,22 @@ export const direct = {
       "closes"
     ],
     "hash": "92add34c7b994bb380ed8a0de27f1e44480eb5291b6bbd1b781e24bff6ccc519"
+  },
+  "reimbursement": {
+    "section": "finance",
+    "description": "The employee files numbered claims below a per-claim cap. An employer approval pays the employee atomically. Rejected or settled identifiers cannot be reused.",
+    "fields": [
+      "beneficiary",
+      "amount"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "balance",
+      "status",
+      "cost"
+    ],
+    "hash": "10e19c5d325800b21eda34edb6b178c55525bfee382f8ab3e98b4a53da4f5ee1"
   },
   "rental": {
     "section": "collectibles",
@@ -1319,6 +1753,21 @@ export const direct = {
     ],
     "hash": "d50b77d4344dcf6b381da83779d0d013eb1b2d3cb74f2904d7eeea4d71a9a5ef"
   },
+  "roomplan": {
+    "section": "events",
+    "description": "Assign presenters to rooms and time slots, with relocation and cancellation.",
+    "fields": [
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "occupied",
+      "presenter",
+      "room"
+    ],
+    "hash": "d161de0dd942e6d0fa037c594b9c2ce1a6a3d300ef7a13cb81bf7f6f6645ef17"
+  },
   "rota": {
     "section": "community",
     "description": "Fill an ordered roster with distinct addresses. Only the current participant can hand the turn to the next person in rotation.",
@@ -1335,6 +1784,23 @@ export const direct = {
       "completed"
     ],
     "hash": "84192a04c236e0b375ed007fdb9332a70e9012a62bf3b515261c2cfea96b1395"
+  },
+  "roundup": {
+    "section": "finance",
+    "description": "A buyer pays a merchant and sends the difference to the next configured price multiple to a designated savings address. The buyer sets the maximum total.",
+    "fields": [
+      "amount",
+      "beneficiary"
+    ],
+    "asset": true,
+    "actors": {
+      "pay": "user"
+    },
+    "reads": [
+      "saved",
+      "spent"
+    ],
+    "hash": "b5eac54e67ebce3b8ba2f0c6105f5a90c5ce75881d589e896128459083860363"
   },
   "routing": {
     "section": "infrastructure",
@@ -1384,6 +1850,49 @@ export const direct = {
     ],
     "hash": "138c1d73506f6b78a3ea48f4cf1de8448b3970d3f9825b9731fd25e672fc5084"
   },
+  "salary": {
+    "section": "finance",
+    "description": "An employer prepays a linear salary stream. Cancellation refunds unearned wages while leaving accrued wages available to the employee.",
+    "fields": [
+      "beneficiary",
+      "amount",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "balance",
+      "earned",
+      "available",
+      "paid",
+      "stopped"
+    ],
+    "hash": "0550736a201810963bb96dd522b9e0091a70e64d597b3b48b1cee2f73870f4d7"
+  },
+  "savingsclub": {
+    "section": "finance",
+    "description": "The owner admits members. Equal stakes are released to the chosen beneficiary only after all seats fill and every member votes yes. Otherwise each member can recover their stake at expiry.",
+    "fields": [
+      "beneficiary",
+      "amount",
+      "capacity",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "join": "user",
+      "approve": "user",
+      "refund": "user"
+    },
+    "reads": [
+      "balance",
+      "members",
+      "approvals",
+      "expires",
+      "released"
+    ],
+    "hash": "764b69e423c5f3b20d6935a1e87a5b2e7e2f7a63889d039693540a589aa5f42d"
+  },
   "scholarship": {
     "section": "education",
     "description": "Record public scholarship applications with a deadline and a limited number of offers. Applicants can decline to return a seat. This records awards only and transfers no funds.",
@@ -1403,6 +1912,41 @@ export const direct = {
       "closes"
     ],
     "hash": "48dd28bdf1b5643e6dc6ce1b3ac1096426f063b91d13df8108fcff6612828641"
+  },
+  "seasonpass": {
+    "section": "events",
+    "description": "Issue transferable season tickets with one admission per fixture.",
+    "fields": [
+      "beneficiary",
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "holder",
+      "used",
+      "entered"
+    ],
+    "hash": "1f1422efb0f7af5d8e97d4da9461a93a5d5f7ccc3a9abf6ec425777e63825254"
+  },
+  "seating": {
+    "section": "events",
+    "description": "Assign numbered seats and require both holders to consent to swaps.",
+    "fields": [
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {
+      "offer": "user",
+      "cancel": "user",
+      "accept": "user"
+    },
+    "reads": [
+      "seat",
+      "holder",
+      "frozen"
+    ],
+    "hash": "549c624aff123ab34775f605e7ab33327db228a7fd80529d85dcb022c5601c2a"
   },
   "shifts": {
     "section": "employment",
@@ -1451,6 +1995,73 @@ export const direct = {
       "exhibits"
     ],
     "hash": "25ad4680934c0e7356fdd85814618fe9dc0df1dbe77113a633df1d78faa18148"
+  },
+  "sinkingfund": {
+    "section": "finance",
+    "description": "The owner partitions a long-term savings balance into individual two-party projects. Both the owner and the beneficiary have separate steps before the beneficiary receives the money.",
+    "fields": [
+      "beneficiary"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "balance",
+      "allocated",
+      "approved"
+    ],
+    "hash": "feceacb0379c131f9e315050f5578199e4ed53465a0a151a102963ce81f7289b"
+  },
+  "speakerqueue": {
+    "section": "events",
+    "description": "Accept audience questions, collect endorsements and select one speaker at a time.",
+    "fields": [
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {
+      "ask": "user",
+      "endorse": "user"
+    },
+    "reads": [
+      "question",
+      "speaker",
+      "votes",
+      "answered",
+      "current"
+    ],
+    "hash": "bcaa240e3604dc131ac163025cf3bfb50754e961e5785a911ce41262364ed113"
+  },
+  "sponsorship": {
+    "section": "finance",
+    "description": "A sponsor funds a service allowance. Only the beneficiary can authorize numbered payments to the specified provider. Unspent credit returns to the sponsor after expiry.",
+    "fields": [
+      "seller",
+      "beneficiary",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "balance",
+      "expires",
+      "payment"
+    ],
+    "hash": "7e0908f31753bb4bb0384758b59232edb1b8ba80093da7271992c3a8989fc22d"
+  },
+  "stagecue": {
+    "section": "events",
+    "description": "Queue performers and record sequential performance start and end times.",
+    "fields": [],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "current",
+      "performer",
+      "status",
+      "started",
+      "ended"
+    ],
+    "hash": "4365f4cd45aa2860616d10b5b79cf3b2d15e7c3a29687f7bf5b2d9251220464c"
   },
   "stamina": {
     "section": "gaming",
@@ -1533,6 +2144,40 @@ export const direct = {
       "submission"
     ],
     "hash": "568b1a0d121ce7a167ff7504b068f8912c243231b38010a049e241d136b4f796"
+  },
+  "timebank": {
+    "section": "finance",
+    "description": "Every deposit receives an independent maturity and receipt number. The receipt owner can assign a pending deposit to a new recipient or redeem it at maturity.",
+    "fields": [
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "open": "from"
+    },
+    "reads": [
+      "balance",
+      "holder",
+      "value",
+      "maturity"
+    ],
+    "hash": "cb1af12f961ad121f7400bd4756b0b1e070b6f8486c98ded328748f0868cf001"
+  },
+  "timedgate": {
+    "section": "events",
+    "description": "Admit invited guests during an operator controlled time window.",
+    "fields": [
+      "duration"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "closes",
+      "active",
+      "arrived",
+      "checkin"
+    ],
+    "hash": "8cce5d56b2b42d5512c1c4e26eb4ad6d81db23354030e3e0296eb1fb32ecdbc2"
   },
   "timesheet": {
     "section": "employment",
@@ -1647,5 +2292,57 @@ export const direct = {
       "reference"
     ],
     "hash": "58923bec68798927f8125db48ba6ecf7c9c75c66039c2433fbffaa54ef8bf00f"
+  },
+  "witness": {
+    "section": "business",
+    "description": "Require a second party to attest to a statement before confirmation.",
+    "fields": [
+      "beneficiary"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "statement",
+      "witnessed",
+      "confirmed"
+    ],
+    "hash": "06629cb4616aa53f329aeb5a490bf561656f3f173c54f5a593e5db2971013b07"
+  },
+  "workshop": {
+    "section": "events",
+    "description": "Run invited enrollment with capacity limits and an enrollment window.",
+    "fields": [
+      "capacity",
+      "duration"
+    ],
+    "asset": false,
+    "actors": {
+      "join": "user",
+      "leave": "user"
+    },
+    "reads": [
+      "countdown",
+      "registered",
+      "enrolled",
+      "confirmed"
+    ],
+    "hash": "8d308da7ba3cae9c7f5de4b0af9e20261dfc61341ebe6ce0ff183f509ab6d40d"
+  },
+  "wristband": {
+    "section": "events",
+    "description": "Issue wristbands and track entry, exit, occupancy and permanent retirement.",
+    "fields": [
+      "beneficiary",
+      "capacity"
+    ],
+    "asset": false,
+    "actors": {},
+    "reads": [
+      "visits",
+      "occupancy",
+      "inside",
+      "retired"
+    ],
+    "hash": "16049c1d606c6d0899243041fceaf0f4a4cb86a5d7d1f551b8a44e4456acba8b"
   }
 };

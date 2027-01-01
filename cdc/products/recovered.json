@@ -1,0 +1,234 @@
+{
+  "wristband": {
+    "section": "events",
+    "description": "Issue wristbands and track entry, exit, occupancy and permanent retirement.",
+    "reads": [
+      "visits",
+      "occupancy",
+      "inside",
+      "retired"
+    ],
+    "actors": {}
+  },
+  "speakerqueue": {
+    "section": "events",
+    "description": "Accept audience questions, collect endorsements and select one speaker at a time.",
+    "reads": [
+      "question",
+      "speaker",
+      "votes",
+      "answered",
+      "current"
+    ],
+    "actors": {
+      "ask": "user",
+      "endorse": "user"
+    }
+  },
+  "agenda": {
+    "section": "events",
+    "description": "Publish a fixed agenda after invited speakers confirm their titles.",
+    "reads": [
+      "confirmed",
+      "speaker",
+      "title",
+      "published"
+    ],
+    "actors": {}
+  },
+  "roomplan": {
+    "section": "events",
+    "description": "Assign presenters to rooms and time slots, with relocation and cancellation.",
+    "reads": [
+      "occupied",
+      "presenter",
+      "room"
+    ],
+    "actors": {}
+  },
+  "recording": {
+    "section": "events",
+    "description": "Require speaker consent for each version of a recording before publication.",
+    "reads": [
+      "version",
+      "reference",
+      "approved",
+      "released"
+    ],
+    "actors": {}
+  },
+  "recusal": {
+    "section": "business",
+    "description": "Assign reviewers to matters and track recusals and submitted opinions.",
+    "reads": [
+      "status",
+      "received",
+      "opinion"
+    ],
+    "actors": {
+      "recuse": "user",
+      "submit": "user"
+    }
+  },
+  "helpdesk": {
+    "section": "business",
+    "description": "Accept public tickets with operator responses and response deadlines.",
+    "reads": [
+      "file",
+      "ticket",
+      "response",
+      "deadline_at",
+      "late"
+    ],
+    "actors": {
+      "file": "user"
+    }
+  },
+  "groupentry": {
+    "section": "events",
+    "description": "Allocate group admission quotas and account for admission and released places.",
+    "reads": [
+      "free",
+      "admitted",
+      "remaining"
+    ],
+    "actors": {}
+  },
+  "finding": {
+    "section": "business",
+    "description": "Track audit findings, remediation revisions and independent acceptance.",
+    "reads": [
+      "status",
+      "outstanding",
+      "revisions",
+      "evidence"
+    ],
+    "actors": {}
+  },
+  "timedgate": {
+    "section": "events",
+    "description": "Admit invited guests during an operator controlled time window.",
+    "reads": [
+      "closes",
+      "active",
+      "arrived",
+      "checkin"
+    ],
+    "actors": {}
+  },
+  "bookkeeping": {
+    "section": "business",
+    "description": "Record balanced debit and credit entries with irreversible reversal records.",
+    "reads": [
+      "debits",
+      "credits",
+      "reversed",
+      "posted"
+    ],
+    "actors": {}
+  },
+  "mandate": {
+    "section": "business",
+    "description": "Delegate a bounded number of actions under a specified scope.",
+    "reads": [
+      "scope",
+      "remaining",
+      "recorded",
+      "revoked"
+    ],
+    "actors": {}
+  },
+  "plusone": {
+    "section": "events",
+    "description": "Allow an invited attendee to nominate one companion before admission.",
+    "reads": [
+      "invited",
+      "admitted",
+      "companion"
+    ],
+    "actors": {
+      "nominate": "user",
+      "clear": "user"
+    }
+  },
+  "stagecue": {
+    "section": "events",
+    "description": "Queue performers and record sequential performance start and end times.",
+    "reads": [
+      "current",
+      "performer",
+      "status",
+      "started",
+      "ended"
+    ],
+    "actors": {}
+  },
+  "seating": {
+    "section": "events",
+    "description": "Assign numbered seats and require both holders to consent to swaps.",
+    "reads": [
+      "seat",
+      "holder",
+      "frozen"
+    ],
+    "actors": {
+      "offer": "user",
+      "cancel": "user",
+      "accept": "user"
+    }
+  },
+  "workshop": {
+    "section": "events",
+    "description": "Run invited enrollment with capacity limits and an enrollment window.",
+    "reads": [
+      "countdown",
+      "registered",
+      "enrolled",
+      "confirmed"
+    ],
+    "actors": {
+      "join": "user",
+      "leave": "user"
+    }
+  },
+  "changeorder": {
+    "section": "business",
+    "description": "Require a counterparty to approve proposed changes within a total budget.",
+    "reads": [
+      "remaining",
+      "status",
+      "units"
+    ],
+    "actors": {}
+  },
+  "witness": {
+    "section": "business",
+    "description": "Require a second party to attest to a statement before confirmation.",
+    "reads": [
+      "statement",
+      "witnessed",
+      "confirmed"
+    ],
+    "actors": {}
+  },
+  "seasonpass": {
+    "section": "events",
+    "description": "Issue transferable season tickets with one admission per fixture.",
+    "reads": [
+      "holder",
+      "used",
+      "entered"
+    ],
+    "actors": {}
+  },
+  "legalhold": {
+    "section": "business",
+    "description": "Prevent document retirement while any legal hold remains active.",
+    "reads": [
+      "holds",
+      "held",
+      "retired"
+    ],
+    "actors": {}
+  }
+}

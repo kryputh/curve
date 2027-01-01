@@ -39,7 +39,8 @@
     "split/split.wasm",
     "products/*.wasm",
     "DIRECT.md",
-    "CONTRACTS.md"
+    "CONTRACTS.md",
+    "VERIFICATION.md"
   ],
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"

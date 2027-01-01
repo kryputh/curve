@@ -1,10 +1,10 @@
 {
   "name": "@curve/cdc",
   "version": "0.3.0",
-  "description": "Curve CDC \u2014 Stellar payments, wallets, vaults, polls, passes and workflows",
+  "description": "Curve CDC \u2014 direct Stellar and Soroban contract functions across JavaScript, TypeScript, Python, Go, Java, Rust and HTML",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "bin": {
     "curve-cdc": "./cli.mjs",
@@ -41,7 +41,9 @@
     "DIRECT.md",
     "CONTRACTS.md",
     "VERIFICATION.md",
-    "STELLAR.md"
+    "STELLAR.md",
+    "RELEASE.md",
+    "COVERAGE.md"
   ],
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
@@ -59,7 +61,8 @@
     "build:products": "bash products/rebuild.sh",
     "test": "node products/generate.mjs --check && node --test *.test.mjs",
     "prepublishOnly": "npm test",
-    "build:library": "node library/build.mjs"
+    "build:library": "node library/build.mjs",
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "overrides": {
     "axios": "1.23.0"

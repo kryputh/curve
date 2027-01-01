@@ -32,6 +32,16 @@ console.log(await savings.balance(), await savings.unlock())
 
 The first call creates a local signing identity, obtains test XLM via Friendbot, installs the compiled code if missing, deploys the contract and returns a client. Use the same name and configuration to reconnect. Repeating a deposit sends money again. Use a different name for new rules. This package targets **Stellar Testnet**, which resets periodically. Mainnet requires explicit opt-in and a separate signer.
 
+## Command line
+
+Run `curve-cdc --help` for commands and `curve-cdc --version` for the installed version. Direct deployment uses the same functions as the language APIs.
+
+```sh
+curve-cdc deploy quota api '{"capacity":100,"duration":"1 day"}'
+```
+
+Run `curve-cdc call NAME ACTION ARG...` to invoke a saved contract. Read [RELEASE.md](RELEASE.md) for package verification and publishing.
+
 ## Language guides
 
 [Python](bindings/python/README.md) · [Go](bindings/go/README.md) · [Java](bindings/java/README.md) · [Rust](bindings/rust/README.md) · [HTML](HTML.md)

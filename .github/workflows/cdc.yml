@@ -49,6 +49,10 @@ jobs:
           (cd bindings/go && go test -count=1 ./...)
           (cd bindings/java && CURVE_HOME=$(mktemp -d) mvn -B test)
           (cd bindings/rust && cargo test --locked && CURVE_HOME=$(mktemp -d) cargo test --locked -- --ignored)
+      - name: Verify installed npm package
+        run: npm run verify:package
+        env:
+          CURVE_LOCAL: '1'
       - run: npm pack --dry-run
   publish:
     needs: verify

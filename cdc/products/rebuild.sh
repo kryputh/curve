@@ -13,9 +13,13 @@ for dir in "$target"/{wasm32v1-none/,}release/{deps,build/*/*/out}; do
 done
 mapfile -t sdk < <(find "$target/wasm32v1-none/release" -name 'libsoroban_sdk-*.rlib')
 [[ ${#sdk[@]} == 1 ]] || { echo "Use a clean target directory." >&2; exit 1; }
-for name in budget notice joint invoice gift store roles credentials registry; do
+for source in products/*.rs; do
+  name=$(basename "$source" .rs)
+  [[ $name != *_common ]] || continue
+  if (( $# > 0 )) && [[ " $* " != *" $name "* ]]; then continue; fi
   rustc --edition=2021 --crate-name "curve_$name" --crate-type cdylib --target wasm32v1-none \
     -C opt-level=z -C overflow-checks=yes -C panic=abort -C lto -C strip=symbols \
     "${dirs[@]}" --extern soroban_sdk="${sdk[0]}" -o "$tmp/$name.wasm" "products/$name.rs"
   install -m 644 "$tmp/$name.wasm" "products/$name.wasm"
 done
+if (( $# == 0 )); then node products/generate.mjs; fi

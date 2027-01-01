@@ -1,0 +1,104 @@
+{
+  "forwarding": {
+    "section": "finance",
+    "description": "A merchant collects payments under unique per-payer order references. The current payout recipient can nominate a successor who must accept before funds redirect.",
+    "reads": [
+      "balance",
+      "recipient",
+      "paid"
+    ],
+    "actors": {
+      "pay": "payer"
+    }
+  },
+  "royalty": {
+    "section": "finance",
+    "description": "A creator earns a fixed royalty on each paid resale of a single ownership record. The current owner posts or cancels a listing.",
+    "reads": [
+      "balance",
+      "holder",
+      "price",
+      "sales"
+    ],
+    "actors": {
+      "buy": "buyer"
+    }
+  },
+  "payroll": {
+    "section": "finance",
+    "description": "An employer irrevocably funds individual payslips with one payroll number per employee. Employees withdraw their accumulated credit.",
+    "reads": [
+      "balance",
+      "owed",
+      "slip"
+    ],
+    "actors": {
+      "collect": "employee"
+    }
+  },
+  "tipping": {
+    "section": "finance",
+    "description": "The creator sets a minimum tip. Each tip is paid immediately to a chosen creator account and the highest single tip determines the public leader.",
+    "reads": [
+      "balance",
+      "leader",
+      "best",
+      "tipped"
+    ],
+    "actors": {
+      "tip": "payer"
+    }
+  },
+  "rewardpool": {
+    "section": "finance",
+    "description": "A sponsor funds a fixed reward per eligible address. One claim per address is allowed before expiry. Unused credit can be recovered after expiry.",
+    "reads": [
+      "balance",
+      "eligible",
+      "claimed",
+      "expires"
+    ],
+    "actors": {
+      "claim": "user"
+    }
+  },
+  "bond": {
+    "section": "finance",
+    "description": "The principal posts a performance bond. An independent arbitrator can award a partial penalty to the beneficiary during the dispute window. Remaining funds return to the principal. Set seller to the arbitrator address.",
+    "reads": [
+      "balance",
+      "ends",
+      "penalty",
+      "closed"
+    ],
+    "actors": {}
+  },
+  "auction": {
+    "section": "finance",
+    "description": "An ascending auction sells one winner record. Outbid participants can withdraw their full losing bids. Settlement pays the creator after the deadline.",
+    "reads": [
+      "balance",
+      "highest",
+      "leader",
+      "credit",
+      "ends",
+      "settled"
+    ],
+    "actors": {
+      "bid": "bidder",
+      "refund": "bidder"
+    }
+  },
+  "rebate": {
+    "section": "finance",
+    "description": "A merchant rebates a fixed amount to each buyer on the first payment reaching the cumulative purchase threshold. The triggering payment must cover the rebate.",
+    "reads": [
+      "balance",
+      "spent",
+      "rewarded"
+    ],
+    "actors": {
+      "pay": "buyer"
+    }
+  }
+}

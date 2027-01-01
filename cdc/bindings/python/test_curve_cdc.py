@@ -64,6 +64,8 @@ class TestBridge(unittest.TestCase):
     def test_variant(self):
         with TemporaryDirectory() as home, patch.dict(os.environ, CURVE_HOME=home):
             c = Client()
+            c.quota("usage", 2, "1 hour")
+            self.assertEqual(c.call("usage", "left", c.account()), 2)
             c.budget("daily", "25")
             self.assertEqual(c.call("daily", "remaining"), "25.0000000")
             c.create("passbook", "door", capacity=2, features=["redeem"])

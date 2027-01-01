@@ -48,16 +48,132 @@ export const {
   join,
   call,
 } = test;
-let production;
+// BEGIN CDC exports
+export const {
+  airdrop,
+  allowancewallet,
+  attendance,
+  auction,
+  authorship,
+  batchcredit,
+  bond,
+  bookloan,
+  bundle,
+  calibration,
+  capped,
+  checkpoint,
+  circle,
+  circuit,
+  classroom,
+  clawback,
+  coldchain,
+  collection,
+  consent,
+  cooldown,
+  council,
+  debate,
+  delegation,
+  directory,
+  donationbox,
+  duel,
+  endorsements,
+  envelope,
+  equipment,
+  exam,
+  feed,
+  follows,
+  forum,
+  forwarding,
+  fusion,
+  goalvault,
+  gradebook,
+  guardian,
+  guestbook,
+  handover,
+  heartbeat,
+  inheritance,
+  inspection,
+  installment,
+  journal,
+  leaderboard,
+  lease,
+  leavebank,
+  loyalty,
+  maintenance,
+  manifest,
+  matched,
+  mentorship,
+  metered,
+  mileage,
+  moderation,
+  motion,
+  newsroom,
+  officehours,
+  payroll,
+  petition,
+  prerequisite,
+  procurement,
+  production,
+  quest,
+  quorum,
+  quota,
+  railpass,
+  ratings,
+  rebate,
+  recall,
+  receipt,
+  redemption,
+  referendum,
+  rental,
+  reservation,
+  reservevault,
+  rewardpool,
+  rota,
+  routing,
+  royalty,
+  safelist,
+  scholarship,
+  shifts,
+  shipment,
+  showcase,
+  stamina,
+  stockroom,
+  subscription,
+  sweep,
+  syllabus,
+  timesheet,
+  tipping,
+  vaultshares,
+  veto,
+  voucherbook,
+  waitlist,
+  warranty,
+} = test;
+export const collectibles = Object.freeze({ collection, fusion, rental, showcase });
+export const community = Object.freeze({ attendance, directory, rota, waitlist });
+export const education = Object.freeze({ bookloan, classroom, exam, gradebook, mentorship, officehours, prerequisite, scholarship, syllabus });
+export const employment = Object.freeze({ leavebank, shifts, timesheet });
+export const gaming = Object.freeze({ duel, leaderboard, quest, stamina });
+export const governance = Object.freeze({ council, delegation, motion, petition, quorum, referendum, veto });
+export const infrastructure = Object.freeze({ feed, heartbeat, journal, lease, routing });
+export const inventory = Object.freeze({ bundle, equipment, reservation, stockroom });
+export const logistics = Object.freeze({ checkpoint, coldchain, manifest, procurement, railpass, recall, receipt, shipment });
+export const manufacturing = Object.freeze({ calibration, inspection, maintenance, production, warranty });
+export const rentals = Object.freeze({ mileage });
+export const security = Object.freeze({ circuit, consent, handover, quota, redemption });
+export const social = Object.freeze({ authorship, circle, debate, endorsements, follows, forum, guestbook, moderation, newsroom, ratings });
+export const tokens = Object.freeze({ airdrop, batchcredit, capped, loyalty, voucherbook });
+// END CDC exports
+let mainnetRuntime;
 export function mainnet() {
   if (process.env.CURVE_ENABLE_MAINNET !== "YES")
     throw Error(
       "Mainnet is disabled. Review the rules and explicitly set CURVE_ENABLE_MAINNET=YES.",
     );
-  if (!production) {
+  if (!mainnetRuntime) {
     const { assets, exchange, payments, call, list, account, join, ensure } =
       runtime("mainnet");
-    production = {
+    mainnetRuntime = {
       assets,
       exchange,
       payments,
@@ -68,7 +184,7 @@ export function mainnet() {
       ensure,
     };
   }
-  const { assets, exchange, payments, call, list, account, join } = production;
+  const { assets, exchange, payments, call, list, account, join } = mainnetRuntime;
   return { assets, exchange, payments, call, list, account, join };
 }
 export async function promote(instance) {
@@ -76,9 +192,27 @@ export async function promote(instance) {
   const { name, rules } = await test.source(
     typeof instance === "function" ? await instance() : await instance,
   );
-  return production.ensure(name, rules);
+  return mainnetRuntime.ensure(name, rules);
 }
 export const wallets = Object.freeze({
+// BEGIN CDC wallets
+  allowancewallet,
+  clawback,
+  cooldown,
+  donationbox,
+  envelope,
+  goalvault,
+  guardian,
+  inheritance,
+  installment,
+  matched,
+  metered,
+  reservevault,
+  safelist,
+  subscription,
+  sweep,
+  vaultshares,
+// END CDC wallets
   wallet,
   vault,
   treasury,
@@ -87,6 +221,9 @@ export const wallets = Object.freeze({
   joint,
 });
 export const dapps = Object.freeze({
+// BEGIN CDC dapps
+
+// END CDC dapps
   roles,
   credentials,
   registry,
@@ -98,6 +235,16 @@ export const dapps = Object.freeze({
   requests,
 });
 export const finance = Object.freeze({
+// BEGIN CDC finance
+  auction,
+  bond,
+  forwarding,
+  payroll,
+  rebate,
+  rewardpool,
+  royalty,
+  tipping,
+// END CDC finance
   escrow,
   vesting,
   crowdfund,
@@ -107,6 +254,120 @@ export const finance = Object.freeze({
   store,
 });
 export const CDC = {
+// BEGIN CDC members
+  airdrop,
+  allowancewallet,
+  attendance,
+  auction,
+  authorship,
+  batchcredit,
+  bond,
+  bookloan,
+  bundle,
+  calibration,
+  capped,
+  checkpoint,
+  circle,
+  circuit,
+  classroom,
+  clawback,
+  coldchain,
+  collection,
+  consent,
+  cooldown,
+  council,
+  debate,
+  delegation,
+  directory,
+  donationbox,
+  duel,
+  endorsements,
+  envelope,
+  equipment,
+  exam,
+  feed,
+  follows,
+  forum,
+  forwarding,
+  fusion,
+  goalvault,
+  gradebook,
+  guardian,
+  guestbook,
+  handover,
+  heartbeat,
+  inheritance,
+  inspection,
+  installment,
+  journal,
+  leaderboard,
+  lease,
+  leavebank,
+  loyalty,
+  maintenance,
+  manifest,
+  matched,
+  mentorship,
+  metered,
+  mileage,
+  moderation,
+  motion,
+  newsroom,
+  officehours,
+  payroll,
+  petition,
+  prerequisite,
+  procurement,
+  production,
+  quest,
+  quorum,
+  quota,
+  railpass,
+  ratings,
+  rebate,
+  recall,
+  receipt,
+  redemption,
+  referendum,
+  rental,
+  reservation,
+  reservevault,
+  rewardpool,
+  rota,
+  routing,
+  royalty,
+  safelist,
+  scholarship,
+  shifts,
+  shipment,
+  showcase,
+  stamina,
+  stockroom,
+  subscription,
+  sweep,
+  syllabus,
+  timesheet,
+  tipping,
+  vaultshares,
+  veto,
+  voucherbook,
+  waitlist,
+  warranty,
+  collectibles,
+  community,
+  education,
+  employment,
+  gaming,
+  governance,
+  infrastructure,
+  inventory,
+  logistics,
+  manufacturing,
+  rentals,
+  security,
+  social,
+  tokens,
+// END CDC members
   inspect,
   contract,
   openContract,

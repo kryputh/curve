@@ -10,6 +10,8 @@ test("each direct constructor maps to a separate WASM with matching HTML and arg
   const signer = Keypair.random().publicKey();
   const asset = Asset.native().contractId(Networks.TESTNET);
   const values = {
+    seller: beneficiary,
+    goal: "10",
     beneficiary,
     duration: "2 days",
     amount: "0.01",
@@ -43,5 +45,5 @@ test("each direct constructor maps to a separate WASM with matching HTML and arg
     );
     assert.throws(() => modulePlan(kind, { ...entry.options, unknown: true }));
   }
-  assert.equal(binaries.size, 9);
+  assert.equal(binaries.size, Object.keys(products).length);
 });

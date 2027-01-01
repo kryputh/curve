@@ -1,3 +1,5 @@
+import { extra } from "./modules.mjs";
+const tags = new Set([...extra,"wallet","vault","passes","poll","workflow"]);
 import { plan } from "./definition.mjs";
 
 // This deliberately accepts only a tiny HTML fragment grammar. No DOM,
@@ -34,9 +36,8 @@ export function parseHTML(html) {
   const names = new Set();
   take(/[ \t\r\n]*/y);
   while (cursor < html.length) {
-    const [, kind] = take(
-      /<curve-(wallet|vault|passes|poll|workflow|treasury|ballot|requests|passbook|escrow|vesting|split|crowdfund|budget|notice|joint|invoice|gift|store|roles|credentials|registry)/y,
-    );
+    const [, kind] = take(/<curve-([a-z][a-z0-9]*)/y);
+    if (!tags.has(kind)) throw Error("Unknown Curve tag.");
     const attributes = new Map();
     while (true) {
       const [space] = take(/[ \t\r\n]*/y);
@@ -48,7 +49,7 @@ export function parseHTML(html) {
       if (attributes.has(key)) throw Error("Duplicate attribute.");
       attributes.set(key, decode(double ?? single).trim());
     }
-    const [, end] = take(/>[ \t\r\n]*<\/curve-([a-z]+)>[ \t\r\n]*/y);
+    const [, end] = take(/>[ \t\r\n]*<\/curve-([a-z][a-z0-9]*)>[ \t\r\n]*/y);
     if (end !== kind) throw Error("Mismatched closing tag.");
     const name = attributes.get("name");
     if (

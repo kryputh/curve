@@ -1,0 +1,10 @@
+# Adding a contract
+
+Each public function in the [direct index](../DIRECT.md) has a Rust entry point in this directory. Shared helpers end in `_common.rs`. The nine earlier products use handwritten clients.
+
+1. Write a standalone Soroban contract with an atomic constructor. Pick a unique lower-case identifier. Declare authorization at each state transition, including calls to custody helpers. Check replay, timing, overflow, rollback and permissions.
+2. Register the identifier in one section manifest. Include `section`, `description`, `reads` and `actors`. A read runs only through simulation. All other calls are submitted. An actor maps a method to the exact Address argument supplied by the caller's signing profile. This mapping supplies an argument, while the Rust contract enforces authorization.
+3. Run `npm run build:products` in the CDC directory with Rust, wasm32v1-none, Node and npm dependencies installed. For a targeted rebuild use `bash products/rebuild.sh quota` followed by `node products/generate.mjs`. The generator reads the WASM specification and writes constructor bindings, TypeScript methods, artifact hashes and the method index. Review all generated changes.
+4. Exercise the new contract with distinct local signers. Include rejection paths and assert resulting state. Run `CURVE_LOCAL=1 npm test` against Stellar Quickstart at localhost port 8000. Run the language tests from the CDC workflow as well. The offline suite skips tests that require a ledger.
+
+Constructor conventions use `owner` for the signing address and `asset` for the native XLM asset contract. Other supported parameters are `beneficiary`, `seller`, `duration`, `amount`, `goal` and `capacity`. Exposed i128 values use seven-place XLM conversion, u32 values use integers and u64 results use dates. Extend the binding rules before adding other units. The generator checks the interface for consistency. It does not prove financial correctness or verify the truth of data supplied by an external operator.

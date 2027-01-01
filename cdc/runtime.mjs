@@ -1,3 +1,4 @@
+import { direct } from "./direct.mjs";
 import { native } from "./native.mjs";
 import { products, extra, bind, constructorArgs } from "./modules.mjs";
 import { library } from "./library/index.mjs";
@@ -248,7 +249,7 @@ export function runtime(mode, chain = connect(mode)) {
         : init(p, address(signer.publicKey()));
       await fund(signer);
       if (
-        [
+        direct[p.kind]?.asset || [
           "budget",
           "notice",
           "joint",
@@ -388,9 +389,9 @@ export function runtime(mode, chain = connect(mode)) {
       const digest = await codeHash(invite);
       const variant = library.has(digest) ? library.describe(digest) : null;
       const kind =
-        variant?.family ??
+        variant?.family ?? Object.keys(direct).find(k => direct[k].hash === digest) ??
         [
-          ...Object.keys(products),
+          ...Object.keys(products).filter(k => !Object.hasOwn(direct,k)),
           "passes",
           "poll",
           "workflow",

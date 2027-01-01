@@ -1,0 +1,133 @@
+{
+  "bookloan": {
+    "section": "education",
+    "description": "Track numbered physical copies up to capacity. A librarian issues and checks in loans with due dates and grants one renewal per loan.",
+    "reads": [
+      "borrower",
+      "due",
+      "overdue",
+      "borrowed"
+    ],
+    "actors": {}
+  },
+  "exam": {
+    "section": "education",
+    "description": "Each invited student starts a separate timed attempt. The first submission before that student’s deadline locks the public answer reference.",
+    "reads": [
+      "expires",
+      "submitted",
+      "answer"
+    ],
+    "actors": {
+      "start": "student",
+      "submit": "student"
+    }
+  },
+  "prerequisite": {
+    "section": "education",
+    "description": "Define an immutable course hierarchy. Each course requires one earlier course or zero for a root. The registrar awards completion only when the prerequisite is met.",
+    "reads": [
+      "required",
+      "completed",
+      "eligible"
+    ],
+    "actors": {}
+  },
+  "mentorship": {
+    "section": "education",
+    "description": "Learners request one mentor at a time. Mentors accept up to capacity each. Either party can terminate an active match.",
+    "reads": [
+      "mentor",
+      "active_match",
+      "available"
+    ],
+    "actors": {
+      "request": "student",
+      "accept": "user",
+      "withdraw": "student",
+      "dismiss": "user"
+    }
+  },
+  "officehours": {
+    "section": "education",
+    "description": "Book one numbered appointment per address before the booking deadline. Students may change slots and the instructor can mark completed appointments once bookings close.",
+    "reads": [
+      "reserved",
+      "appointment",
+      "attended",
+      "closes"
+    ],
+    "actors": {
+      "book": "student",
+      "cancel": "student"
+    }
+  },
+  "debate": {
+    "section": "social",
+    "description": "The organizer and named beneficiary alternate speaking turns, starting with the organizer. Capacity fixes the total number of public arguments.",
+    "reads": [
+      "next",
+      "speaker",
+      "argument",
+      "finished"
+    ],
+    "actors": {
+      "argue": "user"
+    }
+  },
+  "guestbook": {
+    "section": "social",
+    "description": "Submit one guest entry per address. The host can accept it into a permanent numbered guestbook or decline so the author can try again. All submissions are public.",
+    "reads": [
+      "published",
+      "author",
+      "entries",
+      "pending"
+    ],
+    "actors": {
+      "write": "user",
+      "withdraw": "user"
+    }
+  },
+  "authorship": {
+    "section": "social",
+    "description": "Two collaborators attest to the same public work reference. A proposer may retract a pending proposal. Confirmed pairs persist without implying legal ownership.",
+    "reads": [
+      "proposer",
+      "collaborator",
+      "confirmed"
+    ],
+    "actors": {
+      "propose": "user",
+      "confirm": "user",
+      "retract": "user"
+    }
+  },
+  "newsroom": {
+    "section": "social",
+    "description": "Publish reports with a public revision history. The publisher can append corrections against an exact previous revision or permanently retract a report.",
+    "reads": [
+      "revision",
+      "edition",
+      "retracted"
+    ],
+    "actors": {}
+  },
+  "circle": {
+    "section": "social",
+    "description": "A founder starts a circle. Members can sponsor new members until capacity is reached. Sponsors cannot leave until their dependents leave. Outstanding invitations lapse when their sponsor leaves.",
+    "reads": [
+      "members",
+      "sponsor",
+      "dependents",
+      "member",
+      "generation"
+    ],
+    "actors": {
+      "invite": "user",
+      "join": "user",
+      "leave": "user",
+      "cancel": "user"
+    }
+  }
+}

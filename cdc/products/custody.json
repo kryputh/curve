@@ -1,0 +1,181 @@
+{
+  "goalvault": {
+    "section": "wallets",
+    "description": "Contributions unlock one complete withdrawal to the owner each time the savings goal is reached.",
+    "reads": [
+      "balance",
+      "missing"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "inheritance": {
+    "section": "wallets",
+    "description": "The owner renews an inactivity deadline by checking in. At expiry only the named heir can withdraw.",
+    "reads": [
+      "balance",
+      "deadline"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "guardian": {
+    "section": "wallets",
+    "description": "A guardian can suspend spending once per owner authorization. The owner can rearm after the suspension ends.",
+    "reads": [
+      "balance",
+      "frozen",
+      "armed"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "allowancewallet": {
+    "section": "wallets",
+    "description": "A delegate can draw a periodic allowance to their own address until the owner revokes access or withdraws funds.",
+    "reads": [
+      "balance",
+      "remaining",
+      "revoked"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "cooldown": {
+    "section": "wallets",
+    "description": "The first transfer is immediate. Each successful transfer starts a mandatory waiting period before the next one.",
+    "reads": [
+      "balance",
+      "ready"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "reservevault": {
+    "section": "wallets",
+    "description": "A fixed emergency reserve is protected until maturity. The owner can spend the excess immediately.",
+    "reads": [
+      "balance",
+      "maturity",
+      "available"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "sweep": {
+    "section": "wallets",
+    "description": "Any caller can forward excess funds to a fixed beneficiary. The owner can withdraw only the retained float.",
+    "reads": [
+      "balance",
+      "excess"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "installment": {
+    "section": "wallets",
+    "description": "A fixed prepaid grant is released in equal installments after each period. The last installment absorbs rounding.",
+    "reads": [
+      "balance",
+      "available",
+      "paid"
+    ],
+    "actors": {}
+  },
+  "envelope": {
+    "section": "wallets",
+    "description": "The owner assigns deposits to numbered envelopes and can reallocate between envelopes without creating funds.",
+    "reads": [
+      "balance",
+      "allocated"
+    ],
+    "actors": {}
+  },
+  "matched": {
+    "section": "wallets",
+    "description": "The sponsor prepays a matching pool. Each donation pays twice its value to the beneficiary before expiry. Unmatched funds return to the sponsor on request after expiry.",
+    "reads": [
+      "balance",
+      "deadline",
+      "matched"
+    ],
+    "actors": {
+      "donate": "donor"
+    }
+  },
+  "subscription": {
+    "section": "wallets",
+    "description": "A subscriber prepays renewals. The provider may collect once when the current term ends. Cancellation returns unused credit and preserves already paid access.",
+    "reads": [
+      "balance",
+      "active",
+      "expires",
+      "canceled"
+    ],
+    "actors": {}
+  },
+  "safelist": {
+    "section": "wallets",
+    "description": "New payees must wait through the security delay. Removal is immediate and re-adding starts a fresh delay.",
+    "reads": [
+      "balance",
+      "allowed"
+    ],
+    "actors": {
+      "deposit": "from"
+    }
+  },
+  "donationbox": {
+    "section": "wallets",
+    "description": "Donations are forwarded immediately to the creator with public cumulative donor totals and a unique donor count.",
+    "reads": [
+      "balance",
+      "donors",
+      "total",
+      "donated"
+    ],
+    "actors": {
+      "donate": "donor"
+    }
+  },
+  "clawback": {
+    "section": "wallets",
+    "description": "A sponsor can cancel a grant during its review period. The beneficiary can accept early only after the sponsor waives cancellation.",
+    "reads": [
+      "balance",
+      "release_at"
+    ],
+    "actors": {}
+  },
+  "vaultshares": {
+    "section": "wallets",
+    "description": "Each deposit mints transferable internal shares backed one for one by XLM. Holders redeem by burning their own shares.",
+    "reads": [
+      "balance",
+      "shares",
+      "supply"
+    ],
+    "actors": {
+      "mint": "holder",
+      "transfer": "holder",
+      "redeem": "holder"
+    }
+  },
+  "metered": {
+    "section": "wallets",
+    "description": "The payer authorizes prepaid units at a fixed price. The provider collects against an increasing cumulative meter reading up to the authorized unit count.",
+    "reads": [
+      "balance",
+      "consumed",
+      "authorized"
+    ],
+    "actors": {}
+  }
+}

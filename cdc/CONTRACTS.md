@@ -1,5 +1,7 @@
 # Curve Development Contract library
 
+[Additional contracts by section and method](DIRECT.md)
+
 ## Direct calls
 
 Import the function for the behavior you need. The first argument is a local name for the deployment. Reusing that name with the same arguments reconnects to it. Amounts below are XLM. Use decimal strings to preserve precision.

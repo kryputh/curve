@@ -80,6 +80,106 @@ public final class CDC {
             case "poll" -> new Poll(info);
             case "passes" -> new Passes(info);
             case "workflow" -> new Workflow(info);
+// BEGIN CDC open
+            case "airdrop",
+                "allowancewallet",
+                "attendance",
+                "auction",
+                "authorship",
+                "batchcredit",
+                "bond",
+                "bookloan",
+                "bundle",
+                "calibration",
+                "capped",
+                "checkpoint",
+                "circle",
+                "circuit",
+                "classroom",
+                "clawback",
+                "coldchain",
+                "collection",
+                "consent",
+                "cooldown",
+                "council",
+                "debate",
+                "delegation",
+                "directory",
+                "donationbox",
+                "duel",
+                "endorsements",
+                "envelope",
+                "equipment",
+                "exam",
+                "feed",
+                "follows",
+                "forum",
+                "forwarding",
+                "fusion",
+                "goalvault",
+                "gradebook",
+                "guardian",
+                "guestbook",
+                "handover",
+                "heartbeat",
+                "inheritance",
+                "inspection",
+                "installment",
+                "journal",
+                "leaderboard",
+                "lease",
+                "leavebank",
+                "loyalty",
+                "maintenance",
+                "manifest",
+                "matched",
+                "mentorship",
+                "metered",
+                "mileage",
+                "moderation",
+                "motion",
+                "newsroom",
+                "officehours",
+                "payroll",
+                "petition",
+                "prerequisite",
+                "procurement",
+                "production",
+                "quest",
+                "quorum",
+                "quota",
+                "railpass",
+                "ratings",
+                "rebate",
+                "recall",
+                "receipt",
+                "redemption",
+                "referendum",
+                "rental",
+                "reservation",
+                "reservevault",
+                "rewardpool",
+                "rota",
+                "routing",
+                "royalty",
+                "safelist",
+                "scholarship",
+                "shifts",
+                "shipment",
+                "showcase",
+                "stamina",
+                "stockroom",
+                "subscription",
+                "sweep",
+                "syllabus",
+                "timesheet",
+                "tipping",
+                "vaultshares",
+                "veto",
+                "voucherbook",
+                "waitlist",
+                "warranty" -> new Contract(info);
+// END CDC open
             case "treasury", "ballot", "passbook", "requests", "escrow", "vesting", "crowdfund", "split", "budget", "notice", "joint", "invoice", "gift", "store", "roles", "credentials", "registry" -> new Contract(info);
             default -> throw new IllegalArgumentException("Unknown CDC module");
         };
@@ -89,6 +189,302 @@ public final class CDC {
                 "name", name, "options", options)), Info.class);
     }
     private record MoneyOptions(String lock, String limit) {}
+// BEGIN CDC constructors
+    public Contract airdrop(String name, int capacity, String duration) {
+        return new Contract(create("airdrop", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract allowancewallet(String name, String beneficiary, String amount, String duration) {
+        return new Contract(create("allowancewallet", name, Map.of("beneficiary", beneficiary, "amount", amount, "duration", duration)));
+    }
+    public Contract attendance(String name, int capacity) {
+        return new Contract(create("attendance", name, Map.of("capacity", capacity)));
+    }
+    public Contract auction(String name, String amount, String duration) {
+        return new Contract(create("auction", name, Map.of("amount", amount, "duration", duration)));
+    }
+    public Contract authorship(String name) {
+        return new Contract(create("authorship", name, Map.of()));
+    }
+    public Contract batchcredit(String name, String duration) {
+        return new Contract(create("batchcredit", name, Map.of("duration", duration)));
+    }
+    public Contract bond(String name, String seller, String beneficiary, String amount, String duration) {
+        return new Contract(create("bond", name, Map.of("seller", seller, "beneficiary", beneficiary, "amount", amount, "duration", duration)));
+    }
+    public Contract bookloan(String name, int capacity, String duration) {
+        return new Contract(create("bookloan", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract bundle(String name, int capacity) {
+        return new Contract(create("bundle", name, Map.of("capacity", capacity)));
+    }
+    public Contract calibration(String name, int capacity, String duration) {
+        return new Contract(create("calibration", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract capped(String name, int capacity) {
+        return new Contract(create("capped", name, Map.of("capacity", capacity)));
+    }
+    public Contract checkpoint(String name, int capacity) {
+        return new Contract(create("checkpoint", name, Map.of("capacity", capacity)));
+    }
+    public Contract circle(String name, int capacity) {
+        return new Contract(create("circle", name, Map.of("capacity", capacity)));
+    }
+    public Contract circuit(String name, String beneficiary, String duration) {
+        return new Contract(create("circuit", name, Map.of("beneficiary", beneficiary, "duration", duration)));
+    }
+    public Contract classroom(String name, int capacity) {
+        return new Contract(create("classroom", name, Map.of("capacity", capacity)));
+    }
+    public Contract clawback(String name, String beneficiary, String duration) {
+        return new Contract(create("clawback", name, Map.of("beneficiary", beneficiary, "duration", duration)));
+    }
+    public Contract coldchain(String name, String beneficiary, int capacity) {
+        return new Contract(create("coldchain", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));
+    }
+    public Contract collection(String name, int capacity) {
+        return new Contract(create("collection", name, Map.of("capacity", capacity)));
+    }
+    public Contract consent(String name, String duration) {
+        return new Contract(create("consent", name, Map.of("duration", duration)));
+    }
+    public Contract cooldown(String name, String duration) {
+        return new Contract(create("cooldown", name, Map.of("duration", duration)));
+    }
+    public Contract council(String name, int capacity) {
+        return new Contract(create("council", name, Map.of("capacity", capacity)));
+    }
+    public Contract debate(String name, String beneficiary, int capacity) {
+        return new Contract(create("debate", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));
+    }
+    public Contract delegation(String name) {
+        return new Contract(create("delegation", name, Map.of()));
+    }
+    public Contract directory(String name) {
+        return new Contract(create("directory", name, Map.of()));
+    }
+    public Contract donationbox(String name) {
+        return new Contract(create("donationbox", name, Map.of()));
+    }
+    public Contract duel(String name, String beneficiary, int capacity) {
+        return new Contract(create("duel", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));
+    }
+    public Contract endorsements(String name, int capacity) {
+        return new Contract(create("endorsements", name, Map.of("capacity", capacity)));
+    }
+    public Contract envelope(String name, int capacity) {
+        return new Contract(create("envelope", name, Map.of("capacity", capacity)));
+    }
+    public Contract equipment(String name, int capacity) {
+        return new Contract(create("equipment", name, Map.of("capacity", capacity)));
+    }
+    public Contract exam(String name, String duration) {
+        return new Contract(create("exam", name, Map.of("duration", duration)));
+    }
+    public Contract feed(String name, String duration) {
+        return new Contract(create("feed", name, Map.of("duration", duration)));
+    }
+    public Contract follows(String name) {
+        return new Contract(create("follows", name, Map.of()));
+    }
+    public Contract forum(String name) {
+        return new Contract(create("forum", name, Map.of()));
+    }
+    public Contract forwarding(String name, String beneficiary) {
+        return new Contract(create("forwarding", name, Map.of("beneficiary", beneficiary)));
+    }
+    public Contract fusion(String name, int capacity) {
+        return new Contract(create("fusion", name, Map.of("capacity", capacity)));
+    }
+    public Contract goalvault(String name, String goal) {
+        return new Contract(create("goalvault", name, Map.of("goal", goal)));
+    }
+    public Contract gradebook(String name, int capacity) {
+        return new Contract(create("gradebook", name, Map.of("capacity", capacity)));
+    }
+    public Contract guardian(String name, String beneficiary, String duration) {
+        return new Contract(create("guardian", name, Map.of("beneficiary", beneficiary, "duration", duration)));
+    }
+    public Contract guestbook(String name) {
+        return new Contract(create("guestbook", name, Map.of()));
+    }
+    public Contract handover(String name, String duration) {
+        return new Contract(create("handover", name, Map.of("duration", duration)));
+    }
+    public Contract heartbeat(String name, String duration) {
+        return new Contract(create("heartbeat", name, Map.of("duration", duration)));
+    }
+    public Contract inheritance(String name, String beneficiary, String duration) {
+        return new Contract(create("inheritance", name, Map.of("beneficiary", beneficiary, "duration", duration)));
+    }
+    public Contract inspection(String name, String beneficiary, int capacity) {
+        return new Contract(create("inspection", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));
+    }
+    public Contract installment(String name, String beneficiary, String amount, int capacity, String duration) {
+        return new Contract(create("installment", name, Map.of("beneficiary", beneficiary, "amount", amount, "capacity", capacity, "duration", duration)));
+    }
+    public Contract journal(String name) {
+        return new Contract(create("journal", name, Map.of()));
+    }
+    public Contract leaderboard(String name, String duration) {
+        return new Contract(create("leaderboard", name, Map.of("duration", duration)));
+    }
+    public Contract lease(String name, String duration) {
+        return new Contract(create("lease", name, Map.of("duration", duration)));
+    }
+    public Contract leavebank(String name) {
+        return new Contract(create("leavebank", name, Map.of()));
+    }
+    public Contract loyalty(String name, int capacity) {
+        return new Contract(create("loyalty", name, Map.of("capacity", capacity)));
+    }
+    public Contract maintenance(String name, String beneficiary, int capacity) {
+        return new Contract(create("maintenance", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));
+    }
+    public Contract manifest(String name, String beneficiary) {
+        return new Contract(create("manifest", name, Map.of("beneficiary", beneficiary)));
+    }
+    public Contract matched(String name, String beneficiary, String duration) {
+        return new Contract(create("matched", name, Map.of("beneficiary", beneficiary, "duration", duration)));
+    }
+    public Contract mentorship(String name, int capacity) {
+        return new Contract(create("mentorship", name, Map.of("capacity", capacity)));
+    }
+    public Contract metered(String name, String beneficiary, String amount) {
+        return new Contract(create("metered", name, Map.of("beneficiary", beneficiary, "amount", amount)));
+    }
+    public Contract mileage(String name, String beneficiary, int capacity) {
+        return new Contract(create("mileage", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));
+    }
+    public Contract moderation(String name, int capacity) {
+        return new Contract(create("moderation", name, Map.of("capacity", capacity)));
+    }
+    public Contract motion(String name) {
+        return new Contract(create("motion", name, Map.of()));
+    }
+    public Contract newsroom(String name) {
+        return new Contract(create("newsroom", name, Map.of()));
+    }
+    public Contract officehours(String name, int capacity, String duration) {
+        return new Contract(create("officehours", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract payroll(String name) {
+        return new Contract(create("payroll", name, Map.of()));
+    }
+    public Contract petition(String name, int capacity) {
+        return new Contract(create("petition", name, Map.of("capacity", capacity)));
+    }
+    public Contract prerequisite(String name) {
+        return new Contract(create("prerequisite", name, Map.of()));
+    }
+    public Contract procurement(String name, int capacity, String duration) {
+        return new Contract(create("procurement", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract production(String name, String beneficiary, int capacity) {
+        return new Contract(create("production", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));
+    }
+    public Contract quest(String name, int capacity) {
+        return new Contract(create("quest", name, Map.of("capacity", capacity)));
+    }
+    public Contract quorum(String name, int capacity) {
+        return new Contract(create("quorum", name, Map.of("capacity", capacity)));
+    }
+    public Contract quota(String name, int capacity, String duration) {
+        return new Contract(create("quota", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract railpass(String name, int capacity) {
+        return new Contract(create("railpass", name, Map.of("capacity", capacity)));
+    }
+    public Contract ratings(String name) {
+        return new Contract(create("ratings", name, Map.of()));
+    }
+    public Contract rebate(String name, String amount, String goal) {
+        return new Contract(create("rebate", name, Map.of("amount", amount, "goal", goal)));
+    }
+    public Contract recall(String name, int capacity) {
+        return new Contract(create("recall", name, Map.of("capacity", capacity)));
+    }
+    public Contract receipt(String name, int capacity) {
+        return new Contract(create("receipt", name, Map.of("capacity", capacity)));
+    }
+    public Contract redemption(String name) {
+        return new Contract(create("redemption", name, Map.of()));
+    }
+    public Contract referendum(String name, int capacity, String duration) {
+        return new Contract(create("referendum", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract rental(String name, String duration) {
+        return new Contract(create("rental", name, Map.of("duration", duration)));
+    }
+    public Contract reservation(String name, int capacity, String duration) {
+        return new Contract(create("reservation", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract reservevault(String name, String amount, String duration) {
+        return new Contract(create("reservevault", name, Map.of("amount", amount, "duration", duration)));
+    }
+    public Contract rewardpool(String name, String amount, String duration) {
+        return new Contract(create("rewardpool", name, Map.of("amount", amount, "duration", duration)));
+    }
+    public Contract rota(String name, int capacity) {
+        return new Contract(create("rota", name, Map.of("capacity", capacity)));
+    }
+    public Contract routing(String name, int capacity) {
+        return new Contract(create("routing", name, Map.of("capacity", capacity)));
+    }
+    public Contract royalty(String name, String amount) {
+        return new Contract(create("royalty", name, Map.of("amount", amount)));
+    }
+    public Contract safelist(String name, String duration) {
+        return new Contract(create("safelist", name, Map.of("duration", duration)));
+    }
+    public Contract scholarship(String name, int capacity, String duration) {
+        return new Contract(create("scholarship", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract shifts(String name, int capacity) {
+        return new Contract(create("shifts", name, Map.of("capacity", capacity)));
+    }
+    public Contract shipment(String name) {
+        return new Contract(create("shipment", name, Map.of()));
+    }
+    public Contract showcase(String name, int capacity) {
+        return new Contract(create("showcase", name, Map.of("capacity", capacity)));
+    }
+    public Contract stamina(String name, int capacity, String duration) {
+        return new Contract(create("stamina", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+    public Contract stockroom(String name, String beneficiary) {
+        return new Contract(create("stockroom", name, Map.of("beneficiary", beneficiary)));
+    }
+    public Contract subscription(String name, String beneficiary, String amount, String duration) {
+        return new Contract(create("subscription", name, Map.of("beneficiary", beneficiary, "amount", amount, "duration", duration)));
+    }
+    public Contract sweep(String name, String beneficiary, String amount) {
+        return new Contract(create("sweep", name, Map.of("beneficiary", beneficiary, "amount", amount)));
+    }
+    public Contract syllabus(String name, int capacity) {
+        return new Contract(create("syllabus", name, Map.of("capacity", capacity)));
+    }
+    public Contract timesheet(String name) {
+        return new Contract(create("timesheet", name, Map.of()));
+    }
+    public Contract tipping(String name, String amount) {
+        return new Contract(create("tipping", name, Map.of("amount", amount)));
+    }
+    public Contract vaultshares(String name) {
+        return new Contract(create("vaultshares", name, Map.of()));
+    }
+    public Contract veto(String name, String beneficiary, String duration) {
+        return new Contract(create("veto", name, Map.of("beneficiary", beneficiary, "duration", duration)));
+    }
+    public Contract voucherbook(String name) {
+        return new Contract(create("voucherbook", name, Map.of()));
+    }
+    public Contract waitlist(String name) {
+        return new Contract(create("waitlist", name, Map.of()));
+    }
+    public Contract warranty(String name, int capacity, String duration) {
+        return new Contract(create("warranty", name, Map.of("capacity", capacity, "duration", duration)));
+    }
+// END CDC constructors
     public Contract budget(String name, String amount) {
         return new Contract(create("budget", name, Map.of("amount", amount)));
     }

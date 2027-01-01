@@ -1,0 +1,126 @@
+{
+  "maintenance": {
+    "section": "manufacturing",
+    "description": "A technician logs service intervals. A machine operator records run hours up to the maintenance limit. A service record must provide the latest meter reading.",
+    "reads": [
+      "hours",
+      "intervalleft",
+      "services",
+      "record"
+    ],
+    "actors": {}
+  },
+  "production": {
+    "section": "manufacturing",
+    "description": "Report processed and usable units to an independent reviewer. Accepted batches debit raw stock and record finished output and waste. Rejected batches can be resubmitted.",
+    "reads": [
+      "unprocessed",
+      "proposed",
+      "approved",
+      "waste",
+      "pending"
+    ],
+    "actors": {}
+  },
+  "inspection": {
+    "section": "manufacturing",
+    "description": "The issuer fixes an acceptance threshold before inspection begins. An independent inspector records unique sample IDs. The batch passes only after the full sample count.",
+    "reads": [
+      "passed",
+      "faults",
+      "inspected",
+      "tested",
+      "outcome"
+    ],
+    "actors": {}
+  },
+  "calibration": {
+    "section": "manufacturing",
+    "description": "A lab certifies instrument readings against a reference and maximum absolute error. Failed recalibration immediately invalidates previous coverage. Each attempt records an immutable error.",
+    "reads": [
+      "attempts",
+      "error",
+      "valid",
+      "expires"
+    ],
+    "actors": {}
+  },
+  "procurement": {
+    "section": "logistics",
+    "description": "Public supplier quotes in whole units against a ceiling and closing time. Suppliers can undercut the current best quote. The lowest bidder wins at close. Settlement is external.",
+    "reads": [
+      "price",
+      "supplier",
+      "closes",
+      "awarded"
+    ],
+    "actors": {
+      "quote": "bidder"
+    }
+  },
+  "manifest": {
+    "section": "logistics",
+    "description": "A shipper seals a list of distinct freight references. Only the consignee can reconcile unloaded references. Completion requires every listed item.",
+    "reads": [
+      "loaded",
+      "unloaded",
+      "sealed",
+      "complete",
+      "status"
+    ],
+    "actors": {}
+  },
+  "receipt": {
+    "section": "logistics",
+    "description": "Issue transferable claims on a fixed warehouse lot. Holders can request partial delivery and reclaim pending units before the warehouse confirms delivery.",
+    "reads": [
+      "balance",
+      "pending",
+      "released",
+      "unissued",
+      "ticket"
+    ],
+    "actors": {
+      "request": "holder",
+      "transfer": "holder",
+      "cancel": "holder"
+    }
+  },
+  "railpass": {
+    "section": "logistics",
+    "description": "Assign one trip per rider between stops 1 through 17. Every traversed segment consumes capacity. Closing the train locks all trips.",
+    "reads": [
+      "seats",
+      "booked",
+      "closed"
+    ],
+    "actors": {
+      "book": "rider",
+      "cancel": "rider"
+    }
+  },
+  "mileage": {
+    "section": "rentals",
+    "description": "A renter accepts an opening odometer reading and reports a closing reading. The owner confirms the exact report to finalize distance and excess mileage.",
+    "reads": [
+      "opening",
+      "closing",
+      "distance",
+      "excess",
+      "finalized"
+    ],
+    "actors": {}
+  },
+  "warranty": {
+    "section": "manufacturing",
+    "description": "Register covered serials per holder with a repair allowance and deadline. Holders open claims during coverage. Accepted claims consume one repair and claims filed before expiry remain reviewable.",
+    "reads": [
+      "expires",
+      "remaining",
+      "pending",
+      "covered",
+      "reference"
+    ],
+    "actors": {}
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "shipment": {
+    "section": "logistics",
+    "description": "Create waybills with a carrier and recipient. The carrier accepts custody before the recipient confirms delivery.",
+    "reads": [
+      "status",
+      "carrier",
+      "recipient"
+    ],
+    "actors": {}
+  },
+  "recall": {
+    "section": "logistics",
+    "description": "Publish an irreversible lot recall and track signed return acknowledgements against its original quantity.",
+    "reads": [
+      "remaining",
+      "recalled",
+      "reason",
+      "returned",
+      "reserved"
+    ],
+    "actors": {
+      "acknowledge": "user"
+    }
+  },
+  "checkpoint": {
+    "section": "logistics",
+    "description": "Configure a route of named signers who must attest in sequence. Record a public receipt reference and ledger time at each stop.",
+    "reads": [
+      "progress",
+      "receipt",
+      "timestamp"
+    ],
+    "actors": {}
+  },
+  "coldchain": {
+    "section": "logistics",
+    "description": "Set a maximum temperature in tenths of a Kelvin and bind a reporting address. Retain peak temperature and the first breach after finalization.",
+    "reads": [
+      "peak",
+      "breached",
+      "samples",
+      "sealed",
+      "firstbreach"
+    ],
+    "actors": {}
+  },
+  "leaderboard": {
+    "section": "gaming",
+    "description": "A referee submits personal bests until a season closes. The first player to achieve the highest score wins.",
+    "reads": [
+      "best",
+      "leader",
+      "highscore",
+      "closes"
+    ],
+    "actors": {}
+  },
+  "duel": {
+    "section": "gaming",
+    "description": "Two opponents take one to three stones per turn. The player taking the final stone wins.",
+    "reads": [
+      "remaining",
+      "turn",
+      "winner"
+    ],
+    "actors": {}
+  },
+  "stamina": {
+    "section": "gaming",
+    "description": "Give each enrolled player a capped energy meter. Spending starts recharge at one unit per duration without losing partial progress.",
+    "reads": [
+      "energy"
+    ],
+    "actors": {
+      "spend": "player"
+    }
+  },
+  "quest": {
+    "section": "gaming",
+    "description": "An organizer attests unique objectives in any order per player. A player can claim completion once after all objectives are met.",
+    "reads": [
+      "completed",
+      "progress",
+      "claimed"
+    ],
+    "actors": {
+      "claim": "player"
+    }
+  },
+  "collection": {
+    "section": "collectibles",
+    "description": "Mint capped, numbered collectibles with public metadata. Only the current holder can transfer or burn a serial. Burns never replenish issuance.",
+    "reads": [
+      "minted",
+      "holder",
+      "metadata",
+      "burned"
+    ],
+    "actors": {}
+  },
+  "rental": {
+    "section": "collectibles",
+    "description": "Temporarily assign use rights to a single digital item. Title cannot transfer during the rental and the borrower may release early.",
+    "reads": [
+      "title",
+      "active",
+      "expires",
+      "user"
+    ],
+    "actors": {}
+  },
+  "fusion": {
+    "section": "collectibles",
+    "description": "Distribute base items. Players consume two items of equal tier to craft one higher-tier item, or salvage it back to one lower-tier item.",
+    "reads": [
+      "balance"
+    ],
+    "actors": {
+      "craft": "player",
+      "salvage": "player"
+    }
+  },
+  "showcase": {
+    "section": "collectibles",
+    "description": "Artists submit a public reference for curation. Publish only the exact submission reviewed. Either party can take it down.",
+    "reads": [
+      "featured",
+      "reference",
+      "exhibits"
+    ],
+    "actors": {
+      "submit": "artist",
+      "withdraw": "artist"
+    }
+  },
+  "stockroom": {
+    "section": "inventory",
+    "description": "Record stock by SKU and bin. A delegated operator can move units between bins. Only the owner adjusts arrivals and departures.",
+    "reads": [
+      "quantity",
+      "total"
+    ],
+    "actors": {}
+  },
+  "reservation": {
+    "section": "inventory",
+    "description": "Hold numbered slots for a fixed duration. The owner can confirm only the designated active customer. Unconfirmed slots automatically reopen.",
+    "reads": [
+      "available",
+      "confirmed",
+      "expires",
+      "holder"
+    ],
+    "actors": {
+      "hold": "user",
+      "cancel": "user"
+    }
+  },
+  "bundle": {
+    "section": "inventory",
+    "description": "Define a fixed bill of materials with up to sixteen components. Packing and unpacking consume and restore components atomically.",
+    "reads": [
+      "remaining",
+      "packed",
+      "required"
+    ],
+    "actors": {}
+  },
+  "equipment": {
+    "section": "inventory",
+    "description": "Authorize a borrower for a numbered asset. Track acceptance, return and inspection before reissuing or retiring it.",
+    "reads": [
+      "status",
+      "borrower"
+    ],
+    "actors": {}
+  }
+}

@@ -38,6 +38,7 @@
     "vesting/vesting.wasm",
     "split/split.wasm",
     "products/*.wasm",
+    "DIRECT.md",
     "CONTRACTS.md"
   ],
   "dependencies": {
@@ -53,7 +54,8 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node --test *.test.mjs",
+    "build:products": "bash products/rebuild.sh",
+    "test": "node products/generate.mjs --check && node --test *.test.mjs",
     "prepublishOnly": "npm test",
     "build:library": "node library/build.mjs"
   },

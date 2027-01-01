@@ -1,0 +1,255 @@
+{
+  "referendum": {
+    "section": "governance",
+    "description": "The organizer enrolls voters until the first vote freezes the roll. After the deadline, passage requires quorum (capacity) and a strict majority.",
+    "reads": [
+      "yes",
+      "no",
+      "eligible",
+      "passed",
+      "closes"
+    ],
+    "actors": {
+      "vote": "voter"
+    }
+  },
+  "petition": {
+    "section": "governance",
+    "description": "Publish a single immutable petition reference. Supporters can withdraw until the signature target is met, which seals the petition.",
+    "reads": [
+      "reference",
+      "signatures",
+      "reached",
+      "signed"
+    ],
+    "actors": {
+      "sign": "user",
+      "unsign": "user"
+    }
+  },
+  "delegation": {
+    "section": "governance",
+    "description": "Assign one unit of representation to another address. Prevent chains and cycles, allow recall, and track each representative’s backing.",
+    "reads": [
+      "representative",
+      "backing"
+    ],
+    "actors": {
+      "delegate": "user",
+      "recall": "user"
+    }
+  },
+  "council": {
+    "section": "governance",
+    "description": "Run a fixed-size council with chair nominations, nominee acceptance, resignation and vacant seat tracking.",
+    "reads": [
+      "seats",
+      "member",
+      "nominee"
+    ],
+    "actors": {
+      "accept": "user",
+      "resign": "user"
+    }
+  },
+  "motion": {
+    "section": "governance",
+    "description": "Anyone except the chair may propose a motion. A separate seconder is required before the chair can publish a decision. States are proposed, seconded, adopted, rejected (1–4).",
+    "reads": [
+      "status",
+      "reference",
+      "sponsor"
+    ],
+    "actors": {
+      "propose": "user",
+      "support": "user"
+    }
+  },
+  "veto": {
+    "section": "governance",
+    "description": "Publish one resolution with a cooling-off period. The designated beneficiary can veto it before it automatically takes effect.",
+    "reads": [
+      "effective",
+      "blocked",
+      "expires",
+      "reference"
+    ],
+    "actors": {}
+  },
+  "quorum": {
+    "section": "governance",
+    "description": "Track live meeting quorum across sessions. The chair opens and closes sessions and each participant checks in or out once at a time.",
+    "reads": [
+      "session",
+      "present",
+      "count_here",
+      "met"
+    ],
+    "actors": {
+      "enter": "user",
+      "leave": "user"
+    }
+  },
+  "attendance": {
+    "section": "community",
+    "description": "The organizer attests attendance at scheduled numbered events. Each participant earns at most one credit per event. Capacity sets the event count.",
+    "reads": [
+      "attended",
+      "credits",
+      "complete"
+    ],
+    "actors": {}
+  },
+  "waitlist": {
+    "section": "community",
+    "description": "Join a first-in first-out queue. The organizer serves the oldest entry and cannot skip anyone. A served user can rejoin.",
+    "reads": [
+      "front",
+      "waiting",
+      "queued"
+    ],
+    "actors": {
+      "enqueue": "user"
+    }
+  },
+  "directory": {
+    "section": "community",
+    "description": "Publish public directory references. Each change invalidates the curator’s verification, which must match the exact current revision.",
+    "reads": [
+      "revision",
+      "verified",
+      "reference"
+    ],
+    "actors": {
+      "update": "user"
+    }
+  },
+  "rota": {
+    "section": "community",
+    "description": "Fill an ordered roster with distinct addresses. Only the current participant can hand the turn to the next person in rotation.",
+    "reads": [
+      "current",
+      "turn",
+      "completed"
+    ],
+    "actors": {
+      "finish": "user"
+    }
+  },
+  "classroom": {
+    "section": "education",
+    "description": "The teacher offers seats and students accept or drop them. Offers do not reserve capacity. Closing enrollment prevents new offers and enrollments.",
+    "reads": [
+      "enrolled",
+      "remaining",
+      "invited"
+    ],
+    "actors": {
+      "enroll": "student",
+      "drop": "student"
+    }
+  },
+  "gradebook": {
+    "section": "education",
+    "description": "Publish public scores from 0 to 100 for numbered assignments. Scores are immutable. The integer average becomes available when all assignments are graded.",
+    "reads": [
+      "score",
+      "graded",
+      "average"
+    ],
+    "actors": {}
+  },
+  "syllabus": {
+    "section": "education",
+    "description": "Publish lessons in sequence. Learners submit one public work reference at a time. Instructor acceptance unlocks the next lesson, rejection allows resubmission.",
+    "reads": [
+      "lesson",
+      "progress",
+      "submission"
+    ],
+    "actors": {
+      "submit": "user"
+    }
+  },
+  "scholarship": {
+    "section": "education",
+    "description": "Record public scholarship applications with a deadline and a limited number of offers. Applicants can decline to return a seat. This records awards only and transfers no funds.",
+    "reads": [
+      "status",
+      "reference",
+      "remaining",
+      "closes"
+    ],
+    "actors": {
+      "apply": "student",
+      "respond": "student"
+    }
+  },
+  "follows": {
+    "section": "social",
+    "description": "Maintain directed follows. A target can block a follower, remove the relationship and prevent new follows until unblocked.",
+    "reads": [
+      "following",
+      "followers",
+      "blocked"
+    ],
+    "actors": {
+      "follow": "user",
+      "unfollow": "user",
+      "block": "user",
+      "unblock": "user"
+    }
+  },
+  "endorsements": {
+    "section": "social",
+    "description": "Users allocate a limited personal supply of endorsements to other addresses by skill. Retracting one restores a slot.",
+    "reads": [
+      "support",
+      "available",
+      "endorsed"
+    ],
+    "actors": {
+      "endorse": "user",
+      "retract": "user"
+    }
+  },
+  "moderation": {
+    "section": "social",
+    "description": "Each address can flag a public reference once. A threshold hides it until a moderator issues a binding decision.",
+    "reads": [
+      "reports",
+      "hidden",
+      "decided"
+    ],
+    "actors": {
+      "flag": "user"
+    }
+  },
+  "ratings": {
+    "section": "social",
+    "description": "The merchant issues one rating entitlement per reviewer per item. Reviewers can edit their own 1–5 star score without increasing the review count.",
+    "reads": [
+      "score",
+      "reviews",
+      "average"
+    ],
+    "actors": {
+      "rate": "user"
+    }
+  },
+  "forum": {
+    "section": "social",
+    "description": "Open a public question, append answers and let the question author select a single answer. Accepted questions close to further replies.",
+    "reads": [
+      "question",
+      "answer",
+      "accepted",
+      "replies"
+    ],
+    "actors": {
+      "ask": "user",
+      "reply": "user",
+      "accept": "user"
+    }
+  }
+}

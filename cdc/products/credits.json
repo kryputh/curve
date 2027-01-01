@@ -1,0 +1,96 @@
+{
+  "capped": {
+    "section": "tokens",
+    "description": "Issue and transfer integer units with a hard lifetime issuance cap. Burning does not restore issuance capacity.",
+    "reads": [
+      "supply",
+      "issued",
+      "balance"
+    ],
+    "actors": {
+      "transfer": "user",
+      "burn": "user"
+    }
+  },
+  "voucherbook": {
+    "section": "tokens",
+    "description": "An issuer creates prepaid service units. Only the holder can authorize a redemption against an unused receipt.",
+    "reads": [
+      "balance",
+      "redeemed"
+    ],
+    "actors": {
+      "spend": "user"
+    }
+  },
+  "airdrop": {
+    "section": "tokens",
+    "description": "Allocate integer points to a list of recipients. Seal the list before claims. Unclaimed allocations expire at a common deadline.",
+    "reads": [
+      "sealed",
+      "claimed",
+      "allocation"
+    ],
+    "actors": {
+      "claim": "user"
+    }
+  },
+  "batchcredit": {
+    "section": "tokens",
+    "description": "Issue independent expiring credit lots. Each lot can be spent in parts by its assigned holder until expiry.",
+    "reads": [
+      "remaining",
+      "expires"
+    ],
+    "actors": {
+      "consume": "user"
+    }
+  },
+  "loyalty": {
+    "section": "tokens",
+    "description": "A merchant records purchases once. Each threshold of accumulated stamps can be exchanged for a recorded reward.",
+    "reads": [
+      "stamps",
+      "rewards"
+    ],
+    "actors": {
+      "redeem": "user"
+    }
+  },
+  "timesheet": {
+    "section": "employment",
+    "description": "An employee submits minutes by date reference. The manager approves or rejects each entry once. Rejected minutes can be corrected.",
+    "reads": [
+      "approved",
+      "status",
+      "minutes"
+    ],
+    "actors": {
+      "submit": "user"
+    }
+  },
+  "shifts": {
+    "section": "employment",
+    "description": "An employer opens named shifts with limited seats. Workers can leave before the shift roster is locked.",
+    "reads": [
+      "filled",
+      "booked"
+    ],
+    "actors": {
+      "join_shift": "user",
+      "leave": "user"
+    }
+  },
+  "leavebank": {
+    "section": "employment",
+    "description": "A manager credits leave days. A worker requests days and a manager settles the reservation by confirming or restoring days.",
+    "reads": [
+      "available",
+      "pending"
+    ],
+    "actors": {
+      "request": "user",
+      "cancel": "user"
+    }
+  }
+}

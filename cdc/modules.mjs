@@ -2,7 +2,9 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { library } from "./library/index.mjs";
 import { encode, inspect } from "./abi.mjs";
 import { amount, seconds, integer, xlm } from "./definition.mjs";
+import {direct} from "./direct.mjs";
 export const products = {
+  ...Object.fromEntries(Object.entries(direct).map(([k,v])=>[k,v.fields])),
   budget: ["amount"],
   notice: ["duration"],
   joint: ["beneficiary"],
@@ -136,10 +138,12 @@ const actor = {
 };
 export function bind(base, wasm, signer, run) {
   const arities = {};
+  const policy = direct[base.kind];
+  const signers = policy?.actors ?? actor;
   for (const { name, inputs, outputs } of inspect(wasm).methods) {
     if (name.startsWith("__")) continue;
     if (name === "send") inputs.reverse();
-    const params = inputs.filter((f) => f.name !== actor[name]);
+    const params = inputs.filter((f) => f.name !== signers[name]);
     arities[name] = params.length;
     base[name] = async (...values) => {
       if (values.length !== params.length)
@@ -149,13 +153,13 @@ export function bind(base, wasm, signer, run) {
       let i = 0;
       const args = {};
       for (const field of inputs) {
-        let v = field.name === actor[name] ? signer : values[i++];
+        let v = field.name === signers[name] ? signer : values[i++];
         if (field.type === "i128")
           v =
             ["allowance", "reserve"].includes(name) && [0, "0"].includes(v)
               ? "0"
               : String(amount(v));
-        if (field.name === "choice") v = integer(v, 32) - 1;
+        if (!policy && field.name === "choice") v = integer(v, 32) - 1;
         if (field.type === "bool") {
           if (![true, false, "true", "false"].includes(v))
             throw Error("Expected true or false.");
@@ -164,7 +168,7 @@ export function bind(base, wasm, signer, run) {
         if (field.type === "Address") destination(v);
         args[field.name] = v;
       }
-      const result = await run(name, encode(wasm, name, args), reads.has(name));
+      const result = await run(name, encode(wasm, name, args), policy ? policy.reads.includes(name) : reads.has(name));
       if (outputs[0] === "i128") return xlm(result);
       if (outputs[0] === "Vec<i128>") return result.map(xlm);
       if (outputs[0] === "u64") return new Date(Number(result) * 1000);

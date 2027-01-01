@@ -1,0 +1,100 @@
+{
+  "quota": {
+    "section": "security",
+    "description": "An administrator meters consumption per address in fixed time windows. Unused credits expire.",
+    "reads": [
+      "left"
+    ],
+    "actors": {}
+  },
+  "lease": {
+    "section": "infrastructure",
+    "description": "A caller holds a resource for a bounded interval. A monotonically increasing ticket prevents stale releases.",
+    "reads": [
+      "active",
+      "ticket"
+    ],
+    "actors": {
+      "acquire": "user",
+      "release": "user"
+    }
+  },
+  "consent": {
+    "section": "security",
+    "description": "Each user grants a recipient access for a specific purpose until expiry. Either party can terminate the grant. Records are public.",
+    "reads": [
+      "allowed"
+    ],
+    "actors": {
+      "permit": "user",
+      "revoke": "user",
+      "decline": "user"
+    }
+  },
+  "feed": {
+    "section": "infrastructure",
+    "description": "A trusted publisher posts ordered unsigned readings. A consumer can reject stale values automatically.",
+    "reads": [
+      "latest",
+      "fresh",
+      "sequence"
+    ],
+    "actors": {}
+  },
+  "journal": {
+    "section": "infrastructure",
+    "description": "The operator appends immutable public entries and can permanently seal the log.",
+    "reads": [
+      "entry",
+      "size",
+      "sealed"
+    ],
+    "actors": {}
+  },
+  "circuit": {
+    "section": "security",
+    "description": "A guardian can trip an emergency stop. Only the operator can reset it after a minimum pause. Consumers check the open flag.",
+    "reads": [
+      "open",
+      "resets"
+    ],
+    "actors": {}
+  },
+  "handover": {
+    "section": "security",
+    "description": "Two-step control transfer. The nominated operator must accept before the nomination expires.",
+    "reads": [
+      "controller",
+      "nominated"
+    ],
+    "actors": {}
+  },
+  "heartbeat": {
+    "section": "infrastructure",
+    "description": "An operator reports liveness. Anyone may record one outage per missed heartbeat window.",
+    "reads": [
+      "alive",
+      "outages"
+    ],
+    "actors": {}
+  },
+  "redemption": {
+    "section": "security",
+    "description": "An issuer assigns single-use public voucher serials to recipients. Revoked or spent serials cannot be reissued.",
+    "reads": [
+      "status"
+    ],
+    "actors": {
+      "redeem": "user"
+    }
+  },
+  "routing": {
+    "section": "infrastructure",
+    "description": "The operator cycles through a fixed set of distinct destinations to assign jobs in round-robin order.",
+    "reads": [
+      "cursor",
+      "destination"
+    ],
+    "actors": {}
+  }
+}

@@ -11,6 +11,8 @@ class CDCTest {
     void localWorkflow() {
         assertFalse(System.getenv().getOrDefault("CURVE_HOME", "").isBlank());
         CDC cdc = new CDC();
+        cdc.quota("usage", 2, "1 hour");
+        assertEquals(2, cdc.call("usage", "left", cdc.account()).getAsInt());
         cdc.budget("daily", "25");
         assertEquals("25.0000000", cdc.call("daily", "remaining").getAsString());
         cdc.create("passbook", "door", java.util.Map.of("capacity", 2, "features", List.of("expand")));

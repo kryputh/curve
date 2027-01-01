@@ -137,13 +137,23 @@ func TestVariant(t *testing.T) {
 	t.Setenv("CURVE_HOME", t.TempDir())
 	c := Client{}
 	ctx := context.Background()
+	if _, err := c.Quota(ctx, "usage", 2, "1 hour"); err != nil {
+		t.Fatal(err)
+	}
+	owner, err := c.Account(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := c.Call(ctx, "usage", "left", owner); err != nil || string(n) != "2" {
+		t.Fatal(err, string(n))
+	}
 	if _, err := c.Budget(ctx, "daily", "25"); err != nil {
 		t.Fatal(err)
 	}
 	if n, err := c.Call(ctx, "daily", "remaining"); err != nil || string(n) != `"25.0000000"` {
 		t.Fatal(err, string(n))
 	}
-	_, err := c.Create(ctx, "passbook", "door", map[string]any{"capacity": 2, "features": []string{"expand"}})
+	_, err = c.Create(ctx, "passbook", "door", map[string]any{"capacity": 2, "features": []string{"expand"}})
 	if err != nil {
 		t.Fatal(err)
 	}

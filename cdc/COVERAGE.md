@@ -26,8 +26,10 @@ This inventory covers the registered direct contracts. Core wallets, vaults, tre
 
 ## Remaining platform work
 
-Contract coverage is incomplete. Major missing systems include collateralized lending and liquidation, constant-product liquidity pools and LP shares, standards-compatible fungible tokens, oracle validation and failover, Soroban smart-account authentication and recovery, contract upgrades and state migration, contract and storage TTL renewal and restoration, indexing and event subscriptions, transaction sponsorship, and anchor integrations for deposits and withdrawals.
+Contract coverage is incomplete. Major missing systems include collateralized lending and liquidation, constant-product liquidity pools and LP shares, standards-compatible fungible tokens, oracle validation and failover, Soroban smart-account authentication and recovery, contract upgrades and state migration, explicit contract and storage TTL renewal, indexing and event subscriptions, transaction sponsorship, and anchor integrations for deposits and withdrawals.
 
 These require protocol-specific integration and lifecycle verification. Existing trusted-publisher feeds and individual custody products do not provide these systems. Anchor services also require external endpoints and credentials.
 
 The recovered expansion has limited lifecycle coverage as documented in VERIFICATION.md. Full verification and core Stellar infrastructure remain part of the implementation work.
+
+Contract writes now restore archived entries once when requested by RPC simulation, then re-simulate with a refreshed account sequence. Read-only calls do not submit restoration transactions. Restoration behavior is checked with transport fixtures; forced archive expiry has not been exercised on a live network.

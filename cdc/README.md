@@ -141,3 +141,7 @@ The short description syntax accepts fixed patterns. Unsupported rules throw err
 ## Rebuild from source
 
 With Rust and the wasm32v1-none target installed, run `cargo build --locked --target wasm32v1-none --release` in each crate. Copy the resulting release binaries to pass.wasm, money/money.wasm, vote/vote.wasm and flow/flow.wasm respectively. Rebuilding can change the hash and therefore deployment identity. Pin the CDC version in an existing application.
+
+## Archived Soroban storage
+
+A contract write that needs archived ledger entries now confirms one restoration transaction before re-simulating and submitting the requested action. Both transactions use the existing signing and Mainnet fee-ceiling checks. Restoration spends a separate transaction fee, even if the subsequent action fails. Read-only calls never spend restoration fees and report that restoration is needed. Uncertain confirmations stop the operation without automatic retries.

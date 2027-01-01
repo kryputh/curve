@@ -1,3 +1,4 @@
+import { invokeWithRestoration } from "./invocation.mjs";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   getClaimableBalanceIdFromResult,
@@ -82,25 +83,17 @@ export function connect(mode) {
   }
   async function execute(keypair, operation, label, readOnly = false) {
     if (live) await verify();
-    const account = await server.getAccount(keypair.publicKey());
-    const tx = new TransactionBuilder(account, {
-      fee: BASE_FEE,
-      networkPassphrase: network,
-    })
-      .addOperation(operation)
-      .setTimeout(90)
-      .build();
-    const sim = await server.simulateTransaction(tx);
-    if (rpc.Api.isSimulationError(sim))
-      throw new Error(`${label} simulation failed: ${sim.error}`);
-    if (rpc.Api.isSimulationRestore(sim))
-      throw new Error(
-        `${label} requires restoring archived ledger entries first`,
-      );
-    if (readOnly) return sim.result?.retval;
-    const ready = rpc.assembleTransaction(tx, sim).build();
-    return (await submit(keypair, ready, label)).returnValue;
+    return invokeWithRestoration({
+      account: () => server.getAccount(keypair.publicKey()),
+      operation,
+      network,
+      label,
+      readOnly,
+      simulate: (tx) => server.simulateTransaction(tx),
+      submit: (tx, name) => submit(keypair, tx, name),
+    });
   }
+
   async function submit(keypair, ready, label) {
     if (live) {
       if (process.env.CURVE_ENABLE_MAINNET !== "YES")
@@ -281,9 +274,12 @@ export function connect(mode) {
     const result = await submit(keypair, tx, label);
     const effect =
       result.resultXdr?.result?.value?.[0]?.value?.value?.value?.offer;
-    const balanceId=op.body.type === "createClaimableBalance" ? getClaimableBalanceIdFromResult(result.resultXdr,0) : undefined;
+    const balanceId =
+      op.body.type === "createClaimableBalance"
+        ? getClaimableBalanceIdFromResult(result.resultXdr, 0)
+        : undefined;
     return {
-      ...(balanceId ? {balanceId} : {}),
+      ...(balanceId ? { balanceId } : {}),
       hash: result.hash,
       ledger: result.ledger,
       ...(effect?.value?.offerId != null
@@ -307,11 +303,21 @@ export function connect(mode) {
     const n = BigInt(entry.value.balance);
     return n / 10000000n + "." + String(n % 10000000n).padStart(7, "0");
   }
-  async function data(signer,name) {
-    if(typeof name!=="string" || !name || Buffer.byteLength(name)>64) throw Error("Use a data name of 1 to 64 bytes.");
+  async function data(signer, name) {
+    if (typeof name !== "string" || !name || Buffer.byteLength(name) > 64)
+      throw Error("Use a data name of 1 to 64 bytes.");
     await verify();
-    const entry=await lookup(xdr.LedgerKey.data(new xdr.LedgerKeyData({accountId:signer.xdrPublicKey(),dataName:name})));
-    return entry ? Buffer.from(entry.value.dataValue.value).toString("utf8") : null;
+    const entry = await lookup(
+      xdr.LedgerKey.data(
+        new xdr.LedgerKeyData({
+          accountId: signer.xdrPublicKey(),
+          dataName: name,
+        }),
+      ),
+    );
+    return entry
+      ? Buffer.from(entry.value.dataValue.value).toString("utf8")
+      : null;
   }
   return {
     data,

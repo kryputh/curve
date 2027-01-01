@@ -59,7 +59,7 @@
   },
   "scripts": {
     "build:products": "bash products/rebuild.sh",
-    "test": "node products/generate.mjs --check && node --test *.test.mjs",
+    "test": "node products/generate.mjs --check && node --test --test-concurrency=4 *.test.mjs",
     "prepublishOnly": "npm test",
     "build:library": "node library/build.mjs",
     "verify:package": "node scripts/verify-package.mjs"

@@ -1,5 +1,5 @@
 // Native Stellar operations use the same signing queue and fee checks as CDC.
-import { Asset, StrKey, Operation } from "@stellar/stellar-sdk";
+import { Asset, StrKey, Operation, Claimant } from "@stellar/stellar-sdk";
 import { integer, amount, xlm } from "./definition.mjs";
 
 function asset(id) {
@@ -111,5 +111,37 @@ export function native(chain, key, queue) {
       );
     },
   };
-  return { assets, exchange };
+  const accounts = {
+    create(to, startingBalance) {
+      return sign(Operation.createAccount({destination:destination(to),startingBalance:units(startingBalance)}), "Create account");
+    },
+    data(name, value) {
+      if (typeof name !== "string" || !name || Buffer.byteLength(name)>64)
+        throw Error("Use a data name of 1 to 64 bytes.");
+      if (value!==null && (typeof value!=="string" || Buffer.byteLength(value)>64))
+        throw Error("Use a string of up to 64 bytes or null to delete.");
+      return sign(Operation.manageData({name,value}), "Set account data");
+    },
+    read(name) { return queue(()=>chain.data(key(),name)); },
+  };
+  const claimables = {
+    send(id, value, to, until) {
+      const receiver=destination(to), sender=key().publicKey();
+      if(receiver===sender) throw Error("Choose a different recipient.");
+      let claimants;
+      if(until===undefined) claimants=[new Claimant(receiver,Claimant.predicateUnconditional())];
+      else {
+        if(typeof until!=="string" || !/^\d{1,12}$/.test(until) || Number(until)<=Math.floor(Date.now()/1000))
+          throw Error("Use a future Unix timestamp as a decimal string.");
+        const before=Claimant.predicateBeforeAbsoluteTime(until);
+        claimants=[new Claimant(receiver,before),new Claimant(sender,Claimant.predicateNot(before))];
+      }
+      return sign(Operation.createClaimableBalance({asset:asset(id),amount:units(value),claimants}), "Create claimable balance");
+    },
+    claim(balanceId) {
+      if(typeof balanceId!=="string" || !/^00000000[0-9a-f]{64}$/.test(balanceId)) throw Error("Use a claimable balance ID.");
+      return sign(Operation.claimClaimableBalance({balanceId}), "Claim balance");
+    },
+  };
+  return { assets, exchange, accounts, claimables };
 }

@@ -64,6 +64,15 @@ class Client:
         rules = {k: v for k, v in options.items() if v is not None}
         return Instance(**self._request("create", kind=kind, name=name, options=rules))
 
+    def claimable(self, asset: str, amount: str, to: str, until: str | None = None) -> Any:
+        params = [asset, amount, to]
+        if until is not None:
+            params.append(until)
+        return self._request("claimables", action="send", params=params)
+
+    def claim_balance(self, balance_id: str) -> Any:
+        return self._request("claimables", action="claim", params=[balance_id])
+
     def request(self, op: str, **data: Any) -> Any:
         return self._request(op, **data)
 

@@ -1,7 +1,7 @@
 {
   "name": "@curve/cdc",
   "version": "0.3.0",
-  "description": "Curve CDC — Stellar payments, wallets, vaults, polls, passes and workflows",
+  "description": "Curve CDC \u2014 Stellar payments, wallets, vaults, polls, passes and workflows",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -40,7 +40,8 @@
     "products/*.wasm",
     "DIRECT.md",
     "CONTRACTS.md",
-    "VERIFICATION.md"
+    "VERIFICATION.md",
+    "STELLAR.md"
   ],
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"

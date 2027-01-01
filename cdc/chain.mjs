@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import {
+  getClaimableBalanceIdFromResult,
   Address,
   Asset,
   BASE_FEE,
@@ -280,7 +281,9 @@ export function connect(mode) {
     const result = await submit(keypair, tx, label);
     const effect =
       result.resultXdr?.result?.value?.[0]?.value?.value?.value?.offer;
+    const balanceId=op.body.type === "createClaimableBalance" ? getClaimableBalanceIdFromResult(result.resultXdr,0) : undefined;
     return {
+      ...(balanceId ? {balanceId} : {}),
       hash: result.hash,
       ledger: result.ledger,
       ...(effect?.value?.offerId != null
@@ -304,7 +307,14 @@ export function connect(mode) {
     const n = BigInt(entry.value.balance);
     return n / 10000000n + "." + String(n % 10000000n).padStart(7, "0");
   }
+  async function data(signer,name) {
+    if(typeof name!=="string" || !name || Buffer.byteLength(name)>64) throw Error("Use a data name of 1 to 64 bytes.");
+    await verify();
+    const entry=await lookup(xdr.LedgerKey.data(new xdr.LedgerKeyData({accountId:signer.xdrPublicKey(),dataName:name})));
+    return entry ? Buffer.from(entry.value.dataValue.value).toString("utf8") : null;
+  }
   return {
+    data,
     classic,
     balance,
     network,

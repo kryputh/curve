@@ -692,6 +692,12 @@ impl Cdc {
     pub fn registry(&self, name: &str) -> Result<Contract> {
         Ok(Contract { client: *self, info: self.create("registry", name, json!({}))? })
     }
+    pub fn claimable(&self, asset: &str, amount: &str, to: &str) -> Result<Value> {
+        self.request(json!({"op":"claimables","action":"send","params":[asset,amount,to]}))
+    }
+    pub fn claim_balance(&self, id: &str) -> Result<Value> {
+        self.request(json!({"op":"claimables","action":"claim","params":[id]}))
+    }
     pub fn wallet(&self, name: &str, limit: Option<&str>) -> Result<Money> {
         Ok(Money {
             client: *self,

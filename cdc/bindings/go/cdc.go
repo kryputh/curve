@@ -250,3 +250,10 @@ func (c Client) Credentials(ctx context.Context, name string, duration string) (
 func (c Client) Registry(ctx context.Context, name string) (Instance, error) {
 	return c.Create(ctx, "registry", name, map[string]any{})
 }
+
+func (c Client) Claimable(ctx context.Context, asset, amount, to string) (json.RawMessage, error) {
+	return c.Request(ctx, map[string]any{"op": "claimables", "action": "send", "params": []string{asset, amount, to}})
+}
+func (c Client) ClaimBalance(ctx context.Context, id string) (json.RawMessage, error) {
+	return c.Request(ctx, map[string]any{"op": "claimables", "action": "claim", "params": []string{id}})
+}

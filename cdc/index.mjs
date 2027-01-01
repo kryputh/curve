@@ -33,6 +33,7 @@ export const {
   crowdfund,
   split,
   assets,
+  accounts, claimables,
   exchange,
   payments,
   vault,
@@ -213,11 +214,12 @@ export function mainnet() {
       "Mainnet is disabled. Review the rules and explicitly set CURVE_ENABLE_MAINNET=YES.",
     );
   if (!mainnetRuntime) {
-    const { assets, exchange, payments, call, list, account, join, ensure } =
+    const { assets, exchange, accounts, claimables, payments, call, list, account, join, ensure } =
       runtime("mainnet");
     mainnetRuntime = {
       assets,
-      exchange,
+      accounts, claimables,
+  exchange,
       payments,
       call,
       list,
@@ -226,8 +228,8 @@ export function mainnet() {
       ensure,
     };
   }
-  const { assets, exchange, payments, call, list, account, join } = mainnetRuntime;
-  return { assets, exchange, payments, call, list, account, join };
+  const { assets, exchange, accounts, claimables, payments, call, list, account, join } = mainnetRuntime;
+  return { assets, exchange, accounts, claimables, payments, call, list, account, join };
 }
 export async function promote(instance) {
   mainnet();
@@ -495,6 +497,7 @@ export const CDC = {
   html,
   parseHTML,
   assets,
+  accounts, claimables,
   exchange,
   payments,
   wallets,

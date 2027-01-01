@@ -2173,6 +2173,8 @@ export function promote<T extends Instance>(
 ): Promise<T>;
 export function promote(name: string): Promise<Instance>;
 export function mainnet(): {
+  accounts: typeof accounts;
+  claimables: typeof claimables;
   assets: typeof assets;
   exchange: typeof exchange;
   payments: typeof payments;
@@ -2347,6 +2349,8 @@ export const CDC: {
   roles: typeof roles;
   credentials: typeof credentials;
   registry: typeof registry;
+  accounts: typeof accounts;
+  claimables: typeof claimables;
   assets: typeof assets;
   exchange: typeof exchange;
   finance: typeof finance;
@@ -2898,3 +2902,13 @@ export interface Registry extends ContractInfo {
   taken(name: string): Promise<boolean>;
   resolve(name: string): Promise<string>;
 }
+
+export const accounts: {
+  create(to: string, startingBalance: Amount): Promise<PaymentReceipt>;
+  data(name: string, value: string | null): Promise<PaymentReceipt>;
+  read(name: string): Promise<string | null>;
+};
+export const claimables: {
+  send(asset: string, amount: Amount, to: string, until?: string): Promise<PaymentReceipt & {balanceId: string}>;
+  claim(balanceId: string): Promise<PaymentReceipt>;
+};

@@ -23,6 +23,12 @@ public final class CDC {
     public record Info(String name, String kind, String id, String network) {}
     public record Tally(String option, long votes) {}
 
+    public JsonElement claimable(String asset, String amount, String to) {
+        return request(Map.of("op", "claimables", "action", "send", "params", List.of(asset, amount, to)));
+    }
+    public JsonElement claimBalance(String id) {
+        return request(Map.of("op", "claimables", "action", "claim", "params", List.of(id)));
+    }
     public JsonElement request(Map<String, ?> fields) {
         JsonObject message = JSON.toJsonTree(fields).getAsJsonObject();
         if (mainnet) message.addProperty("network", "mainnet");

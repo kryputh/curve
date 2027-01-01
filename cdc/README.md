@@ -38,6 +38,8 @@ The first call creates a local signing identity, obtains test XLM via Friendbot,
 
 Bindings call the same executable over stdin. Point CURVE_CDC_BIN to the absolute path of cli.mjs in a checkout or use the installed curve-cdc command. HTML is processed by the command line, never by opening a browser.
 
+[Stellar account and claimable balance calls](STELLAR.md)
+
 ## Payments, wallets and apps
 
 - `CDC.payments.send("2.50", address)` transfers native XLM. `CDC.payments.split([{to: alice, amount: "8"}, {to: bob, amount: "2"}])` groups up to 100 payments into one atomic transaction. The source is your signing account, separate from contract deposits. An optional public memo is limited to 28 bytes. Calls return the ledger and transaction hash.

@@ -19,10 +19,14 @@ export async function request(q) {
   if (op === "promote") return CDC.promote(name);
   const target = network === "testnet" ? CDC : CDC.mainnet();
   switch (op) {
+    case "accounts":
+    case "claimables":
     case "assets":
     case "exchange":
     case "payments": {
       const operations = {
+        accounts: ["create", "data", "read"],
+        claimables: ["send", "claim"],
         assets: ["id", "trust", "balance", "send", "burn", "issue"],
         exchange: ["sell", "swap", "cancel"],
         payments: ["send", "split"],

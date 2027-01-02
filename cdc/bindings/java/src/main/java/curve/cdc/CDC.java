@@ -20,6 +20,8 @@ public final class CDC {
     public CDC() { this(false); }
     private CDC(boolean mainnet) { this.mainnet = mainnet; this.asset = null; }
     public CDC(String asset) { this.mainnet = false; this.asset = asset; }
+    private CDC(boolean mainnet, String asset) { this.mainnet = mainnet; this.asset = asset; }
+    public CDC usingAsset(String asset) { return new CDC(this.mainnet, asset); }
     public static CDC mainnet() { return new CDC(true); }
 
     public record Info(String name, String kind, String id, String network) {}

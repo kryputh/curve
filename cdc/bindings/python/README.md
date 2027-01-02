@@ -17,3 +17,18 @@ The default client targets Testnet. Promotion spends real funds and deploys a se
 For a secured loan, map the principal and collateral credit issuers separately with `cdc.promote("loan", asset=mainnet_debt, quote=mainnet_collateral)`. Either keyword may be omitted for XLM, which retains its identity. `quote` applies only to contracts with a second asset. See [asset mapping](../../ASSETS.md).
 
 Run `python -m unittest` here for isolated tests. Set `CURVE_LOCAL=1` for integration tests against a running local Stellar Quickstart with Friendbot. These tests create temporary signer directories.
+
+## Direct contract objects
+
+Generated product constructors return objects with named methods and type hints derived from the compiled contract interface. Signer arguments are supplied by the client. Amount results are decimal strings; timestamp getters return timezone-aware `datetime` values. Existing `cdc.call(name, action, ...)` calls still work.
+
+```python
+usage = cdc.quota("api", 100, "1 day")
+usage.charge(customer_address, 1)
+print(usage.left(customer_address))
+
+loan = cdc.join("equipment", loan_contract_id)
+loan.repay()  # borrower profile
+```
+
+`join`, `list`, generic `create` and `promote` preserve the corresponding contract type. Objects retain their creating client's network and timeout settings. Promotion returns a Mainnet-bound object after explicit Mainnet setup. Each user's signing profile remains separate.

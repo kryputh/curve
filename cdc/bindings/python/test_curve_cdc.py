@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from curve_cdc import Client, CurveError, VoteCount
+from curve_cdc import Client, CurveError, VoteCount, QuotaContract, SecuredloanContract
 
 
 class TestBridge(unittest.TestCase):
@@ -43,6 +43,39 @@ class TestBridge(unittest.TestCase):
         with self.assertRaises(CurveError):
             Client().account()
 
+    @patch("subprocess.run")
+    def test_bound_contract_methods(self, run):
+        def reply(result):
+            run.return_value.returncode = 0
+            run.return_value.stdout = json.dumps({"ok": True, "result": result}).encode()
+        def request():
+            return json.loads(run.call_args.kwargs["input"])
+        c = Client(timeout=120)
+        reply({"name": "usage", "kind": "quota", "id": "C123", "network": "testnet"})
+        quota = c.quota("usage", 2, "1 hour")
+        self.assertIsInstance(quota, QuotaContract)
+        self.assertNotIn("_client", repr(quota))
+        reply(2)
+        self.assertEqual(quota.left("G123"), 2)
+        self.assertEqual(request(), {"op": "call", "name": "usage", "action": "left", "params": ["G123"]})
+        reply(None)
+        quota.charge("G123", 1)
+        self.assertEqual(request()["params"], ["G123", "1"])
+        reply({"name": "debt", "kind": "securedloan", "id": "C456", "network": "testnet"})
+        loan = c.join("debt", "C456")
+        self.assertIsInstance(loan, SecuredloanContract)
+        reply("2027-01-02T12:00:00.000Z")
+        self.assertIsNotNone(loan.due().tzinfo)
+        reply(None)
+        loan.repay()
+        self.assertEqual(request(), {"op": "call", "name": "debt", "action": "repay", "params": []})
+        reply({"name": "debt", "kind": "securedloan", "id": "C789", "network": "mainnet"})
+        live = c.promote("debt", asset="DEBT:mainnet", quote="PLEDGE:mainnet")
+        reply(None)
+        live.collect()
+        self.assertEqual(request()["network"], "mainnet")
+        self.assertEqual(request()["action"], "collect")
+
     @unittest.skipUnless(os.getenv("CURVE_LOCAL") == "1", "requires local Stellar")
     def test_local(self):
         c = Client(timeout=90)
@@ -73,8 +106,10 @@ class TestBridge(unittest.TestCase):
     def test_variant(self):
         with TemporaryDirectory() as home, patch.dict(os.environ, CURVE_HOME=home):
             c = Client()
-            c.quota("usage", 2, "1 hour")
-            self.assertEqual(c.call("usage", "left", c.account()), 2)
+            quota = c.quota("usage", 2, "1 hour")
+            self.assertEqual(quota.left(c.account()), 2)
+            quota.charge(c.account(), 1)
+            self.assertEqual(quota.left(c.account()), 1)
             token = c.request("assets", action="id", params=["BIND"])
             Client(asset=token).wallet("issued")
             self.assertEqual(c.call("issued", "balance"), "0.0000000")

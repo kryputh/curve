@@ -1,3 +1,6 @@
+import { promotionRules } from "./promotion.mjs";
+import { parseAsset } from "./native.mjs";
+import { extra } from "./modules.mjs";
 import { inspect } from "./abi.mjs";
 export { inspect };
 import { library } from "./library/index.mjs";
@@ -33,7 +36,8 @@ export const {
   crowdfund,
   split,
   assets,
-  accounts, claimables,
+  accounts,
+  claimables,
   exchange,
   payments,
   vault,
@@ -207,39 +211,36 @@ export const security = Object.freeze({ circuit, consent, handover, quota, redem
 export const social = Object.freeze({ authorship, circle, debate, endorsements, follows, forum, guestbook, moderation, newsroom, ratings });
 export const tokens = Object.freeze({ airdrop, batchcredit, capped, loyalty, voucherbook });
 // END CDC exports
+function contractSurface(selected) {
+  const names=[...extra,"vault","wallet","passes","poll","workflow","assets","app","account","list","join","call"];
+  return Object.fromEntries(names.map(k=>[k,selected[k]]));
+}
+export function usingAsset(id) {
+  parseAsset(id);
+  return contractSurface(runtime(process.env.CURVE_LOCAL === "1" ? "local" : "testnet",undefined,id));
+}
 let mainnetRuntime;
 export function mainnet() {
-  if (process.env.CURVE_ENABLE_MAINNET !== "YES")
-    throw Error(
-      "Mainnet is disabled. Review the rules and explicitly set CURVE_ENABLE_MAINNET=YES.",
-    );
-  if (!mainnetRuntime) {
-    const { assets, exchange, accounts, claimables, payments, call, list, account, join, ensure } =
-      runtime("mainnet");
-    mainnetRuntime = {
-      assets,
-      accounts, claimables,
-  exchange,
-      payments,
-      call,
-      list,
-      account,
-      join,
-      ensure,
-    };
-  }
-  const { assets, exchange, accounts, claimables, payments, call, list, account, join } = mainnetRuntime;
-  return { assets, exchange, accounts, claimables, payments, call, list, account, join };
+  if(process.env.CURVE_ENABLE_MAINNET!=="YES")throw Error("Mainnet is disabled. Explicitly set CURVE_ENABLE_MAINNET=YES.");
+  mainnetRuntime ??= runtime("mainnet");
+  return {
+    ...contractSurface(mainnetRuntime),
+    exchange:mainnetRuntime.exchange,
+    accounts:mainnetRuntime.accounts,
+    claimables:mainnetRuntime.claimables,
+    payments:mainnetRuntime.payments,
+    usingAsset(id){parseAsset(id);return contractSurface(runtime("mainnet",undefined,id));},
+  };
 }
-export async function promote(instance) {
+export async function promote(instance, options = {}) {
   mainnet();
   const { name, rules } = await test.source(
     typeof instance === "function" ? await instance() : await instance,
   );
-  return mainnetRuntime.ensure(name, rules);
+  return mainnetRuntime.ensure(name, promotionRules(rules, options));
 }
 export const wallets = Object.freeze({
-// BEGIN CDC wallets
+  // BEGIN CDC wallets
   allowancewallet,
   clawback,
   cooldown,
@@ -265,7 +266,7 @@ export const wallets = Object.freeze({
   joint,
 });
 export const dapps = Object.freeze({
-// BEGIN CDC dapps
+  // BEGIN CDC dapps
 
 // END CDC dapps
   roles,
@@ -279,7 +280,7 @@ export const dapps = Object.freeze({
   requests,
 });
 export const finance = Object.freeze({
-// BEGIN CDC finance
+  // BEGIN CDC finance
   auction,
   bond,
   bounty,
@@ -313,7 +314,8 @@ export const finance = Object.freeze({
   store,
 });
 export const CDC = {
-// BEGIN CDC members
+  usingAsset,
+  // BEGIN CDC members
   agenda,
   airdrop,
   allowancewallet,
@@ -497,7 +499,8 @@ export const CDC = {
   html,
   parseHTML,
   assets,
-  accounts, claimables,
+  accounts,
+  claimables,
   exchange,
   payments,
   wallets,

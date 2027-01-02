@@ -16,8 +16,10 @@ export async function request(q) {
   } = q;
   if (!["testnet", "mainnet"].includes(network))
     throw Error("Unknown network.");
-  if (op === "promote") return CDC.promote(name);
-  const target = network === "testnet" ? CDC : CDC.mainnet();
+  if (op === "promote") return CDC.promote(name, q.options);
+  if(q.asset!==undefined && op!=="create")throw Error("Asset selection applies to contract creation.");
+  const base=network==="testnet"?CDC:CDC.mainnet();
+  const target=q.asset===undefined?base:base.usingAsset(q.asset);
   switch (op) {
     case "accounts":
     case "claimables":
@@ -50,8 +52,8 @@ export async function request(q) {
     case "list":
       return target.list();
     case "create":
-      if (network !== "testnet" || !allowed.includes(kind))
-        throw Error("Create a supported definition on Testnet first.");
+      if (!allowed.includes(kind))
+        throw Error("Create a supported CDC definition.");
       return target[kind](name, options);
     case "join":
       return target.join(name, invite);

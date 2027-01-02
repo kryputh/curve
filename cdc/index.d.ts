@@ -2170,20 +2170,12 @@ export function parseHTML(
 export function html(markup: string): Promise<Record<string, Instance>>;
 export function promote<T extends Instance>(
   source: T | Promise<T> | (() => T | Promise<T>),
+  options?: {asset?: string},
 ): Promise<T>;
-export function promote(name: string): Promise<Instance>;
-export function mainnet(): {
-  accounts: typeof accounts;
-  claimables: typeof claimables;
-  assets: typeof assets;
-  exchange: typeof exchange;
-  payments: typeof payments;
-  call: typeof call;
-  list: typeof list;
-  account: typeof account;
-  join: typeof join;
-};
+export function promote(name: string, options?: {asset?: string}): Promise<Instance>;
+export function mainnet(): AssetContext & Pick<typeof CDC,"exchange"|"accounts"|"claimables"|"payments"> & {usingAsset(id:string):AssetContext};
 export const CDC: {
+  usingAsset: typeof usingAsset;
 // BEGIN CDC members
   agenda: typeof agenda;
   airdrop: typeof airdrop;
@@ -2912,3 +2904,6 @@ export const claimables: {
   send(asset: string, amount: Amount, to: string, until?: string): Promise<PaymentReceipt & {balanceId: string}>;
   claim(balanceId: string): Promise<PaymentReceipt>;
 };
+
+export type AssetContext = Pick<typeof CDC, keyof AppBuilder | "assets" | "app" | "account" | "list" | "join" | "call">;
+export function usingAsset(id: string): AssetContext;

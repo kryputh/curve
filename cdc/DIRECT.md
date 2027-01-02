@@ -1,6 +1,6 @@
 # Direct contracts
 
-Import any function from `@curve/cdc`. Each row links to the Rust implementation. Amounts are decimal XLM, durations are strings such as `7 days`, and addresses are Stellar G accounts. The caller supplies the transaction signature. Use a separate signing profile and `CDC.join(name, id)` for other participants. This release has no independent security audit.
+Import any function from `@curve/cdc`. Each row links to the Rust implementation. Amounts use seven decimal places of the selected Stellar asset (XLM by default), durations are strings such as `7 days`, and addresses are Stellar G accounts. The caller supplies the transaction signature. Use a separate signing profile and `CDC.join(name, id)` for other participants. This release has no independent security audit.
 
 ## Business
 

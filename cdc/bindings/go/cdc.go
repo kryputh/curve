@@ -14,8 +14,11 @@ import (
 )
 
 // Client defaults to testnet. Serialize writes using the same signer.
-// Mainnet must only be enabled for operations on promoted apps.
-type Client struct{ Mainnet bool }
+// Mainnet requires an explicitly configured signer, endpoint and fee ceiling.
+type Client struct {
+	Mainnet bool
+	Asset   string
+}
 type Instance struct {
 	Name    string `json:"name"`
 	Kind    string `json:"kind"`
@@ -51,6 +54,9 @@ type request map[string]any
 
 func execute[T any](ctx context.Context, c Client, r request) (T, error) {
 	var zero T
+	if r["op"] == "create" && c.Asset != "" {
+		r["asset"] = c.Asset
+	}
 	if c.Mainnet {
 		r["network"] = "mainnet"
 	}
@@ -109,8 +115,15 @@ func (c Client) Join(ctx context.Context, name, invite string) (Instance, error)
 }
 
 // Promote deploys a separate mainnet app and spends real funds.
-func (c Client) Promote(ctx context.Context, name string) (Instance, error) {
-	return execute[Instance](ctx, c, request{"op": "promote", "name": name})
+func (c Client) Promote(ctx context.Context, name string, asset ...string) (Instance, error) {
+	if len(asset) > 1 {
+		return Instance{}, errors.New("provide at most one Mainnet asset")
+	}
+	r := request{"op": "promote", "name": name}
+	if len(asset) == 1 {
+		r["options"] = map[string]string{"asset": asset[0]}
+	}
+	return execute[Instance](ctx, c, r)
 }
 
 func call[T any](ctx context.Context, c Client, name, action string, params ...string) (T, error) {

@@ -4,7 +4,7 @@
 
 ## Direct calls
 
-Import the function for the behavior you need. The first argument is a local name for the deployment. Reusing that name with the same arguments reconnects to it. Amounts below are XLM. Use decimal strings to preserve precision.
+Import the function for the behavior you need. The first argument is a local name for the deployment. Reusing that name with the same arguments reconnects to it. Amounts below default to XLM. Use CDC.usingAsset(id) for a Stellar-issued asset as described in ASSETS.md. Use decimal strings to preserve precision.
 
 ```ts
 import { budget } from "@curve/cdc"

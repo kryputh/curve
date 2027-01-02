@@ -12,7 +12,7 @@ export function amount(value) {
     !["string", "number"].includes(typeof value) ||
     !/^\d{1,12}(\.\d{1,7})?$/.test(value)
   )
-    throw Error("Enter a positive XLM amount with up to seven decimal places.");
+    throw Error("Enter a positive asset amount with up to seven decimal places.");
   const [whole, fraction = ""] = String(value).split(".");
   const n = BigInt(whole) * 10000000n + BigInt(fraction.padEnd(7, "0"));
   if (n <= 0n) throw Error("Amount must be positive.");

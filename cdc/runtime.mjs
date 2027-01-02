@@ -1,5 +1,5 @@
 import { direct } from "./direct.mjs";
-import { native } from "./native.mjs";
+import { native, parseAsset } from "./native.mjs";
 import { products, extra, bind, constructorArgs } from "./modules.mjs";
 import { library } from "./library/index.mjs";
 import { inspect, encode, decode } from "./abi.mjs";
@@ -17,9 +17,11 @@ import {
 import { connect } from "./chain.mjs";
 import { plan, define, integer, amount, xlm } from "./definition.mjs";
 
-export function runtime(mode, chain = connect(mode)) {
+export function runtime(mode, chain = connect(mode), assetId) {
   const { network, fund, deploy, invoke, ensureNative, codeHash } = chain;
   const live = mode === "mainnet";
+  if (assetId !== undefined) parseAsset(assetId);
+  const assetFor = (p) => parseAsset(p.assetId ?? "XLM");
   const dir = path(process.env.CURVE_HOME || path(homedir(), ".curve"), mode);
   const artifacts = {
     ...Object.fromEntries(
@@ -125,7 +127,7 @@ export function runtime(mode, chain = connect(mode)) {
       case "vault":
         return [
           me,
-          address(Asset.native().contractId(network)),
+          address(assetFor(p).contractId(network)),
           val(BigInt(p.delay), "u64"),
           val(BigInt(p.cap), "i128"),
         ];
@@ -221,6 +223,26 @@ export function runtime(mode, chain = connect(mode)) {
   }
   function ensure(name, p) {
     return queue(async () => {
+      const usesAsset =
+        direct[p.kind]?.asset ||
+        [
+          "wallet",
+          "vault",
+          "treasury",
+          "escrow",
+          "vesting",
+          "split",
+          "crowdfund",
+          "budget",
+          "notice",
+          "joint",
+          "invoice",
+          "gift",
+          "store",
+        ].includes(p.kind);
+      if (usesAsset && assetId && assetId !== "XLM") p = { ...p, assetId };
+      if (!usesAsset && p.assetId)
+        throw Error("This contract does not use a payment asset.");
       const previous = load(name);
       const signer = key();
       if (live) await chain.verify();
@@ -244,12 +266,13 @@ export function runtime(mode, chain = connect(mode)) {
             wasm,
             p,
             signer.publicKey(),
-            Asset.native().contractId(network),
+            assetFor(p).contractId(network),
           )
         : init(p, address(signer.publicKey()));
       await fund(signer);
       if (
-        direct[p.kind]?.asset || [
+        direct[p.kind]?.asset ||
+        [
           "budget",
           "notice",
           "joint",
@@ -264,8 +287,11 @@ export function runtime(mode, chain = connect(mode)) {
           "split",
           "crowdfund",
         ].includes(p.kind)
-      )
-        await ensureNative(signer);
+      ) {
+        const selected = assetFor(p);
+        if (selected.isNative()) await ensureNative(signer);
+        else await chain.ensureAsset(signer, selected);
+      }
       const id = await deploy(signer, wasm, args, salt);
       if (previous && previous.id !== id)
         throw Error("Deployment identity mismatch.");
@@ -389,9 +415,11 @@ export function runtime(mode, chain = connect(mode)) {
       const digest = await codeHash(invite);
       const variant = library.has(digest) ? library.describe(digest) : null;
       const kind =
-        variant?.family ?? Object.keys(direct).find(k => direct[k].hash === digest) ??
+        variant?.family ??
+        Object.keys(direct).find((k) => direct[k].hash === digest) ??
         [
-          ...Object.keys(products).filter(k => !Object.hasOwn(direct,k)),
+          ...Object.keys(products).filter((k) => !Object.hasOwn(direct, k)),
+          "wallet",
           "passes",
           "poll",
           "workflow",

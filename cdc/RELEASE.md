@@ -11,3 +11,5 @@ The public scope and version must be available to the publishing npm account. Th
 Use the verification report and COVERAGE.md to assess launch scope. The 158 implementations are not all verified through complete financial lifecycles, and the library has no independent security audit. Public Testnet and Mainnet verification are separate from local Quickstart verification. Mainnet opt-in and fee ceilings remain explicit runtime settings.
 
 The recorded release attempt passed all 192 ledger tests, the language bindings and the installed-package check. npm rejected publication with ENEEDAUTH. See verification/release.json for the exact source commit and run. Configure NPM_TOKEN as a GitHub Actions secret using an npm credential authorized to publish @curve/cdc, then rerun the failed publish job in that run. This repository has not published the package successfully.
+
+The working tree has advanced beyond the recorded v0.3.0 attempt. After configuring npm authorization, run the Curve CDC workflow on master with publish enabled to verify and publish the current version. Rerunning the earlier failed publish job would publish its older source snapshot.

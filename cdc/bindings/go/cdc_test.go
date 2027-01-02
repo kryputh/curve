@@ -147,6 +147,20 @@ func TestVariant(t *testing.T) {
 	if n, err := c.Call(ctx, "usage", "left", owner); err != nil || string(n) != "2" {
 		t.Fatal(err, string(n))
 	}
+	rawToken, tokenErr := c.Request(ctx, map[string]any{"op": "assets", "action": "id", "params": []string{"BIND"}})
+	if tokenErr != nil {
+		t.Fatal(tokenErr)
+	}
+	var token string
+	if err := json.Unmarshal(rawToken, &token); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (Client{Asset: token}).Wallet(ctx, "issued", WalletOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if value, err := c.Call(ctx, "issued", "balance"); err != nil || string(value) != `"0.0000000"` {
+		t.Fatal(err, string(value))
+	}
 	if _, err := c.Budget(ctx, "daily", "25"); err != nil {
 		t.Fatal(err)
 	}

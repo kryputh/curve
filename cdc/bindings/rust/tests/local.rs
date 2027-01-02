@@ -8,6 +8,9 @@ fn local_passes() -> Result<()> {
     let cdc = Cdc::testnet();
     cdc.quota("usage", 2, "1 hour")?;
     assert_eq!(cdc.call::<u32>("usage", "left", &[&cdc.account()?])?, 2);
+    let token: String = cdc.request(serde_json::json!({"op":"assets","action":"id","params":["BIND"]}))?;
+    cdc.using_asset(token).wallet("issued", None)?;
+    assert_eq!(cdc.call::<String>("issued", "balance", &[])?, "0.0000000");
     cdc.budget("daily", "25")?;
     assert_eq!(cdc.call::<String>("daily", "remaining", &[])?, "25.0000000");
     cdc.create("passbook","door",serde_json::json!({"capacity":2,"features":["expand"]}))?;

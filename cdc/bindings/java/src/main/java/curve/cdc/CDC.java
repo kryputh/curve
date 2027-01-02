@@ -15,9 +15,11 @@ import java.util.Map;
 public final class CDC {
     private static final Gson JSON = new Gson();
     private final boolean mainnet;
+    private final String asset;
 
     public CDC() { this(false); }
-    private CDC(boolean mainnet) { this.mainnet = mainnet; }
+    private CDC(boolean mainnet) { this.mainnet = mainnet; this.asset = null; }
+    public CDC(String asset) { this.mainnet = false; this.asset = asset; }
     public static CDC mainnet() { return new CDC(true); }
 
     public record Info(String name, String kind, String id, String network) {}
@@ -31,6 +33,7 @@ public final class CDC {
     }
     public JsonElement request(Map<String, ?> fields) {
         JsonObject message = JSON.toJsonTree(fields).getAsJsonObject();
+        if (asset != null && "create".equals(fields.get("op"))) message.addProperty("asset", asset);
         if (mainnet) message.addProperty("network", "mainnet");
         String bin = System.getenv().getOrDefault("CURVE_CDC_BIN", "curve-cdc");
         try {
@@ -73,6 +76,9 @@ public final class CDC {
         return module(JSON.fromJson(request(Map.of("op", "join", "name", name, "invite", invite)), Info.class));
     }
     /** Explicitly request deployment on Mainnet. */
+    public Info promote(String name, String mainnetAsset) {
+        return JSON.fromJson(request(Map.of("op", "promote", "name", name, "options", Map.of("asset", mainnetAsset))), Info.class);
+    }
     public Info promote(String name) {
         return JSON.fromJson(request(Map.of("op", "promote", "name", name)), Info.class);
     }

@@ -29,12 +29,15 @@ class VoteCount:
 
 @dataclass(frozen=True, kw_only=True)
 class Client:
-    """Use mainnet=True only for promoted apps. Timeouts never trigger retries."""
+    """Use mainnet=True for explicitly configured Mainnet operations. Timeouts never trigger retries."""
 
+    asset: str | None = None
     mainnet: bool = False
     timeout: float | None = None
 
     def _request(self, op: str, **data: Any) -> Any:
+        if op == "create" and self.asset is not None:
+            data["asset"] = self.asset
         if self.mainnet is True:
             data["network"] = "mainnet"
         elif self.mainnet is not False:
@@ -92,8 +95,9 @@ class Client:
     def join(self, name: str, invite: str) -> Instance:
         return Instance(**self._request("join", name=name, invite=invite))
 
-    def promote(self, name: str) -> Instance:
-        return Instance(**self._request("promote", name=name))
+    def promote(self, name: str, *, asset: str | None = None) -> Instance:
+        data = {} if asset is None else {"options": {"asset": asset}}
+        return Instance(**self._request("promote", name=name, **data))
 
 # BEGIN CDC constructors
     def agenda(self, name: str, capacity: int) -> Instance:

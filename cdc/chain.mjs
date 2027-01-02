@@ -225,15 +225,14 @@ export function connect(mode) {
   }
 
   // A fresh standalone ledger may not have the native asset contract yet.
-  async function ensureNative(signer) {
-    const asset = Asset.native();
+  async function ensureAsset(signer, asset) {
     const key = new Contract(asset.contractId(network)).getFootprint();
     if (await lookup(key)) return;
     try {
       await execute(
         signer,
         Operation.createStellarAssetContract({ asset }),
-        "Enable native XLM",
+        "Enable Stellar asset contract",
       );
     } catch (error) {
       if (!(await lookup(key))) throw error;
@@ -328,7 +327,8 @@ export function connect(mode) {
     fund,
     deploy,
     invoke,
-    ensureNative,
+    ensureAsset,
+    ensureNative: (signer) => ensureAsset(signer, Asset.native()),
     codeHash,
     pay,
   };

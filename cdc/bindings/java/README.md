@@ -31,6 +31,8 @@ default. `promote(name)` explicitly requests a real Mainnet deployment.
 Use `CDC.mainnet().open(name)` for already promoted apps. Mainnet writes
 can spend real funds.
 
+For a secured loan, explicitly map both credit issuers with `cdc.promote("loan", new CDC.PromotionOptions(mainnetDebt, mainnetCollateral))`. Pass `null` for a field to retain XLM. The second field applies only to contracts with a second asset. Existing `promote(name, mainnetAsset)` calls retain their behavior. See [asset mapping](../../ASSETS.md).
+
 With local Stellar Quickstart running, test from this directory with a fresh home.
 
 ```sh

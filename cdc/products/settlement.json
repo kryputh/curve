@@ -1,0 +1,8 @@
+{
+  "atomictrade": {
+    "section": "settlement",
+    "description": "Exchange fixed amounts of two distinct seven-decimal assets between named parties, atomically. The owner escrows the base asset; only the counterparty can pay the full quote amount directly to the owner and receive the escrow. Funding and acceptance stop at expiry. Only the owner can cancel at or after expiry, refunding a funded offer. Status: 0 offered, 1 funded, 2 exchanged, 3 cancelled. No partial fill or administrator withdrawal; unsolicited transfers do not change the terms and cannot be reclaimed.",
+    "reads": ["owner", "counterparty", "asset", "quote_asset", "amount", "price", "balance", "quote_balance", "status", "expires"],
+    "actors": {"fund": "caller", "accept": "caller", "cancel": "caller"}
+  }
+}

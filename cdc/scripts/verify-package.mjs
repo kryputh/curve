@@ -27,6 +27,9 @@ for(const [name,spec] of Object.entries(direct)){
  assert(CDC.inspect(code).methods.some(m=>m.name==='__constructor'));
 }
 assert.equal(CDC.library.size,4096);
+assert(CDC.sectors.list().length>0);
+assert(CDC.sectors.find({coverage:'gap'}).every(u=>u.implementations.length===0));
+assert.equal(CDC.sectors.contracts('lending').securedloan,api.securedloan);
 if(process.env.CURVE_LOCAL==='1'){
  const q=await CDC.quota('package-check',{capacity:3,duration:'1 day'});
  const me=await CDC.account();await q.charge(me,1);assert.equal(await q.left(me),2);
@@ -37,6 +40,8 @@ console.log('Installed package verified',Object.keys(direct).length,'direct cont
  process.stdout.write(run(process.execPath,['consumer.mjs'],{cwd:home,env}));
  const result=JSON.parse(run(process.execPath,['node_modules/@curve/cdc/cli.mjs','library'],{cwd:home,env}));
  assert(result);
+ const sector=JSON.parse(run(process.execPath,['node_modules/@curve/cdc/cli.mjs','sectors','wallets'],{cwd:home,env}));
+ assert.equal(sector.id,'wallets');
  assert.equal(JSON.parse(run(process.execPath,['node_modules/@curve/cdc/cli.mjs','--version'],{cwd:home,env})),pack.version);
  if(env.CURVE_LOCAL==='1'){
   const made=JSON.parse(run(process.execPath,['node_modules/@curve/cdc/cli.mjs','deploy','quota','cli-check',JSON.stringify({capacity:5,duration:'1 day'})],{cwd:home,env}));

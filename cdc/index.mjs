@@ -1,4 +1,5 @@
 import { promotionRules } from "./promotion.mjs";
+import { createSectorCatalog } from "./sector-api.mjs";
 import { parseAsset } from "./native.mjs";
 import { extra } from "./modules.mjs";
 import { inspect } from "./abi.mjs";
@@ -15,6 +16,7 @@ import { parseHTML, deployHTML } from "./html.mjs";
 export { parseHTML };
 export const html = (markup) => deployHTML(markup, test);
 const test = runtime(process.env.CURVE_LOCAL === "1" ? "local" : "testnet");
+export const sectors = createSectorCatalog(test);
 export const {
   contract,
   openContract,
@@ -58,6 +60,7 @@ export const {
   agenda,
   airdrop,
   allowancewallet,
+  atomictrade,
   attendance,
   auction,
   authorship,
@@ -118,6 +121,7 @@ export const {
   leavebank,
   legalhold,
   limitbook,
+  liquiditypool,
   loyalty,
   maintenance,
   mandate,
@@ -168,6 +172,7 @@ export const {
   scholarship,
   seasonpass,
   seating,
+  securedloan,
   shifts,
   shipment,
   showcase,
@@ -203,17 +208,20 @@ export const gaming = Object.freeze({ duel, leaderboard, quest, stamina });
 export const governance = Object.freeze({ council, delegation, motion, petition, quorum, referendum, veto });
 export const infrastructure = Object.freeze({ feed, heartbeat, journal, lease, routing });
 export const inventory = Object.freeze({ bundle, equipment, reservation, stockroom });
+export const lending = Object.freeze({ securedloan });
+export const liquidity = Object.freeze({ liquiditypool });
 export const logistics = Object.freeze({ checkpoint, coldchain, manifest, procurement, railpass, recall, receipt, shipment });
 export const manufacturing = Object.freeze({ calibration, inspection, maintenance, production, warranty });
 export const markets = Object.freeze({ bonding, buyback, limitbook, preorder });
 export const rentals = Object.freeze({ mileage });
 export const security = Object.freeze({ circuit, consent, handover, quota, redemption });
+export const settlement = Object.freeze({ atomictrade });
 export const social = Object.freeze({ authorship, circle, debate, endorsements, follows, forum, guestbook, moderation, newsroom, ratings });
 export const tokens = Object.freeze({ airdrop, batchcredit, capped, loyalty, voucherbook });
 // END CDC exports
 function contractSurface(selected) {
   const names=[...extra,"vault","wallet","passes","poll","workflow","assets","app","account","list","join","call"];
-  return Object.fromEntries(names.map(k=>[k,selected[k]]));
+  return {...Object.fromEntries(names.map(k=>[k,selected[k]])), sectors:createSectorCatalog(selected)};
 }
 export function usingAsset(id) {
   parseAsset(id);
@@ -319,6 +327,7 @@ export const CDC = {
   agenda,
   airdrop,
   allowancewallet,
+  atomictrade,
   attendance,
   auction,
   authorship,
@@ -379,6 +388,7 @@ export const CDC = {
   leavebank,
   legalhold,
   limitbook,
+  liquiditypool,
   loyalty,
   maintenance,
   mandate,
@@ -429,6 +439,7 @@ export const CDC = {
   scholarship,
   seasonpass,
   seating,
+  securedloan,
   shifts,
   shipment,
   showcase,
@@ -463,15 +474,19 @@ export const CDC = {
   governance,
   infrastructure,
   inventory,
+  lending,
+  liquidity,
   logistics,
   manufacturing,
   markets,
   rentals,
   security,
+  settlement,
   social,
   tokens,
 // END CDC members
   inspect,
+  sectors,
   contract,
   openContract,
   budget,

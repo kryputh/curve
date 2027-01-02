@@ -58,6 +58,15 @@ func TestBridge(t *testing.T) {
 	if err != nil || promoted.Network != "mainnet" {
 		t.Fatal(promoted, err)
 	}
+	t.Setenv("EXPECTED_REQUEST", `{"name":"loan","op":"promote","options":{"asset":"DEBT:mainnet","quote":"PLEDGE:mainnet"}}`)
+	if _, err = c.PromoteWithOptions(ctx, "loan", PromotionOptions{Asset: "DEBT:mainnet", Quote: "PLEDGE:mainnet"}); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("EXPECTED_REQUEST", `{"name":"loan","op":"promote","options":{"quote":"PLEDGE:mainnet"}}`)
+	if _, err = c.PromoteWithOptions(ctx, "loan", PromotionOptions{Quote: "PLEDGE:mainnet"}); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("EXPECTED_REQUEST", `{"name":"fund","op":"promote"}`)
 	t.Setenv("BRIDGE_RESPONSE", "not JSON")
 	if _, err = c.Promote(ctx, "fund"); err == nil {
 		t.Fatal("accepted malformed output")

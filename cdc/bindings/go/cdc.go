@@ -114,6 +114,12 @@ func (c Client) Join(ctx context.Context, name, invite string) (Instance, error)
 	return execute[Instance](ctx, c, request{"op": "join", "name": name, "invite": invite})
 }
 
+// PromotionOptions explicitly maps the primary and optional second asset to Mainnet.
+type PromotionOptions struct {
+	Asset string `json:"asset,omitempty"`
+	Quote string `json:"quote,omitempty"`
+}
+
 // Promote deploys a separate mainnet app and spends real funds.
 func (c Client) Promote(ctx context.Context, name string, asset ...string) (Instance, error) {
 	if len(asset) > 1 {
@@ -124,6 +130,11 @@ func (c Client) Promote(ctx context.Context, name string, asset ...string) (Inst
 		r["options"] = map[string]string{"asset": asset[0]}
 	}
 	return execute[Instance](ctx, c, r)
+}
+
+// PromoteWithOptions also maps collateral for contracts with a second asset.
+func (c Client) PromoteWithOptions(ctx context.Context, name string, options PromotionOptions) (Instance, error) {
+	return execute[Instance](ctx, c, request{"op": "promote", "name": name, "options": options})
 }
 
 func call[T any](ctx context.Context, c Client, name, action string, params ...string) (T, error) {

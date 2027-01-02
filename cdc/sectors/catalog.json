@@ -1,0 +1,3816 @@
+{
+  "schema_version": 1,
+  "title": "CDC functional sector catalog",
+  "purpose": "Choose a functional behavior first, then inspect implementation and verification evidence. Counts of files, presets and binaries are not coverage.",
+  "status_definitions": {
+    "implemented": "An existing implementation enforces the narrowly stated behavior; not a claim of audit, complete lifecycle testing or sector completion.",
+    "partial": "Existing components or limited verified paths cover only part of the stated use case; limitations explain the boundary.",
+    "gap": "No implementation identified for the stated behavior; implementations is empty.",
+    "native": "Implemented through native Stellar operations, excluded from Soroban implementation counts.",
+    "external": "Depends on external services; no completed CDC integration established, implementations is empty."
+  },
+  "priority_definitions": {
+    "P0": "Foundational behavior or prerequisite for safe core financial/infrastructure workflows.",
+    "P1": "Established next-layer product behavior or important operational completeness.",
+    "P2": "Specialized or advanced behavior after foundations."
+  },
+  "verification_policy": {
+    "catalog_review": "Evidence inspected from repository files; no local ledger or public-network tests were run to create this catalog.",
+    "levels": {
+      "none": "No implementation evidence for the use case.",
+      "registered_interface": "Implementation is registered/documented; behavior execution not established by evidence listed.",
+      "source_inspected": "In-progress source was inspected; registration, compilation and lifecycle verification are not established.",
+      "deployment_reconnect_tests_defined": "Tests define deployment/reconnection/cross-account client checks; lifecycle correctness is not established.",
+      "local_behavior_tests_defined": "Inspected local-ledger tests define specific behavior assertions; this catalog does not claim they ran or cover every branch.",
+      "transport_tests_defined": "Inspected mock/fixture transport assertions; live-network lifecycle unverified.",
+      "public_testnet_smoke_documented": "Repository records a limited public Testnet smoke/round-trip result.",
+      "mixed_component_evidence": "Implementations have different evidence levels; see component_levels. No integrated composition verification is implied.",
+      "local_lifecycle_verified": "A recorded private-ledger lifecycle run passed the listed behavior assertions against matching source and WASM hashes; this is not public-network verification or an audit."
+    },
+    "global_limits": [
+      "VERIFICATION.md documents limited recovered-expansion lifecycle coverage.",
+      "Public Testnet quota and issued-asset wallet checks do not verify every implementation.",
+      "Mainnet deployment and independent security audit are unverified.",
+      "Four implementation families generate 4,096 selectable binaries; variants and presets are not distinct functional sectors."
+    ]
+  },
+  "sources": [
+    "COVERAGE.md",
+    "VERIFICATION.md",
+    "CONTRACTS.md",
+    "STELLAR.md",
+    "ASSETS.md",
+    "direct.mjs",
+    "products/*.json",
+    "*.test.mjs",
+    "verification/testnet.json",
+    "verification/testnet-assets.json",
+    "README.md",
+    "money/src/lib.rs",
+    "vote/src/lib.rs",
+    "flow/src/lib.rs",
+    "src/lib.rs",
+    "ledger.test.mjs",
+    "sectors.test.mjs"
+  ],
+  "sectors": [
+    {
+      "id": "wallets",
+      "name": "Wallets",
+      "assessment": "partial",
+      "scope": "Control who may spend custody balances, where and when; account authentication is a separate requirement.",
+      "subsectors": [
+        {
+          "id": "wallets.spending",
+          "name": "Spending policies",
+          "usecases": [
+            {
+              "id": "wallets.daily-budget",
+              "name": "Daily personal spending",
+              "behavior": "Owner spending shares one cumulative UTC-day budget; deposits do not reset the budget.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "budget"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "wallets.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "wallets.delegate-allowance",
+              "name": "Periodic delegate allowance",
+              "behavior": "A named delegate draws to their own account within a periodic allowance until revocation.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "allowancewallet"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "wallets.cooldown",
+              "name": "Transfer cooldown",
+              "behavior": "A successful transfer starts a mandatory delay before the next transfer.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "cooldown"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "wallets.delayed-payees",
+              "name": "Delayed payee activation",
+              "behavior": "New payees wait through an activation delay; removal takes effect immediately.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "safelist"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "wallets.category-envelopes",
+              "name": "Category envelopes",
+              "behavior": "Allocate funded balances to numbered categories, move allocations and spend only allocated funds.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "envelope"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "wallets.owner-custody",
+              "name": "Owner custody with per-transfer cap",
+              "behavior": "Owner deposits and sends funds from a contract balance with an optional immutable per-transfer limit; repeated transfers can exceed that limit in aggregate.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "wallet"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "money/src/lib.rs",
+                  "definition.mjs",
+                  "runtime.mjs",
+                  "README.md",
+                  "ledger.test.mjs"
+                ]
+              },
+              "limitations": "wallet and vault share the Money implementation. The wallet is owner-controlled custody, not account authentication, and its transfer limit is not a daily budget."
+            }
+          ]
+        },
+        {
+          "id": "wallets.authority",
+          "name": "Shared control and continuity",
+          "usecases": [
+            {
+              "id": "wallets.two-party-approval",
+              "name": "Two-party payment approval",
+              "behavior": "Owner proposes one immutable payment and the designated second signer approves its unique proposal ID.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "joint"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "wallets.test.mjs"
+                ]
+              },
+              "limitations": "This is a fixed two-party approval flow, not configurable M-of-N account signing."
+            },
+            {
+              "id": "wallets.guardian-pause",
+              "name": "Guardian spending suspension",
+              "behavior": "A guardian suspends spending once per owner authorization; the owner rearms after the pause.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "guardian"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              },
+              "limitations": "Guardian cannot replace keys or recover account authentication."
+            },
+            {
+              "id": "wallets.inactivity-heir",
+              "name": "Inactivity inheritance",
+              "behavior": "Owner check-ins renew a deadline; after expiry only the named heir can withdraw.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "inheritance"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "wallets.smart-account",
+              "name": "Soroban smart account",
+              "behavior": "Authenticate contract-account calls with configurable signing policies and replay protection.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "wallets.key-recovery",
+              "name": "Key rotation and social recovery",
+              "behavior": "Rotate compromised signers or recover account control through a guardian threshold and challenge delay.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "wallets.session-keys",
+              "name": "Scoped session keys",
+              "behavior": "Authorize temporary app keys with spend, method and expiry bounds enforced at authentication.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "wallets.multi-asset-wallet",
+              "name": "Unified multi-asset custody",
+              "behavior": "Manage multiple asset balances and policies inside one wallet instance with asset-specific accounting.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "Existing usingAsset deployments select one asset; separate deployments are not unified multi-asset custody."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vaults",
+      "name": "Vaults and savings",
+      "assessment": "partial",
+      "scope": "Time, goal and reserve custody; share-backed custody does not imply investment yield.",
+      "subsectors": [
+        {
+          "id": "vaults.savings",
+          "name": "Savings constraints",
+          "usecases": [
+            {
+              "id": "vaults.notice-withdrawal",
+              "name": "Notice withdrawal",
+              "behavior": "Request a withdrawal, wait before collection, and restart the wait after canceling.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "notice"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "wallets.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vaults.goal-savings",
+              "name": "Goal-triggered savings",
+              "behavior": "Contributions permit one complete owner withdrawal whenever a savings goal is reached.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "goalvault"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vaults.protected-reserve",
+              "name": "Maturing emergency reserve",
+              "behavior": "Spend only excess above a fixed reserve until the maturity deadline.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "reservevault"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vaults.float-sweep",
+              "name": "Operating float sweep",
+              "behavior": "Anyone forwards excess to a fixed beneficiary while only the owner may withdraw the retained float.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "sweep"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vaults.deposit-receipts",
+              "name": "Maturing transferable deposits",
+              "behavior": "Each deposit creates an independently maturing receipt whose holder may assign or redeem it.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "timebank"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "settlement-lifecycle.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vaults.project-reserves",
+              "name": "Project reserve allocation",
+              "behavior": "Allocate savings into projects requiring separate owner and beneficiary steps before payment.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "sinkingfund"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/markets.json",
+                  "direct.mjs",
+                  "markets.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vaults.fixed-lock",
+              "name": "Fixed deployment-time custody lock",
+              "behavior": "Owner funds a custody balance whose sends and withdrawals are blocked until a deployment-time lock expires, then each transfer remains subject to the optional immutable cap.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "vault"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "money/src/lib.rs",
+                  "definition.mjs",
+                  "runtime.mjs",
+                  "README.md",
+                  "ledger.test.mjs"
+                ]
+              },
+              "limitations": "vault shares the Money implementation with wallet. Deposits do not restart the lock. ledger.test.mjs defines cap and balance assertions; it does not exercise the lock-expiry boundary."
+            }
+          ]
+        },
+        {
+          "id": "vaults.pooled",
+          "name": "Pooled custody and strategies",
+          "usecases": [
+            {
+              "id": "vaults.redeemable-shares",
+              "name": "One-to-one custody shares",
+              "behavior": "Deposits mint transferable internal shares and redemption burns shares against equal underlying units.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "vaultshares"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              },
+              "limitations": "No yield strategy, price-per-share accounting or standardized token interface is established."
+            },
+            {
+              "id": "vaults.unanimous-pool",
+              "name": "Unanimous member savings",
+              "behavior": "Admitted members post equal stakes; release requires all seats and unanimous votes, otherwise expired stakes can be refunded.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "savingsclub"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vaults.yield-vault",
+              "name": "Yield strategy vault",
+              "behavior": "Account for investment gains, losses, fees and deposits or redemptions at a changing share price.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "vaults.withdrawal-queue",
+              "name": "Illiquid withdrawal queue",
+              "behavior": "Queue redemptions against illiquid positions and settle them fairly as liquidity returns.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "vaults.vault-standard",
+              "name": "Standard vault adapter",
+              "behavior": "Expose interoperable asset/share conversion, preview, limit and deposit/redeem interfaces.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "vaults.strategy-rebalance",
+              "name": "Strategy allocation",
+              "behavior": "Rebalance across investment strategies with exposure caps and realized-loss accounting.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "name": "Payments and disbursements",
+      "assessment": "partial",
+      "scope": "Move or allocate value for explicit payment obligations; off-chain delivery remains external.",
+      "subsectors": [
+        {
+          "id": "payments.collection",
+          "name": "Collection",
+          "usecases": [
+            {
+              "id": "payments.invoice",
+              "name": "Installment invoice",
+              "behavior": "Accept partial payments up to one fixed invoice total and reject overpayment.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "invoice"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "commerce.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.forwarding",
+              "name": "Referenced payment forwarding",
+              "behavior": "Reject duplicate per-payer order references and require recipient acceptance before payout redirection.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "forwarding"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.gift",
+              "name": "Expiring named gift",
+              "behavior": "Sender funds once; named beneficiary claims before expiry or sender reclaims afterward.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "gift"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "commerce.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.tips",
+              "name": "Creator tips",
+              "behavior": "Transfer each tip immediately above a minimum and record the highest single tip per creator.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "tipping"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.donation-box",
+              "name": "Donation collection",
+              "behavior": "Forward donations immediately and track cumulative amounts and distinct donors.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "donationbox"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.roundup",
+              "name": "Purchase round-up",
+              "behavior": "Pay a merchant and route the difference to the next configured price multiple to savings under a payer maximum.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "roundup"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/markets.json",
+                  "direct.mjs",
+                  "markets.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "payments.disbursement",
+          "name": "Disbursement and obligations",
+          "usecases": [
+            {
+              "id": "payments.split",
+              "name": "Atomic basis-point split",
+              "behavior": "Split a payment among 2–16 recipients with exact basis-point totals and deterministic remainder allocation.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "split"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.payroll",
+              "name": "Employee payslips",
+              "behavior": "Employer irrevocably funds unique employee/cycle payslips; employees withdraw accumulated credit.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "payroll"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.reimbursement",
+              "name": "Approved expense payment",
+              "behavior": "Employee submits bounded numbered claims; employer approval transfers payment and prevents claim reuse.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "reimbursement"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.service-sponsorship",
+              "name": "Sponsored service allowance",
+              "behavior": "Sponsor prepays allowance; beneficiary authorizes unique numbered provider payments before expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "sponsorship"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "settlement-lifecycle.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "payments.bilateral-netting",
+              "name": "Collateral-backed net settlement",
+              "behavior": "Record reciprocal liabilities against prepaid balances and settle at expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "netting"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              },
+              "limitations": "This is prepaid bilateral liability netting, not interest-bearing collateralized borrowing."
+            },
+            {
+              "id": "payments.cross-border",
+              "name": "Cross-border fiat payout",
+              "behavior": "Quote FX, collect value, execute an anchor withdrawal and reconcile external payout status.",
+              "priority": "P1",
+              "coverage": "external",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "Requires external anchor/FX endpoints and credentials; no complete CDC payout integration is established."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "escrow",
+      "name": "Escrow and conditional settlement",
+      "assessment": "partial",
+      "scope": "Fund release, refunds and disputes under explicit conditions.",
+      "subsectors": [
+        {
+          "id": "escrow.settlement",
+          "name": "Escrow flows",
+          "usecases": [
+            {
+              "id": "escrow.buyer-release",
+              "name": "Buyer-release escrow",
+              "behavior": "Buyer funds and releases to seller before expiry or refunds after expiry.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "escrow"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "escrow.inspection-window",
+              "name": "Inspection-period refund",
+              "behavior": "Buyer can return a prepaid payment during inspection; approval or expiry pays the seller.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "inspectionpay"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "settlement-lifecycle.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "escrow.mediated-dispute",
+              "name": "Mediated dispute",
+              "behavior": "Either party escalates to a named mediator; unresolved cases refund buyer at expiry.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "mediation"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "escrow.milestones",
+              "name": "Sequential milestone settlement",
+              "behavior": "Contractor submits sequential deliverables; client approves payment, rejects for rework or refunds unfinished work after expiry.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "milestones"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "events.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "escrow.earnest-deposit",
+              "name": "Earnest deposit",
+              "behavior": "Reserve with a deposit, complete by paying the remainder, allow seller cancellation/refund or deadline forfeiture.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "earnest"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "settlement-lifecycle.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "escrow.performance-bond",
+              "name": "Performance bond penalty",
+              "behavior": "Independent arbitrator awards a bounded penalty from a posted bond and returns the remainder to principal.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "bond"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "escrow.advanced",
+          "name": "Multi-party and interoperability",
+          "usecases": [
+            {
+              "id": "escrow.multi-party",
+              "name": "Multi-party dispute escrow",
+              "behavior": "Support multiple beneficiaries, evidence deadlines, appeal and explicit dispute fee allocation.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "escrow.atomic-delivery",
+              "name": "Atomic asset delivery versus payment",
+              "behavior": "Exchange independently held arbitrary assets atomically against payment with expiry and cancellation.",
+              "priority": "P0",
+              "coverage": "partial",
+              "implementations": [
+                "atomictrade"
+              ],
+              "verification": {
+                "level": "local_lifecycle_verified",
+                "evidence": [
+                  "products/atomictrade.rs",
+                  "products/settlement.json",
+                  "trade-lifecycle.test.mjs",
+                  "verification/sector-finance.json"
+                ]
+              },
+              "limitations": "Named counterparty fixed-price exchange of two seven-decimal Stellar assets only; NFT delivery, arbitrary contract assets and partial fills are not implemented."
+            },
+            {
+              "id": "escrow.cross-chain",
+              "name": "Cross-chain escrow",
+              "behavior": "Release assets across chains under verified cross-chain settlement conditions.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vesting",
+      "name": "Vesting and streaming",
+      "assessment": "partial",
+      "scope": "Release prepaid value over time; grant policy differs from wallet authentication.",
+      "subsectors": [
+        {
+          "id": "vesting.schedules",
+          "name": "Grant schedules",
+          "usecases": [
+            {
+              "id": "vesting.linear-grant",
+              "name": "Irrevocable linear vesting",
+              "behavior": "Owner funds once to start a linear schedule; only the named beneficiary claims accrued value.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "vesting"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vesting.installments",
+              "name": "Equal installment grant",
+              "behavior": "Release a prepaid grant in equal periods with final rounding absorbed exactly once.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "installment"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vesting.cancelable-salary",
+              "name": "Cancelable salary stream",
+              "behavior": "Prepay linear wages; cancellation returns unearned value and preserves accrued employee claims.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "salary"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vesting.review-grant",
+              "name": "Grant review and clawback",
+              "behavior": "Sponsor can revoke during review or waive cancellation to let beneficiary claim early.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "clawback"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "vesting.cliff",
+              "name": "Cliff followed by linear release",
+              "behavior": "Delay all entitlement until a cliff then accrue under a defined linear schedule.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "vesting.custom-schedule",
+              "name": "Custom tranche schedule",
+              "behavior": "Release unequal dated tranches with exact rounding and schedule invariants.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "vesting.administration",
+          "name": "Grant administration",
+          "usecases": [
+            {
+              "id": "vesting.multi-beneficiary",
+              "name": "Managed grant portfolio",
+              "behavior": "Create and administer many independent beneficiary schedules with aggregate solvency accounting.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "vesting.transferable-stream",
+              "name": "Transferable stream rights",
+              "behavior": "Transfer future stream entitlements without duplicating accrued claims or resetting time.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "treasury",
+      "name": "Treasury and organizational funds",
+      "assessment": "partial",
+      "scope": "Administrative custody and organizational spending controls; approvals do not automatically execute payments.",
+      "subsectors": [
+        {
+          "id": "treasury.controls",
+          "name": "Custody controls",
+          "usecases": [
+            {
+              "id": "treasury.admin-custody",
+              "name": "Administrator treasury",
+              "behavior": "Admitted depositors contribute treasury property; the administrator authorizes payouts.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "treasury"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "treasury.payout-cap",
+              "name": "Per-transfer treasury cap",
+              "behavior": "Bound each administrator payout with the selectable cap capability.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "treasury"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "treasury.reserve-lock",
+              "name": "Treasury reserve and lock",
+              "behavior": "Protect a minimum balance and optionally lengthen a time lock through selected capabilities.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "treasury"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "treasury.payee-policy",
+              "name": "Restricted treasury payees",
+              "behavior": "Enable payee rules restricting all treasury payouts including delegated draws.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "treasury"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "treasury.delegate-draw",
+              "name": "Treasury delegated draws",
+              "behavior": "Administrator grants bounded draw allowances tied to that administrator.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "treasury"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "treasury.operations",
+          "name": "Organizational operations",
+          "usecases": [
+            {
+              "id": "treasury.cost-centers",
+              "name": "Budget cost centers",
+              "behavior": "Track funded categories and project allocations using separate envelope and reserve primitives.",
+              "priority": "P1",
+              "coverage": "partial",
+              "implementations": [
+                "envelope",
+                "sinkingfund"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs",
+                  "products/markets.json",
+                  "markets.test.mjs"
+                ]
+              },
+              "limitations": "Component contracts exist; no integrated organizational budget/reporting system is established."
+            },
+            {
+              "id": "treasury.approval-execution",
+              "name": "Governance-controlled execution",
+              "behavior": "Execute treasury transfers only after a qualifying governance decision and timelock.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "Ballot and motion records do not execute treasury proposals."
+            },
+            {
+              "id": "treasury.m-of-n",
+              "name": "Configurable M-of-N treasury",
+              "behavior": "Enforce arbitrary signer thresholds, signer changes and replay-safe proposal execution.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "joint implements only one fixed two-party flow."
+            },
+            {
+              "id": "treasury.consolidation",
+              "name": "Treasury consolidation",
+              "behavior": "Consolidate multiple assets/accounts with valuation and spend reporting.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tokens",
+      "name": "Tokens and credits",
+      "assessment": "partial",
+      "scope": "Distinguish internal integer ledgers, Stellar-issued assets and interoperable Soroban token contracts.",
+      "subsectors": [
+        {
+          "id": "tokens.credits",
+          "name": "Application credit ledgers",
+          "usecases": [
+            {
+              "id": "tokens.capped-units",
+              "name": "Lifetime-capped units",
+              "behavior": "Issue and transfer integer units under a hard lifetime cap; burning does not restore issuance.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "capped"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/credits.json",
+                  "direct.mjs",
+                  "credits.test.mjs"
+                ]
+              },
+              "limitations": "Internal units do not establish a standards-compatible fungible token."
+            },
+            {
+              "id": "tokens.airdrop",
+              "name": "Sealed allocation claims",
+              "behavior": "Seal recipient point allocations before one-time claims and common expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "airdrop"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/credits.json",
+                  "direct.mjs",
+                  "credits.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "tokens.expiring-lots",
+              "name": "Expiring credit lots",
+              "behavior": "Assign independent credit lots that holders spend in parts until expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "batchcredit"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/credits.json",
+                  "direct.mjs",
+                  "credits.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "tokens.service-vouchers",
+              "name": "Prepaid service units",
+              "behavior": "Holders authorize service-unit redemption against unique receipts.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "voucherbook"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/credits.json",
+                  "direct.mjs",
+                  "credits.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "tokens.serial-vouchers",
+              "name": "Single-use voucher serials",
+              "behavior": "Assign public serials to recipients; spent or revoked serials cannot be reused.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "redemption"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "tokens.loyalty",
+              "name": "Purchase stamp rewards",
+              "behavior": "Record each purchase once and exchange accumulated threshold stamps for a reward record.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "loyalty"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/credits.json",
+                  "direct.mjs",
+                  "credits.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tokens.standards",
+          "name": "Assets and standards",
+          "usecases": [
+            {
+              "id": "tokens.stellar-issued",
+              "name": "Stellar-issued assets",
+              "behavior": "Use native issuance, trustlines, transfer and return-to-issuer burn.",
+              "priority": "P0",
+              "coverage": "native",
+              "implementations": [
+                "assets.id",
+                "assets.trust",
+                "assets.issue",
+                "assets.send",
+                "assets.burn",
+                "assets.balance"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "STELLAR.md",
+                  "native.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "tokens.soroban-standard",
+              "name": "Standards-compatible fungible token",
+              "behavior": "Implement the supported Soroban token interface including allowance, metadata and events.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "tokens.regulated-token",
+              "name": "Policy-controlled fungible token",
+              "behavior": "Combine transfer authorization, freeze/clawback policy and audited supply/accounting semantics.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "The grant named clawback is not a regulated-token issuer clawback system."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trading",
+      "name": "Trading and liquidity",
+      "assessment": "partial",
+      "scope": "Exchange, pricing and liquidity provision; market mechanisms are separate use cases.",
+      "subsectors": [
+        {
+          "id": "trading.markets",
+          "name": "Market mechanisms",
+          "usecases": [
+            {
+              "id": "trading.bonding-curve",
+              "name": "Linear bonding curve",
+              "behavior": "Buy and sell issuer-created units with exact reverse linear pricing and user slippage limits.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "bonding"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/markets.json",
+                  "direct.mjs",
+                  "markets.test.mjs"
+                ]
+              },
+              "limitations": "Not a two-asset AMM and has no liquidity-provider position accounting."
+            },
+            {
+              "id": "trading.unit-listings",
+              "name": "Fixed-price unit listings",
+              "behavior": "List issuer-created units and atomically fill part of a seller listing.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "limitbook"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/markets.json",
+                  "direct.mjs",
+                  "markets.test.mjs"
+                ]
+              },
+              "limitations": "Not a general matching engine or arbitrary asset order book."
+            },
+            {
+              "id": "trading.fixed-buyback",
+              "name": "Funded fixed-price buyback",
+              "behavior": "Reserve backing for assigned units and redeem holders at a fixed price.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "buyback"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/markets.json",
+                  "direct.mjs",
+                  "markets.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "trading.ascending-auction",
+              "name": "Ascending auction",
+              "behavior": "Record a winning bid, refund losing bids and settle creator payment after deadline.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "auction"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "trading.dutch-sale",
+              "name": "Descending-price sale",
+              "behavior": "Award one sale record to the first buyer accepting a time-decreasing price.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "dutchsale"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "trading.native-offers",
+              "name": "Native Stellar offers",
+              "behavior": "Place and cancel native Stellar limit offers.",
+              "priority": "P0",
+              "coverage": "native",
+              "implementations": [
+                "exchange.sell",
+                "exchange.cancel"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "STELLAR.md",
+                  "native.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "trading.native-path-swap",
+              "name": "Protected path payment",
+              "behavior": "Perform strict-send Stellar path payment with caller-selected route and minimum received.",
+              "priority": "P0",
+              "coverage": "native",
+              "implementations": [
+                "exchange.swap"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "STELLAR.md",
+                  "native.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "trading.liquidity",
+          "name": "Liquidity protocols",
+          "usecases": [
+            {
+              "id": "trading.constant-product-amm",
+              "name": "Constant-product AMM",
+              "behavior": "Maintain two reserves, charge swap fees, enforce the invariant and support slippage-bounded swaps.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "liquiditypool"
+              ],
+              "verification": {
+                "level": "local_lifecycle_verified",
+                "evidence": [
+                  "products/liquiditypool.rs",
+                  "verification/sector-finance.json"
+                ]
+              },
+              "limitations": "Seven-decimal Stellar assets only, reserves bounded to 1e19 raw units; unsolicited token transfers remain unallocated surplus. No protocol routing or oracle."
+            },
+            {
+              "id": "trading.lp-shares",
+              "name": "Liquidity provider shares",
+              "behavior": "Mint/burn proportional LP positions for two-asset liquidity with exact reserve and fee accounting.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "liquiditypool"
+              ],
+              "verification": {
+                "level": "local_lifecycle_verified",
+                "evidence": [
+                  "products/liquiditypool.rs",
+                  "verification/sector-finance.json"
+                ]
+              },
+              "limitations": "Internal nontransferable shares with 1000 raw units permanently locked; this is not an interoperable LP token standard."
+            },
+            {
+              "id": "trading.concentrated-liquidity",
+              "name": "Concentrated liquidity",
+              "behavior": "Track price ranges, ticks, active liquidity and range-specific fee growth.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "trading.router",
+              "name": "Multi-pool route execution",
+              "behavior": "Quote and execute atomic swaps through multiple Soroban pools with end-to-end minimum output.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lending",
+      "name": "Lending and credit",
+      "assessment": "partial",
+      "scope": "Borrowing requires debt, repayment, collateral and default rules; deposit maturity and inventory loans do not qualify.",
+      "subsectors": [
+        {
+          "id": "lending.secured",
+          "name": "Secured credit",
+          "usecases": [
+            {
+              "id": "lending.collateral-loan",
+              "name": "Collateralized loan",
+              "behavior": "Lock an exact contractual collateral amount, disburse a fixed-term loan, track fixed debt and release collateral on valid repayment.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "securedloan"
+              ],
+              "verification": {
+                "level": "local_lifecycle_verified",
+                "evidence": [
+                  "products/securedloan.rs",
+                  "verification/sector-finance.json"
+                ]
+              },
+              "limitations": "Fixed two-asset agreement; no oracle pricing, market LTV, interest accrual or market-price liquidation."
+            },
+            {
+              "id": "lending.health-factor",
+              "name": "Collateral valuation and health",
+              "behavior": "Value collateral with validated prices, enforce borrowing limits and compute liquidation eligibility.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "lending.liquidation",
+              "name": "Liquidation",
+              "behavior": "Repay unsafe debt against seized collateral with bounded incentives, rounding and bad-debt rules.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "lending.interest",
+              "name": "Interest accrual",
+              "behavior": "Accrue debt over ledger time with explicit rates, rounding and rate-change boundaries.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "lending.markets",
+          "name": "Credit markets and servicing",
+          "usecases": [
+            {
+              "id": "lending.pooled-lending",
+              "name": "Pooled money market",
+              "behavior": "Pool lender deposits, issue interest-bearing shares and manage borrower utilization and withdrawals.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "lending.fixed-term",
+              "name": "Fixed-term loan servicing",
+              "behavior": "Track principal, due dates, partial repayment, late/default states and settlement.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "lending.unsecured",
+              "name": "Underwritten credit",
+              "behavior": "Associate externally underwritten credit limits with lending and delinquency lifecycle.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "lending.flash-loan",
+              "name": "Atomic flash liquidity",
+              "behavior": "Lend within one transaction and enforce full repayment plus fee before completion.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "staking",
+      "name": "Staking and rewards",
+      "assessment": "partial",
+      "scope": "Funded rewards exist; staking principal, stake-weighted rewards and slashing do not yet exist.",
+      "subsectors": [
+        {
+          "id": "staking.rewards",
+          "name": "Rewards",
+          "usecases": [
+            {
+              "id": "staking.fixed-rewards",
+              "name": "Funded eligibility rewards",
+              "behavior": "Sponsor reserves a fixed reward per enrolled address; each address claims once before expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "rewardpool"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "staking.work-bounty",
+              "name": "Sponsor-selected work bounty",
+              "behavior": "Fund one reward, accept unique public submissions and award one winner or reclaim after deadline.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "bounty"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "settlement-lifecycle.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "staking.stake-weighted",
+              "name": "Stake-weighted emissions",
+              "behavior": "Distribute scheduled emissions proportionally to changing stake with exact per-user accounting.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "staking.positions",
+          "name": "Staking positions",
+          "usecases": [
+            {
+              "id": "staking.stake-custody",
+              "name": "Stake and unstake",
+              "behavior": "Custody staking principal, track per-user stake and prevent reward accounting from creating principal.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "staking.unbonding",
+              "name": "Unbonding queue",
+              "behavior": "Enforce exit delays, pending withdrawals and one-time finalization.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "staking.slashing",
+              "name": "Slashing and penalties",
+              "behavior": "Apply authorized penalties to stake under defined evidence and dispute rules.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "staking.lock-boost",
+              "name": "Time-lock reward boost",
+              "behavior": "Calculate reward weight from lock duration and enforce early-exit policy.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "staking.liquid-staking",
+              "name": "Liquid staking receipts",
+              "behavior": "Issue transferable claims on staked positions and account for yield, losses and queued redemption.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "governance",
+      "name": "Governance and collective decisions",
+      "assessment": "partial",
+      "scope": "Voting and decision records are available; executable protocol governance remains incomplete.",
+      "subsectors": [
+        {
+          "id": "governance.voting",
+          "name": "Voting and representation",
+          "usecases": [
+            {
+              "id": "governance.public-ballot",
+              "name": "Public option ballot",
+              "behavior": "One current public choice per admitted address with selectable revision, withdrawal and deadline controls.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "ballot"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.referendum",
+              "name": "Quorum referendum",
+              "behavior": "Freeze the enrolled roll on first vote; passage after deadline requires quorum and strict majority.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "referendum"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.delegation",
+              "name": "Recallable representation",
+              "behavior": "Delegate one representation unit without chains or cycles and allow recall.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "delegation"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.petition",
+              "name": "Threshold petition",
+              "behavior": "Publish an immutable reference and allow signatures/withdrawal until target seals the petition.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "petition"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.council",
+              "name": "Council seats",
+              "behavior": "Chair nominates, nominee accepts and members resign from a fixed council.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "council"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.fixed-poll",
+              "name": "Fixed public single-choice poll",
+              "behavior": "Each authenticated address casts one irreversible public option choice before the fixed deadline; results count addresses rather than token balances or verified people.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "poll"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "vote/src/lib.rs",
+                  "runtime.mjs",
+                  "README.md",
+                  "ledger.test.mjs"
+                ]
+              },
+              "limitations": "No admission list, vote revision, administrator extension or identity uniqueness is enforced by this legacy poll."
+            }
+          ]
+        },
+        {
+          "id": "governance.decisions",
+          "name": "Decision processes",
+          "usecases": [
+            {
+              "id": "governance.motions",
+              "name": "Seconded motion",
+              "behavior": "Separate sponsor and seconder before chair records adoption or rejection.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "motion"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.meeting-quorum",
+              "name": "Live meeting quorum",
+              "behavior": "Participants check in/out while chair opens and closes sessions.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "quorum"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.veto",
+              "name": "Cooling-off veto",
+              "behavior": "Named beneficiary can veto one resolution before it becomes effective.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "veto"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "governance.token-voting",
+              "name": "Snapshot token voting",
+              "behavior": "Derive voting power from historical token balances and prevent double counting after transfers.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "governance.proposal-execution",
+              "name": "Timelocked proposal execution",
+              "behavior": "Queue approved call payloads and execute once after delay with cancellation controls.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "name": "Identity and access",
+      "assessment": "partial",
+      "scope": "Public on-chain permissions and attestations; private identity and external verification require additional systems.",
+      "subsectors": [
+        {
+          "id": "identity.authorization",
+          "name": "Authorization",
+          "usecases": [
+            {
+              "id": "identity.roles",
+              "name": "Role assignments",
+              "behavior": "Administrator grants/revokes roles; consuming applications enforce the membership result.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "roles"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "access.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "identity.passes",
+              "name": "Capacity-limited passes",
+              "behavior": "Issue admitted holders passes with selected transfer, revoke, redeem, surrender and expand capabilities.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "passbook"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              },
+              "limitations": "Invitation setup is not atomic at deployment; admission is public until the first invitation confirms."
+            },
+            {
+              "id": "identity.consent",
+              "name": "Purpose-scoped public consent",
+              "behavior": "User grants a recipient permission for a purpose until expiry; either party can terminate.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "consent"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "identity.bounded-mandate",
+              "name": "Bounded action mandate",
+              "behavior": "Delegate a scoped count of recorded actions and support revocation.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "mandate"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/recovered.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "identity.numbered-claims",
+              "name": "Public numbered pass claims",
+              "behavior": "Any authenticated address claims one numbered pass while capacity remains; repeated claims by the same address return its existing number without consuming more capacity.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "passes"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "src/lib.rs",
+                  "runtime.mjs",
+                  "README.md",
+                  "ledger.test.mjs"
+                ]
+              },
+              "limitations": "Claims are public and do not verify identity. This legacy contract has no invitation, transfer, redemption, revocation or capacity-expansion operations."
+            }
+          ]
+        },
+        {
+          "id": "identity.attestations",
+          "name": "Attestations and identifiers",
+          "usecases": [
+            {
+              "id": "identity.expiring-credentials",
+              "name": "Expiring credentials",
+              "behavior": "Issuer creates and revokes public referenced credentials with automatic expiry.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "credentials"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "access.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "identity.unique-names",
+              "name": "Unique name registry",
+              "behavior": "Register, resolve, transfer and release names within one registry instance.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "registry"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "access.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "identity.verified-directory",
+              "name": "Revision-bound directory",
+              "behavior": "User updates public references; curator verification applies only to the exact current revision.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "directory"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "identity.kyc-provider",
+              "name": "External identity verification",
+              "behavior": "Verify identity with a provider and handle attestation expiry, revocation and access policy integration.",
+              "priority": "P1",
+              "coverage": "external",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "No KYC endpoint or credentialed provider integration is established."
+            },
+            {
+              "id": "identity.private-proofs",
+              "name": "Privacy-preserving access",
+              "behavior": "Prove eligibility without publicly storing identity attributes and support nullifier/revocation policy.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nfts",
+      "name": "NFTs and digital collectibles",
+      "assessment": "partial",
+      "scope": "Numbered digital ownership and use-right records; interoperability must be verified separately.",
+      "subsectors": [
+        {
+          "id": "nfts.ownership",
+          "name": "Ownership and publication",
+          "usecases": [
+            {
+              "id": "nfts.numbered-collection",
+              "name": "Capped numbered collection",
+              "behavior": "Mint numbered items with public metadata; holder transfers or burns without replenishing issuance.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "collection"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "nfts.royalty-resale",
+              "name": "Royalty ownership resale",
+              "behavior": "Sell one ownership record with a fixed creator royalty on each paid resale.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "royalty"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              },
+              "limitations": "Does not enforce royalties on external marketplaces or arbitrary NFT transfers."
+            },
+            {
+              "id": "nfts.item-rental",
+              "name": "Temporary digital use rights",
+              "behavior": "Assign temporary use of one item while blocking title transfer until rental ends.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "rental"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "nfts.curated-showcase",
+              "name": "Curated submissions",
+              "behavior": "Publish only the exact reviewed artist reference with artist or curator takedown.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "showcase"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "nfts.crafting",
+              "name": "Item crafting",
+              "behavior": "Consume two equal-tier base items to craft a higher tier or salvage to one lower tier.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "fusion"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nfts.interoperability",
+          "name": "Interoperability",
+          "usecases": [
+            {
+              "id": "nfts.nft-standard",
+              "name": "Interoperable NFT interface",
+              "behavior": "Expose a verified ecosystem NFT standard with metadata, approvals, ownership and events.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "nfts.marketplace",
+              "name": "General NFT marketplace",
+              "behavior": "Atomically transfer arbitrary supported NFT assets for payment with listing cancellation and fee rules.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "nfts.metadata-policy",
+              "name": "Versioned metadata controls",
+              "behavior": "Enforce explicit mutable/immutable metadata policy with version history and final freeze.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commerce",
+      "name": "Commerce and subscriptions",
+      "assessment": "partial",
+      "scope": "Sales, prepaid services and reservation primitives; physical fulfillment is external.",
+      "subsectors": [
+        {
+          "id": "commerce.sales",
+          "name": "Orders and inventory",
+          "usecases": [
+            {
+              "id": "commerce.fixed-store",
+              "name": "Fixed-price inventory sale",
+              "behavior": "Sell bounded quantities and record purchases per buyer; delivery remains external.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "store"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "commerce.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "commerce.preorder",
+              "name": "Refundable preorders",
+              "behavior": "Buyers reserve before launch and cancel until seller confirms fulfillment; expired book cannot confirm.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "preorder"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/markets.json",
+                  "direct.mjs",
+                  "markets.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "commerce.group-order",
+              "name": "Capacity-triggered group order",
+              "behavior": "Collect one unit per customer, pay merchant at full capacity or refund incomplete orders at expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "groupbuy"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/settlements.json",
+                  "direct.mjs",
+                  "settlement-lifecycle.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "commerce.reservations",
+              "name": "Expiring slot reservations",
+              "behavior": "Hold numbered slots for designated customers and reopen unconfirmed slots after expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "reservation"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "commerce.rebates",
+              "name": "Threshold cash rebate",
+              "behavior": "Pay a one-time rebate once cumulative buyer purchases reach a threshold.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "rebate"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "commerce.services",
+          "name": "Recurring and metered services",
+          "usecases": [
+            {
+              "id": "commerce.prepaid-subscription",
+              "name": "Prepaid subscription renewal",
+              "behavior": "Provider collects once per ended term; cancel refunds unused credit and preserves paid access.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "subscription"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "commerce.usage-meter",
+              "name": "Prepaid metered service",
+              "behavior": "Provider charges increasing cumulative readings bounded by authorized prepaid units; payer can refund unused balance.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "metered"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "commerce.recurring-debit",
+              "name": "Recurring authorized debit",
+              "behavior": "Collect recurring payments from a user account under an authenticated revocable recurring mandate.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "subscription uses prepaid contract balances, not autonomous account debits."
+            },
+            {
+              "id": "commerce.commerce-lifecycle",
+              "name": "Order fulfillment and returns",
+              "behavior": "Link shipment, returns, tax, refunds and payment settlement into an integrated order lifecycle.",
+              "priority": "P1",
+              "coverage": "partial",
+              "implementations": [
+                "store",
+                "shipment",
+                "inspectionpay"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "commerce.test.mjs",
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs",
+                  "products/settlements.json",
+                  "settlement-lifecycle.test.mjs"
+                ]
+              },
+              "limitations": "Individual primitives exist; no integrated order/return/tax workflow is verified."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fundraising",
+      "name": "Fundraising and grants",
+      "assessment": "partial",
+      "scope": "Donation, pledge and grant primitives; investment/security issuance requires additional models.",
+      "subsectors": [
+        {
+          "id": "fundraising.campaigns",
+          "name": "Campaign funding",
+          "usecases": [
+            {
+              "id": "fundraising.all-or-nothing",
+              "name": "Goal-based crowdfunding",
+              "behavior": "Collect creator payout after a successful deadline or return each backer pledge after failure.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "crowdfund"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "fundraising.matching",
+              "name": "Matched donations",
+              "behavior": "Sponsor prepays matching funds; each donor contribution consumes equal matching value before expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "matched"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "fundraising.open-donations",
+              "name": "Open donation campaign",
+              "behavior": "Collect immediate creator donations with donor totals, without a campaign goal/refund guarantee.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "donationbox"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fundraising.awards",
+          "name": "Awards and capital raising",
+          "usecases": [
+            {
+              "id": "fundraising.award-grants",
+              "name": "Time-released grants",
+              "behavior": "Distribute prepaid beneficiary awards through reviewed grants or installment schedules.",
+              "priority": "P1",
+              "coverage": "partial",
+              "implementations": [
+                "clawback",
+                "installment"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/custody.json",
+                  "direct.mjs",
+                  "custody.test.mjs"
+                ]
+              },
+              "limitations": "Separate grant primitives; no campaign-to-award allocation workflow is established."
+            },
+            {
+              "id": "fundraising.application-selection",
+              "name": "Grant application review",
+              "behavior": "Record limited public award applications and acceptances without moving award funds.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "scholarship"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "fundraising.milestone-campaign",
+              "name": "Milestone campaign governance",
+              "behavior": "Let backers approve milestones and receive proportional refunds on campaign termination.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "milestones is a single-client settlement and does not implement backer governance."
+            },
+            {
+              "id": "fundraising.equity-raise",
+              "name": "Investment capital raise",
+              "behavior": "Issue investor rights with contribution caps, investor eligibility and cap-table accounting.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "fundraising.quadratic-funding",
+              "name": "Quadratic matching round",
+              "behavior": "Allocate matching budgets through verified contributor aggregation and anti-sybil eligibility.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "name": "Insurance and guarantees",
+      "assessment": "partial",
+      "scope": "Posted bonds and warranty records are useful components, but do not form an underwritten insurance protocol.",
+      "subsectors": [
+        {
+          "id": "insurance.guarantees",
+          "name": "Guarantee components",
+          "usecases": [
+            {
+              "id": "insurance.posted-bond",
+              "name": "Posted performance guarantee",
+              "behavior": "Principal posts collateral and arbitrator can allocate a bounded penalty during the dispute window.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "bond"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/payouts.json",
+                  "direct.mjs",
+                  "payments.test.mjs"
+                ]
+              },
+              "limitations": "A fixed posted bond is not pooled underwriting or an insurance policy."
+            },
+            {
+              "id": "insurance.repair-warranty",
+              "name": "Repair entitlement records",
+              "behavior": "Register covered serials, bounded repair allowances and review claims filed before coverage expiry.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "warranty"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/industry.json",
+                  "direct.mjs",
+                  "industry.test.mjs"
+                ]
+              },
+              "limitations": "Records repair entitlement; no premium pool or automatic cash claim payout."
+            },
+            {
+              "id": "insurance.policy-issuance",
+              "name": "Insurance policy issuance",
+              "behavior": "Define coverage, exclusions, premium, insured value and coverage period with policy lifecycle.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "insurance.premium-pool",
+              "name": "Premium pool solvency",
+              "behavior": "Collect premiums and reserve capital against active insured exposure and claims.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "insurance.claims",
+          "name": "Claims and risk transfer",
+          "usecases": [
+            {
+              "id": "insurance.claim-payout",
+              "name": "Insurance claim adjudication",
+              "behavior": "File evidence, adjudicate covered loss and pay within policy and pool limits.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "insurance.parametric",
+              "name": "Parametric cover",
+              "behavior": "Validate external observations and trigger bounded policy payouts under a published condition.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "feed is a trusted publisher record, not validated insurance trigger infrastructure."
+            },
+            {
+              "id": "insurance.mutual-cover",
+              "name": "Mutual risk pool",
+              "behavior": "Price member exposure, allocate losses and enforce withdrawal restrictions while risks remain active.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "insurance.reinsurance",
+              "name": "Reinsurance tranche",
+              "behavior": "Transfer defined loss layers and account for recoveries across insurers.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gaming-community",
+      "name": "Gaming, community and events",
+      "assessment": "partial",
+      "scope": "Stateful games, social coordination and admission; oracle, wagering and anti-sybil guarantees are separate gaps.",
+      "subsectors": [
+        {
+          "id": "gaming-community.games",
+          "name": "Games and progression",
+          "usecases": [
+            {
+              "id": "gaming-community.turn-game",
+              "name": "Deterministic two-player game",
+              "behavior": "Alternate taking one to three stones and assign victory to the final mover.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "duel"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "gaming-community.score-objectives",
+              "name": "Scores and objectives",
+              "behavior": "Referee records seasonal personal bests; organizer attests unique quest objectives before one completion claim.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "leaderboard",
+                "quest"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "gaming-community.energy",
+              "name": "Rechargeable game energy",
+              "behavior": "Spend capped player energy and recharge with preserved fractional time progress.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "stamina"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "gaming-community.randomness",
+              "name": "Verifiable game randomness",
+              "behavior": "Provide unpredictable verifiable randomness with timeout and non-response policy.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "gaming-community.community",
+          "name": "Community coordination",
+          "usecases": [
+            {
+              "id": "gaming-community.membership-social",
+              "name": "Membership and social graphs",
+              "behavior": "Maintain sponsor-dependent memberships, follows/blocks and retractable skill endorsements.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "circle",
+                "follows",
+                "endorsements"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/learning.json",
+                  "direct.mjs",
+                  "learning.test.mjs",
+                  "products/community.json",
+                  "community.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "gaming-community.discussion-moderation",
+              "name": "Public discussion and moderation",
+              "behavior": "Run question/answer selection, alternating debate, host-reviewed guest entries and threshold reporting with moderator decisions.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "forum",
+                "debate",
+                "guestbook",
+                "moderation"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs",
+                  "products/learning.json",
+                  "learning.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "gaming-community.roster-queue",
+              "name": "Attendance and service queues",
+              "behavior": "Attest unique event attendance, serve a FIFO waitlist and hand off an ordered participant rota.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "attendance",
+                "waitlist",
+                "rota"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "gaming-community.events",
+          "name": "Event admission and coordination",
+          "usecases": [
+            {
+              "id": "gaming-community.event-entry",
+              "name": "Admission and occupancy",
+              "behavior": "Track issued wristbands, operator-window invitations, group quotas and transferable per-fixture season tickets.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "wristband",
+                "timedgate",
+                "groupentry",
+                "seasonpass"
+              ],
+              "verification": {
+                "level": "mixed_component_evidence",
+                "evidence": [
+                  "products/recovered.json",
+                  "direct.mjs",
+                  "events.test.mjs",
+                  "recovered.test.mjs"
+                ],
+                "component_levels": {
+                  "wristband": "local_behavior_tests_defined",
+                  "timedgate": "deployment_reconnect_tests_defined",
+                  "groupentry": "local_behavior_tests_defined",
+                  "seasonpass": "deployment_reconnect_tests_defined"
+                }
+              }
+            },
+            {
+              "id": "gaming-community.event-booking",
+              "name": "Seats and companions",
+              "behavior": "Assign numbered seats with bilateral swaps, invited companions and capacity-limited workshop enrollment.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "seating",
+                "plusone",
+                "workshop"
+              ],
+              "verification": {
+                "level": "mixed_component_evidence",
+                "evidence": [
+                  "products/recovered.json",
+                  "direct.mjs",
+                  "events.test.mjs",
+                  "recovered.test.mjs"
+                ],
+                "component_levels": {
+                  "seating": "local_behavior_tests_defined",
+                  "plusone": "deployment_reconnect_tests_defined",
+                  "workshop": "deployment_reconnect_tests_defined"
+                }
+              }
+            },
+            {
+              "id": "gaming-community.event-program",
+              "name": "Event programming",
+              "behavior": "Coordinate confirmed agendas, room/time assignments, endorsed audience questions and sequential stage cues.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "agenda",
+                "roomplan",
+                "speakerqueue",
+                "stagecue"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/recovered.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "gaming-community.wagering",
+              "name": "Collateralized game wagering",
+              "behavior": "Escrow stakes, resolve outcomes under trusted/verified result rules and distribute winnings without double settlement.",
+              "priority": "P2",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "name": "Records and workflows",
+      "assessment": "partial",
+      "scope": "Public attestations, approval workflows and inventory/logistics records; digital records do not prove physical events.",
+      "subsectors": [
+        {
+          "id": "records.review",
+          "name": "Review and evidence",
+          "usecases": [
+            {
+              "id": "records.request-workflow",
+              "name": "Request approval lifecycle",
+              "behavior": "Submit public requests with optional amendment, cancellation, appeal, completion and rescission.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "requests"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "records.independent-review",
+              "name": "Independent review records",
+              "behavior": "Track assigned reviewer recusals, audit remediation acceptance and second-party statement attestations.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "recusal",
+                "finding",
+                "witness"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/recovered.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "records.revision-consent",
+              "name": "Versioned publication and consent",
+              "behavior": "Record collaborator attestations, revision-specific recording consent and corrected/retracted news reports.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "authorship",
+                "recording",
+                "newsroom"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/learning.json",
+                  "direct.mjs",
+                  "learning.test.mjs",
+                  "products/recovered.json",
+                  "events.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "records.records-retention",
+              "name": "Public records retention",
+              "behavior": "Append/seal immutable journal entries and prevent document retirement while legal holds remain.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "journal",
+                "legalhold"
+              ],
+              "verification": {
+                "level": "mixed_component_evidence",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs",
+                  "products/recovered.json",
+                  "recovered.test.mjs"
+                ],
+                "component_levels": {
+                  "journal": "local_behavior_tests_defined",
+                  "legalhold": "deployment_reconnect_tests_defined"
+                }
+              }
+            },
+            {
+              "id": "records.budget-accounting",
+              "name": "Approval and bookkeeping records",
+              "behavior": "Approve budget-bounded change orders and record balanced debit/credit postings with irreversible reversals.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "changeorder",
+                "bookkeeping"
+              ],
+              "verification": {
+                "level": "mixed_component_evidence",
+                "evidence": [
+                  "products/recovered.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ],
+                "component_levels": {
+                  "changeorder": "deployment_reconnect_tests_defined",
+                  "bookkeeping": "local_behavior_tests_defined"
+                }
+              }
+            },
+            {
+              "id": "records.service-desk",
+              "name": "Ticket response records",
+              "behavior": "Accept public tickets, responses and deadline/late-state tracking.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "helpdesk"
+              ],
+              "verification": {
+                "level": "deployment_reconnect_tests_defined",
+                "evidence": [
+                  "products/recovered.json",
+                  "direct.mjs",
+                  "recovered.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "records.staged-workflow",
+              "name": "Configurable sequential workflow",
+              "behavior": "Anyone opens a record at the first configured stage; owner advances it one stage at a time, with optional creator advancement, and the final stage cannot advance further.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "workflow"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "flow/src/lib.rs",
+                  "definition.mjs",
+                  "runtime.mjs",
+                  "README.md",
+                  "ledger.test.mjs"
+                ]
+              },
+              "limitations": "Stages are labels fixed at deployment. This legacy workflow does not provide the requests family approval, rejection, appeal or public-reference lifecycle."
+            }
+          ]
+        },
+        {
+          "id": "records.industry",
+          "name": "Reusable physical-world workflows",
+          "usecases": [
+            {
+              "id": "records.logistics",
+              "name": "Custody and shipping records",
+              "behavior": "Track carrier pickup/delivery, ordered route attestations, sealed freight reconciliation and assigned-reporter temperature breaches.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "shipment",
+                "checkpoint",
+                "manifest",
+                "coldchain"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs",
+                  "products/industry.json",
+                  "industry.test.mjs"
+                ]
+              },
+              "limitations": "These are signer attestations; physical custody and sensor truth are external."
+            },
+            {
+              "id": "records.inventory",
+              "name": "Stock and entitlement records",
+              "behavior": "Track SKU/bin stock, component packing, warehouse delivery claims and irreversible lot recalls.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "stockroom",
+                "bundle",
+                "receipt",
+                "recall"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs",
+                  "products/industry.json",
+                  "industry.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "records.asset-quality",
+              "name": "Equipment and quality workflows",
+              "behavior": "Track equipment issue/return inspection, independent batch review, calibration attempts, maintenance intervals and accepted mileage.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "equipment",
+                "production",
+                "inspection",
+                "calibration",
+                "maintenance",
+                "mileage"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/inventory.json",
+                  "direct.mjs",
+                  "inventory.test.mjs",
+                  "products/industry.json",
+                  "industry.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "records.procurement-capacity",
+              "name": "Procurement and transport capacity",
+              "behavior": "Select lowest public supplier quote at close and allocate rider trips against segment capacity.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "procurement",
+                "railpass"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/industry.json",
+                  "direct.mjs",
+                  "industry.test.mjs"
+                ]
+              },
+              "limitations": "Procurement settlement is external; railpass is capacity accounting."
+            },
+            {
+              "id": "records.learning",
+              "name": "Learning and lending records",
+              "behavior": "Manage classroom enrollment, sequential lessons, immutable grades, timed exams, prerequisites, mentorship, appointments and physical book-copy loans.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "classroom",
+                "syllabus",
+                "gradebook",
+                "exam",
+                "prerequisite",
+                "mentorship",
+                "officehours",
+                "bookloan"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/community.json",
+                  "direct.mjs",
+                  "community.test.mjs",
+                  "products/learning.json",
+                  "learning.test.mjs"
+                ]
+              },
+              "limitations": "Public educational records; bookloan does not lend financial assets."
+            },
+            {
+              "id": "records.workforce",
+              "name": "Workforce and feedback records",
+              "behavior": "Approve submitted work minutes, manage shift seats/locks and leave reservations, and collect entitled item ratings.",
+              "priority": "P2",
+              "coverage": "implemented",
+              "implementations": [
+                "timesheet",
+                "shifts",
+                "leavebank",
+                "ratings"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/credits.json",
+                  "direct.mjs",
+                  "credits.test.mjs",
+                  "products/community.json",
+                  "community.test.mjs"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure and contract operations",
+      "assessment": "partial",
+      "scope": "Runtime and operational primitives; consumption contracts must explicitly enforce their outputs.",
+      "subsectors": [
+        {
+          "id": "infrastructure.primitives",
+          "name": "Operational primitives",
+          "usecases": [
+            {
+              "id": "infrastructure.publisher-feed",
+              "name": "Trusted publisher feed",
+              "behavior": "Accept ordered unsigned readings from one publisher and expose consumer freshness checks.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "feed"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              },
+              "limitations": "No independent price validation, multi-source aggregation or failover."
+            },
+            {
+              "id": "infrastructure.resource-lease",
+              "name": "Resource lease fencing",
+              "behavior": "Hold a resource for a bounded interval with monotonically increasing tickets preventing stale release.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "lease"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "infrastructure.rate-quota",
+              "name": "Periodic address quota",
+              "behavior": "Administrator meters per-address consumption in fixed windows with unused credits expiring.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "quota"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "infrastructure.emergency-circuit",
+              "name": "Emergency circuit flag",
+              "behavior": "Guardian trips a stop flag; operator resets only after minimum pause, and consumers check the flag.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "circuit"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "infrastructure.operator-handover",
+              "name": "Two-step operator transfer",
+              "behavior": "Nominate a successor who accepts before expiry.",
+              "priority": "P0",
+              "coverage": "implemented",
+              "implementations": [
+                "handover"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "infrastructure.liveness-routing",
+              "name": "Liveness and job routing",
+              "behavior": "Report operator heartbeat/outages and assign jobs across fixed distinct destinations in round-robin order.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "heartbeat",
+                "routing"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "products/services.json",
+                  "direct.mjs",
+                  "services.test.mjs"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "infrastructure.lifecycle",
+          "name": "Production lifecycle",
+          "usecases": [
+            {
+              "id": "infrastructure.oracle-validation",
+              "name": "Validated oracle aggregation",
+              "behavior": "Validate source authorization, price bounds and freshness; aggregate sources and fail over safely.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "infrastructure.upgrade-migration",
+              "name": "Contract upgrade and migration",
+              "behavior": "Authorize executable upgrades and migrate versioned state while preserving accounting and rollback policy.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "infrastructure.ttl-renewal",
+              "name": "Explicit TTL renewal",
+              "behavior": "Inspect and extend contract instance, code and persistent storage TTL proactively.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "infrastructure.archive-restoration",
+              "name": "Write-path archive restoration",
+              "behavior": "On simulation restoration hint, restore once, confirm, refresh sequence and re-simulate; reads submit no restoration.",
+              "priority": "P0",
+              "coverage": "partial",
+              "implementations": [
+                "runtime.invoke"
+              ],
+              "verification": {
+                "level": "transport_tests_defined",
+                "evidence": [
+                  "invocation.test.mjs",
+                  "COVERAGE.md"
+                ]
+              },
+              "limitations": "Transport fixtures exist; forced live archive expiration/restoration is unverified."
+            },
+            {
+              "id": "infrastructure.event-indexing",
+              "name": "Indexing and event subscriptions",
+              "behavior": "Persist cursor-based event ingestion, handle retries/reconnects and expose application subscriptions.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "infrastructure.external-abi",
+              "name": "Trusted WASM deployment",
+              "behavior": "Inspect ABI, deploy trusted WASM, reconnect and invoke/query typed arguments through the shared runtime.",
+              "priority": "P1",
+              "coverage": "implemented",
+              "implementations": [
+                "contract",
+                "openContract"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "CONTRACTS.md",
+                  "finance.test.mjs"
+                ]
+              },
+              "limitations": "Custom multi-signer authorization and arbitrary Mainnet imports are unsupported."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stellar",
+      "name": "Stellar integrations",
+      "assessment": "partial",
+      "scope": "Native Stellar ledger features and external network services are separate from Soroban implementations.",
+      "subsectors": [
+        {
+          "id": "stellar.native",
+          "name": "Native ledger operations",
+          "usecases": [
+            {
+              "id": "stellar.assets",
+              "name": "Asset and trustline lifecycle",
+              "behavior": "Issue Stellar assets, establish trustlines and transfer, query or burn balances.",
+              "priority": "P0",
+              "coverage": "native",
+              "implementations": [
+                "assets.id",
+                "assets.trust",
+                "assets.issue",
+                "assets.send",
+                "assets.balance",
+                "assets.burn"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "STELLAR.md",
+                  "native.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "stellar.offers-swaps",
+              "name": "Native offers and path payments",
+              "behavior": "Place/cancel offers and perform strict-send swaps with caller-defined minimum received.",
+              "priority": "P0",
+              "coverage": "native",
+              "implementations": [
+                "exchange.sell",
+                "exchange.cancel",
+                "exchange.swap"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "STELLAR.md",
+                  "native.test.mjs"
+                ]
+              },
+              "limitations": "Does not provide CDC-owned constant-product pool contracts."
+            },
+            {
+              "id": "stellar.claimables",
+              "name": "Conditional claimable balances",
+              "behavior": "Create named claimable balances, optionally expire beneficiary claims and allow sender recovery after expiry.",
+              "priority": "P0",
+              "coverage": "native",
+              "implementations": [
+                "claimables.send",
+                "claimables.claim"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "STELLAR.md",
+                  "stellar.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "stellar.accounts",
+              "name": "Account creation and data",
+              "behavior": "Fund a new G address and set/read/remove public account-data key/value entries.",
+              "priority": "P1",
+              "coverage": "native",
+              "implementations": [
+                "accounts.create",
+                "accounts.data",
+                "accounts.read"
+              ],
+              "verification": {
+                "level": "local_behavior_tests_defined",
+                "evidence": [
+                  "STELLAR.md",
+                  "stellar.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "stellar.asset-contracts",
+              "name": "Issued-asset contract custody",
+              "behavior": "Select a Stellar-issued asset for supported custody deployments and perform deposit/withdrawal/balance round trips.",
+              "priority": "P0",
+              "coverage": "partial",
+              "implementations": [
+                "usingAsset"
+              ],
+              "verification": {
+                "level": "public_testnet_smoke_documented",
+                "evidence": [
+                  "ASSETS.md",
+                  "verification/testnet-assets.json",
+                  "VERIFICATION.md"
+                ]
+              },
+              "limitations": "Public Testnet issued-asset wallet smoke evidence does not verify every product or asset lifecycle."
+            }
+          ]
+        },
+        {
+          "id": "stellar.services",
+          "name": "Network and external services",
+          "usecases": [
+            {
+              "id": "stellar.sponsorship",
+              "name": "Transaction and reserve sponsorship",
+              "behavior": "Let a separate sponsor pay network transaction costs or ledger reserves with explicit authorization lifecycle.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "The finance sponsorship product prepays service allowance; it does not sponsor Stellar fees/reserves."
+            },
+            {
+              "id": "stellar.anchors",
+              "name": "Anchor deposits and withdrawals",
+              "behavior": "Integrate anchor discovery, authentication, quote and interactive/noninteractive deposit/withdrawal status flows.",
+              "priority": "P0",
+              "coverage": "external",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "Requires supported external endpoints and credentials; no working anchor connector is established."
+            },
+            {
+              "id": "stellar.asset-authorization",
+              "name": "Issuer authorization lifecycle",
+              "behavior": "Manage issuer flags, trustline authorization, revocation and asset clawback policies.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "stellar.multi-signer-auth",
+              "name": "Custom multi-signer contract authorization",
+              "behavior": "Collect and attach multiple parties Soroban authorization entries for arbitrary imported contracts.",
+              "priority": "P1",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              }
+            },
+            {
+              "id": "stellar.mainnet-lifecycle",
+              "name": "Mainnet operational verification",
+              "behavior": "Verify real deployments, fee policy, asset configuration, recovery and production runbooks on Mainnet.",
+              "priority": "P0",
+              "coverage": "gap",
+              "implementations": [],
+              "verification": {
+                "level": "none",
+                "evidence": []
+              },
+              "limitations": "Mainnet opt-in client support is not evidence of verified Mainnet deployment."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

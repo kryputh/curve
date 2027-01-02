@@ -15,6 +15,10 @@ func (c Client) Allowancewallet(ctx context.Context, name string, beneficiary st
 	return c.Create(ctx, "allowancewallet", name, map[string]any{"beneficiary": beneficiary, "amount": amount, "duration": duration})
 }
 
+func (c Client) Atomictrade(ctx context.Context, name string, beneficiary string, quote string, amount string, goal string, duration string) (Instance, error) {
+	return c.Create(ctx, "atomictrade", name, map[string]any{"beneficiary": beneficiary, "quote": quote, "amount": amount, "goal": goal, "duration": duration})
+}
+
 func (c Client) Attendance(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "attendance", name, map[string]any{"capacity": capacity})
 }
@@ -255,6 +259,10 @@ func (c Client) Limitbook(ctx context.Context, name string, capacity uint32) (In
 	return c.Create(ctx, "limitbook", name, map[string]any{"capacity": capacity})
 }
 
+func (c Client) Liquiditypool(ctx context.Context, name string, quote string, fee uint32) (Instance, error) {
+	return c.Create(ctx, "liquiditypool", name, map[string]any{"quote": quote, "fee": fee})
+}
+
 func (c Client) Loyalty(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "loyalty", name, map[string]any{"capacity": capacity})
 }
@@ -453,6 +461,10 @@ func (c Client) Seasonpass(ctx context.Context, name string, beneficiary string,
 
 func (c Client) Seating(ctx context.Context, name string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "seating", name, map[string]any{"capacity": capacity})
+}
+
+func (c Client) Securedloan(ctx context.Context, name string, beneficiary string, quote string, amount string, goal string, interest uint32, duration string) (Instance, error) {
+	return c.Create(ctx, "securedloan", name, map[string]any{"beneficiary": beneficiary, "quote": quote, "amount": amount, "goal": goal, "interest": interest, "duration": duration})
 }
 
 func (c Client) Shifts(ctx context.Context, name string, capacity uint32) (Instance, error) {

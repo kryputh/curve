@@ -9,6 +9,13 @@ use std::{
 
 pub type Result<T> = io::Result<T>;
 
+/// Explicit Mainnet mappings; omitted XLM assets retain their existing identity.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PromotionOptions<'a> {
+    pub asset: Option<&'a str>,
+    pub quote: Option<&'a str>,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Info {
     pub name: String,
@@ -98,6 +105,7 @@ impl Cdc {
             "agenda"
             | "airdrop"
             | "allowancewallet"
+            | "atomictrade"
             | "attendance"
             | "auction"
             | "authorship"
@@ -158,6 +166,7 @@ impl Cdc {
             | "leavebank"
             | "legalhold"
             | "limitbook"
+            | "liquiditypool"
             | "loyalty"
             | "maintenance"
             | "mandate"
@@ -208,6 +217,7 @@ impl Cdc {
             | "scholarship"
             | "seasonpass"
             | "seating"
+            | "securedloan"
             | "shifts"
             | "shipment"
             | "showcase"
@@ -248,6 +258,12 @@ impl Cdc {
     }
 
     /// Explicitly request deployment on Mainnet. Never invoked by other methods.
+    pub fn promote_with_options(&self, name: &str, options: PromotionOptions<'_>) -> Result<Info> {
+        let mut mappings = serde_json::Map::new();
+        if let Some(asset) = options.asset { mappings.insert("asset".into(), json!(asset)); }
+        if let Some(quote) = options.quote { mappings.insert("quote".into(), json!(quote)); }
+        self.request(json!({"op":"promote","name":name,"options":mappings}))
+    }
     pub fn promote_asset(&self, name: &str, mainnet_asset: &str) -> Result<Info> {
         self.request(json!({"op":"promote","name":name,"options":{"asset":mainnet_asset}}))
     }
@@ -269,6 +285,9 @@ impl Cdc {
     }
     pub fn allowancewallet(&self, name: &str, beneficiary: &str, amount: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("allowancewallet", name, json!({"beneficiary": beneficiary, "amount": amount, "duration": duration}))? })
+    }
+    pub fn atomictrade(&self, name: &str, beneficiary: &str, quote: &str, amount: &str, goal: &str, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: self.clone(), info: self.create("atomictrade", name, json!({"beneficiary": beneficiary, "quote": quote, "amount": amount, "goal": goal, "duration": duration}))? })
     }
     pub fn attendance(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("attendance", name, json!({"capacity": capacity}))? })
@@ -450,6 +469,9 @@ impl Cdc {
     pub fn limitbook(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("limitbook", name, json!({"capacity": capacity}))? })
     }
+    pub fn liquiditypool(&self, name: &str, quote: &str, fee: u32) -> Result<Contract> {
+        Ok(Contract { client: self.clone(), info: self.create("liquiditypool", name, json!({"quote": quote, "fee": fee}))? })
+    }
     pub fn loyalty(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("loyalty", name, json!({"capacity": capacity}))? })
     }
@@ -599,6 +621,9 @@ impl Cdc {
     }
     pub fn seating(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("seating", name, json!({"capacity": capacity}))? })
+    }
+    pub fn securedloan(&self, name: &str, beneficiary: &str, quote: &str, amount: &str, goal: &str, interest: u32, duration: &str) -> Result<Contract> {
+        Ok(Contract { client: self.clone(), info: self.create("securedloan", name, json!({"beneficiary": beneficiary, "quote": quote, "amount": amount, "goal": goal, "interest": interest, "duration": duration}))? })
     }
     pub fn shifts(&self, name: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("shifts", name, json!({"capacity": capacity}))? })

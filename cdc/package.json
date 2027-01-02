@@ -1,6 +1,6 @@
 {
   "name": "@curve/cdc",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Curve CDC — direct Stellar and Soroban contract functions across JavaScript, TypeScript, Python, Go, Java, Rust and HTML",
   "type": "module",
   "engines": {
@@ -44,7 +44,9 @@
     "STELLAR.md",
     "RELEASE.md",
     "COVERAGE.md",
-    "ASSETS.md"
+    "ASSETS.md",
+    "SECTORS.md",
+    "sectors/catalog.json"
   ],
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"

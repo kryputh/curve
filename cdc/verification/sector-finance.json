@@ -1,0 +1,36 @@
+{
+  "version": "0.6.0",
+  "network": "Standalone Network ; February 2017",
+  "command": "CURVE_LOCAL_PORT=18000 CURVE_LOCAL=1 node --test --test-concurrency=3 loan-lifecycle.test.mjs pool-lifecycle.test.mjs trade-lifecycle.test.mjs",
+  "tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "duration_ms": 172509.240418,
+  "scope": [
+    "fixed-collateral loan repayment, default seizure and expired offers",
+    "two issued asset AMM swaps, LP shares, bounds, rounding and conservation",
+    "fixed-price atomic exchange authorization, failed first and second leg rollback, expiry refunds"
+  ],
+  "limits": [
+    "Private ledger only; no public Testnet or Mainnet verification of these three contracts",
+    "No independent audit",
+    "Internal LP shares are not transferable token standard shares",
+    "Fixed collateral agreement has no oracle, health factor or market liquidation",
+    "Atomic exchange supports two seven-decimal Stellar assets and a named counterparty"
+  ],
+  "sha256": {
+    "runtime.mjs": "ab0e947129fc46ead1608df01e21996afb805871d4eb4b706fb322b625932375",
+    "modules.mjs": "1bf867517d2518e656c2b68f90fa4113a33924920db251ed53fcc471a434554f",
+    "stellar-assets.mjs": "2c6cf92ebae85483b02b68b092c0638f6870c7a6baffe01a592f5b77bff8c6f4",
+    "products/securedloan.rs": "00d9ed21748a1d0ec15283ae050ea4b09c446521dd014af3f42b79d959253e71",
+    "products/securedloan.wasm": "8a8d4f7c026764d3857350286bdc951ff8512c7bfa7c5ae79e7cc4b1237b4e84",
+    "products/liquiditypool.rs": "88551d2da11930a9a3a1be2dddcbce6f4c60204296c174a1370baf88ebfc14ab",
+    "products/liquiditypool.wasm": "9594324f5ae40b5236f025f55e2c72c537a4e0732719605e69aee013cbd30763",
+    "products/atomictrade.rs": "b34b76a6d175e4673d20b3391f8194bf573f981e8bac08bb435082fdb8488b56",
+    "products/atomictrade.wasm": "fcc5a459e1420fcaabb07da5582b4404562304f44d3fa7a80b7d4bb7c065ec5e",
+    "loan-lifecycle.test.mjs": "8d45c88c578904d896b1e240adc6609fbce4c6bba30641e0dd6adb761cc58436",
+    "pool-lifecycle.test.mjs": "83121007013865119a70b212f309fbdf55b2184e7bb997e3d8378574da619275",
+    "trade-lifecycle.test.mjs": "8fdf92bc28457e41c69abcd1d11b4e8ccaa4ffa8caeece43403587f86fe01e10"
+  }
+}

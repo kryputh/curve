@@ -1,3 +1,4 @@
+import { localNetworkURL } from "./local-network.mjs";
 import { invokeWithRestoration } from "./invocation.mjs";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
@@ -25,7 +26,7 @@ export function connect(mode) {
   const endpoint = live
     ? process.env.CURVE_MAINNET_RPC
     : local
-      ? "http://127.0.0.1:8000/rpc"
+      ? localNetworkURL() + "/rpc"
       : "https://soroban-testnet.stellar.org";
   if (live && (!endpoint || new URL(endpoint).protocol !== "https:"))
     throw Error(
@@ -41,7 +42,7 @@ export function connect(mode) {
     timeout: 20000,
   });
   const friendbot = local
-    ? "http://127.0.0.1:8000/friendbot"
+    ? localNetworkURL() + "/friendbot"
     : "https://friendbot.stellar.org";
 
   async function lookup(key) {

@@ -1,3 +1,4 @@
+import {parseAsset} from "./stellar-assets.mjs";
 import { StrKey } from "@stellar/stellar-sdk";
 import { library } from "./library/index.mjs";
 import { encode, inspect } from "./abi.mjs";
@@ -50,6 +51,12 @@ export function modulePlan(kind, o = {}) {
   for (const key of allowed) {
     const v = o[key];
     switch (key) {
+      case "quote":
+        parseAsset(v); rules.quote=v; break;
+      case "fee":
+      case "interest":
+        if(!/^\d+$/.test(String(v)) || Number(v)>(key==="fee"?100:10000))throw Error("Invalid "+key+" basis points.");
+        rules[key]=Number(v); break;
       case "seller":
       case "beneficiary":
         rules[key] = destination(v);
@@ -103,8 +110,8 @@ export function modulePlan(kind, o = {}) {
   }
   return rules;
 }
-export function constructorArgs(wasm, rules, signer, asset) {
-  const values = { ...rules, owner: signer, buyer: signer, asset };
+export function constructorArgs(wasm, rules, signer, asset, network) {
+  const values = { ...rules, owner: signer, buyer: signer, asset, ...(rules.quote?{quote:parseAsset(rules.quote).contractId(network)}:{}) };
   const ctor = inspect(wasm).methods.find((m) => m.name === "__constructor");
   return encode(
     wasm,

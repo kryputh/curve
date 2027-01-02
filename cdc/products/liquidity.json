@@ -1,0 +1,8 @@
+{
+  "liquiditypool": {
+    "section": "liquidity",
+    "description": "A two-asset constant-product AMM with immutable fees of at most 100 basis points. Deposits cap both spends and protect minimum LP shares; swaps and proportional withdrawals protect minimum outputs. Seven-decimal shares round down, deposit spends round up, swap fees round up, and 0.0001000 shares remain permanently locked. Each amount and reserve is bounded to 1e19 raw units. Unsolicited transfers remain unallocated surplus; there is no administrator withdrawal.",
+    "reads": ["asset", "quote_asset", "reserve", "quote_reserve", "supply", "balance", "fee"],
+    "actors": {"deposit": "holder", "swap": "holder", "withdraw": "holder", "balance": "holder"}
+  }
+}

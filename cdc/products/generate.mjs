@@ -14,7 +14,7 @@ function emit(file, content) {
 }
 const records={}, sections={}, hashes=new Set();
 const types={String:"string",Address:"string",u32:"number",bool:"boolean",i128:"string",u64:"Date",void:"void"};
-const options={owner:"Address",asset:"Address",beneficiary:"Address",seller:"Address",amount:"i128",goal:"i128",duration:"u64",capacity:"u32"};
+const options={owner:"Address",asset:"Address",beneficiary:"Address",seller:"Address",amount:"i128",goal:"i128",duration:"u64",capacity:"u32",quote:"Address",fee:"u32",interest:"u32"};
 const quote=JSON.stringify;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const ts=[],py=[],java=[],rust=[],go=[],builders=[],docs=[],blueprints=[];
@@ -61,11 +61,11 @@ for (const [kind, spec] of entries.sort(([a],[b])=>a<b?-1:a>b?1:0)) {
   blueprints.push('  | { kind: "' + kind + '"; options: '+opts+' }');
   const args=["name",...fields], q=quote(kind);
   const pair=fields.map(f=>quote(f)+", "+f).join(", ");
-  py.push("    def "+kind+"(self, "+args.map(f=>f+(f==="capacity"?": int":": str")).join(", ")+") -> Instance:\n        return self._create("+q+", name"+fields.map(f=>", "+f+"="+f).join("")+")");
-  java.push("    public Contract "+kind+"("+args.map(f=>(f==="capacity"?"int ":"String ")+f).join(", ")+") {\n        return new Contract(create("+q+", name, Map.of("+pair+")));\n    }");
+  py.push("    def "+kind+"(self, "+args.map(f=>f+(options[f]==="u32"?": int":": str")).join(", ")+") -> Instance:\n        return self._create("+q+", name"+fields.map(f=>", "+f+"="+f).join("")+")");
+  java.push("    public Contract "+kind+"("+args.map(f=>(options[f]==="u32"?"int ":"String ")+f).join(", ")+") {\n        return new Contract(create("+q+", name, Map.of("+pair+")));\n    }");
   const map=fields.map(f=>quote(f)+": "+f).join(", ");
-  rust.push("    pub fn "+kind+"(&self, "+args.map(f=>f+(f==="capacity"?": u32":": &str")).join(", ")+") -> Result<Contract> {\n        Ok(Contract { client: self.clone(), info: self.create("+q+", name, json!({"+map+"}))? })\n    }");
-  go.push("func (c Client) "+cap(kind)+"(ctx context.Context, "+args.map(f=>f+(f==="capacity"?" uint32":" string")).join(", ")+") (Instance, error) {\n\treturn c.Create(ctx, "+q+", name, map[string]any{"+map+"})\n}");
+  rust.push("    pub fn "+kind+"(&self, "+args.map(f=>f+(options[f]==="u32"?": u32":": &str")).join(", ")+") -> Result<Contract> {\n        Ok(Contract { client: self.clone(), info: self.create("+q+", name, json!({"+map+"}))? })\n    }");
+  go.push("func (c Client) "+cap(kind)+"(ctx context.Context, "+args.map(f=>f+(options[f]==="u32"?" uint32":" string")).join(", ")+") (Instance, error) {\n\treturn c.Create(ctx, "+q+", name, map[string]any{"+map+"})\n}");
   docs.push([section,"| [`"+kind+"(name"+(fields.length?", { "+fields.join(", ")+" }":"")+")`](products/"+kind+".rs) | "+description+" | "+help.join(", ")+" |"]);
 }
 // Validate the entire published surface, including identifiers from legacy modules.

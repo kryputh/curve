@@ -53,6 +53,36 @@ export const direct = {
     ],
     "hash": "80e030bda19d29a64fc7a260e9c36be6d322f1d94be2fed1a50d6d04bc8bce40"
   },
+  "atomictrade": {
+    "section": "settlement",
+    "description": "Exchange fixed amounts of two distinct seven-decimal assets between named parties, atomically. The owner escrows the base asset; only the counterparty can pay the full quote amount directly to the owner and receive the escrow. Funding and acceptance stop at expiry. Only the owner can cancel at or after expiry, refunding a funded offer. Status: 0 offered, 1 funded, 2 exchanged, 3 cancelled. No partial fill or administrator withdrawal; unsolicited transfers do not change the terms and cannot be reclaimed.",
+    "fields": [
+      "beneficiary",
+      "quote",
+      "amount",
+      "goal",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {
+      "fund": "caller",
+      "accept": "caller",
+      "cancel": "caller"
+    },
+    "reads": [
+      "owner",
+      "counterparty",
+      "asset",
+      "quote_asset",
+      "amount",
+      "price",
+      "balance",
+      "quote_balance",
+      "status",
+      "expires"
+    ],
+    "hash": "fcc5a459e1420fcaabb07da5582b4404562304f44d3fa7a80b7d4bb7c065ec5e"
+  },
   "attendance": {
     "section": "community",
     "description": "The organizer attests attendance at scheduled numbered events. Each participant earns at most one credit per event. Capacity sets the event count.",
@@ -1069,6 +1099,31 @@ export const direct = {
     ],
     "hash": "efec1843cde414ecb3d458c74b4e5632002ab794d17a8dc3e0cba09d842353f0"
   },
+  "liquiditypool": {
+    "section": "liquidity",
+    "description": "A two-asset constant-product AMM with immutable fees of at most 100 basis points. Deposits cap both spends and protect minimum LP shares; swaps and proportional withdrawals protect minimum outputs. Seven-decimal shares round down, deposit spends round up, swap fees round up, and 0.0001000 shares remain permanently locked. Each amount and reserve is bounded to 1e19 raw units. Unsolicited transfers remain unallocated surplus; there is no administrator withdrawal.",
+    "fields": [
+      "quote",
+      "fee"
+    ],
+    "asset": true,
+    "actors": {
+      "deposit": "holder",
+      "swap": "holder",
+      "withdraw": "holder",
+      "balance": "holder"
+    },
+    "reads": [
+      "asset",
+      "quote_asset",
+      "reserve",
+      "quote_reserve",
+      "supply",
+      "balance",
+      "fee"
+    ],
+    "hash": "9594324f5ae40b5236f025f55e2c72c537a4e0732719605e69aee013cbd30763"
+  },
   "loyalty": {
     "section": "tokens",
     "description": "A merchant records purchases once. Each threshold of accumulated stamps can be exchanged for a recorded reward.",
@@ -1947,6 +2002,36 @@ export const direct = {
       "frozen"
     ],
     "hash": "549c624aff123ab34775f605e7ab33327db228a7fd80529d85dcb022c5601c2a"
+  },
+  "securedloan": {
+    "section": "lending",
+    "description": "A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment returns collateral; after the deadline the lender may seize it. Expired unused offers can be cancelled. Collateral terms are contractual, with no oracle or market-value liquidation.",
+    "fields": [
+      "beneficiary",
+      "quote",
+      "amount",
+      "goal",
+      "interest",
+      "duration"
+    ],
+    "asset": true,
+    "actors": {},
+    "reads": [
+      "owner",
+      "asset",
+      "borrower",
+      "collateral_asset",
+      "principal",
+      "collateral",
+      "repayment",
+      "interest_bps",
+      "status",
+      "expires",
+      "due",
+      "balance",
+      "collateral_balance"
+    ],
+    "hash": "8a8d4f7c026764d3857350286bdc951ff8512c7bfa7c5ae79e7cc4b1237b4e84"
   },
   "shifts": {
     "section": "employment",

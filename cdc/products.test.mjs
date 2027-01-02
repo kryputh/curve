@@ -10,6 +10,9 @@ test("each direct constructor maps to a separate WASM with matching HTML and arg
   const signer = Keypair.random().publicKey();
   const asset = Asset.native().contractId(Networks.TESTNET);
   const values = {
+    quote:"QUOT:"+beneficiary,
+    fee:3,
+    interest:100,
     seller: beneficiary,
     goal: "10",
     beneficiary,
@@ -32,7 +35,7 @@ test("each direct constructor maps to a separate WASM with matching HTML and arg
     assert.equal(typeof named[kind], "function");
     assert.equal(CDC[kind], named[kind]);
     const plan = modulePlan(kind, entry.options);
-    const args = constructorArgs(wasm, plan, signer, asset);
+    const args = constructorArgs(wasm, plan, signer, asset, Networks.TESTNET);
     const constructor = CDC.inspect(wasm).methods.find(
       (m) => m.name === "__constructor",
     );

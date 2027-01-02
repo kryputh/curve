@@ -78,6 +78,13 @@ public final class CDC {
         return module(JSON.fromJson(request(Map.of("op", "join", "name", name, "invite", invite)), Info.class));
     }
     /** Explicitly request deployment on Mainnet. */
+    public record PromotionOptions(String asset, String quote) {}
+    public Info promote(String name, PromotionOptions options) {
+        var mapping = new java.util.HashMap<String, String>();
+        if (options.asset() != null) mapping.put("asset", options.asset());
+        if (options.quote() != null) mapping.put("quote", options.quote());
+        return JSON.fromJson(request(Map.of("op", "promote", "name", name, "options", mapping)), Info.class);
+    }
     public Info promote(String name, String mainnetAsset) {
         return JSON.fromJson(request(Map.of("op", "promote", "name", name, "options", Map.of("asset", mainnetAsset))), Info.class);
     }
@@ -98,6 +105,7 @@ public final class CDC {
             case "agenda",
                 "airdrop",
                 "allowancewallet",
+                "atomictrade",
                 "attendance",
                 "auction",
                 "authorship",
@@ -158,6 +166,7 @@ public final class CDC {
                 "leavebank",
                 "legalhold",
                 "limitbook",
+                "liquiditypool",
                 "loyalty",
                 "maintenance",
                 "mandate",
@@ -208,6 +217,7 @@ public final class CDC {
                 "scholarship",
                 "seasonpass",
                 "seating",
+                "securedloan",
                 "shifts",
                 "shipment",
                 "showcase",
@@ -251,6 +261,9 @@ public final class CDC {
     }
     public Contract allowancewallet(String name, String beneficiary, String amount, String duration) {
         return new Contract(create("allowancewallet", name, Map.of("beneficiary", beneficiary, "amount", amount, "duration", duration)));
+    }
+    public Contract atomictrade(String name, String beneficiary, String quote, String amount, String goal, String duration) {
+        return new Contract(create("atomictrade", name, Map.of("beneficiary", beneficiary, "quote", quote, "amount", amount, "goal", goal, "duration", duration)));
     }
     public Contract attendance(String name, int capacity) {
         return new Contract(create("attendance", name, Map.of("capacity", capacity)));
@@ -432,6 +445,9 @@ public final class CDC {
     public Contract limitbook(String name, int capacity) {
         return new Contract(create("limitbook", name, Map.of("capacity", capacity)));
     }
+    public Contract liquiditypool(String name, String quote, int fee) {
+        return new Contract(create("liquiditypool", name, Map.of("quote", quote, "fee", fee)));
+    }
     public Contract loyalty(String name, int capacity) {
         return new Contract(create("loyalty", name, Map.of("capacity", capacity)));
     }
@@ -581,6 +597,9 @@ public final class CDC {
     }
     public Contract seating(String name, int capacity) {
         return new Contract(create("seating", name, Map.of("capacity", capacity)));
+    }
+    public Contract securedloan(String name, String beneficiary, String quote, String amount, String goal, int interest, String duration) {
+        return new Contract(create("securedloan", name, Map.of("beneficiary", beneficiary, "quote", quote, "amount", amount, "goal", goal, "interest", interest, "duration", duration)));
     }
     public Contract shifts(String name, int capacity) {
         return new Contract(create("shifts", name, Map.of("capacity", capacity)));

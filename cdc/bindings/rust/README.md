@@ -28,6 +28,8 @@ network. `promote(name)` explicitly requests a real Mainnet deployment.
 Use `Cdc::mainnet().open(name)?` for promoted apps. Mainnet writes can spend
 real funds.
 
+For a secured loan, import `curve_cdc::PromotionOptions` and map both credit issuers with `curve.promote_with_options("loan", PromotionOptions { asset: Some(mainnet_debt), quote: Some(mainnet_collateral) })?`. Use `None` to retain an XLM asset. `quote` applies only to contracts with a second asset. Existing `promote_asset` calls retain their behavior. See [asset mapping](../../ASSETS.md).
+
 Run the integration test with local Stellar Quickstart running and a fresh home.
 
 ```sh

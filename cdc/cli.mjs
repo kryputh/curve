@@ -21,7 +21,7 @@ async function run() {
       return JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
     case "--help":
     case "help":
-      return {commands:["curve-cdc deploy KIND NAME JSON_OPTIONS", "curve-cdc call NAME ACTION [ARG...]", "curve-cdc join NAME CONTRACT_ID", "curve-cdc html FILE", "curve-cdc library", "curve-cdc account", "curve-cdc list"],example:'curve-cdc deploy quota api \'{"capacity":100,"duration":"1 day"}\''};
+      return {commands:["curve-cdc deploy KIND NAME JSON_OPTIONS", "curve-cdc call NAME ACTION [ARG...]", "curve-cdc join NAME CONTRACT_ID", "curve-cdc html FILE", "curve-cdc library", "curve-cdc sectors [SECTOR_ID]", "curve-cdc account", "curve-cdc list"],example:'curve-cdc deploy quota api \'{"capacity":100,"duration":"1 day"}\''};
     case "deploy": {
       const [instanceName, json="{}", ...remaining]=args;
       if(![...extra,"wallet","vault","passes","poll","workflow"].includes(name) || !instanceName || remaining.length) throw Error("Use curve-cdc deploy KIND NAME JSON_OPTIONS.");
@@ -31,6 +31,9 @@ async function run() {
     }
     case "library":
       return library.sections();
+    case "sectors":
+      if (args.length) throw Error("Use curve-cdc sectors [SECTOR_ID].");
+      return name ? CDC.sectors.get(name) : CDC.sectors.list();
     case "html":
       return html(readFileSync(name, "utf8"));
     case "promote":

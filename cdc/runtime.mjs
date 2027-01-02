@@ -243,8 +243,15 @@ export function runtime(mode, chain = connect(mode), assetId) {
       if (usesAsset && assetId && assetId !== "XLM") p = { ...p, assetId };
       if (!usesAsset && p.assetId)
         throw Error("This contract does not use a payment asset.");
+      if(p.quote && assetFor(p).equals(parseAsset(p.quote)))throw Error("Choose two different assets.");
       const previous = load(name);
       const signer = key();
+      if (p.kind === "atomictrade") {
+        for (const asset of [assetFor(p), parseAsset(p.quote)]) {
+          if (!asset.isNative() && [signer.publicKey(), p.beneficiary].includes(asset.getIssuer()))
+            throw Error("Trade parties must be distinct from either asset issuer.");
+        }
+      }
       if (live) await chain.verify();
       const wasm = bytes(p.kind, p);
       const salt = hash(
@@ -267,6 +274,7 @@ export function runtime(mode, chain = connect(mode), assetId) {
             p,
             signer.publicKey(),
             assetFor(p).contractId(network),
+            network,
           )
         : init(p, address(signer.publicKey()));
       await fund(signer);
@@ -292,6 +300,7 @@ export function runtime(mode, chain = connect(mode), assetId) {
         if (selected.isNative()) await ensureNative(signer);
         else await chain.ensureAsset(signer, selected);
       }
+      if(p.quote)await chain.ensureAsset(signer,parseAsset(p.quote));
       const id = await deploy(signer, wasm, args, salt);
       if (previous && previous.id !== id)
         throw Error("Deployment identity mismatch.");

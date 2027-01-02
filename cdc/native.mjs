@@ -1,15 +1,8 @@
+import {parseAsset as asset} from "./stellar-assets.mjs";
 // Native Stellar operations use the same signing queue and fee checks as CDC.
 import { Asset, StrKey, Operation, Claimant } from "@stellar/stellar-sdk";
 import { integer, amount, xlm } from "./definition.mjs";
 
-function asset(id) {
-  if (id === "XLM") return Asset.native();
-  if (typeof id !== "string" || !/^[a-zA-Z0-9]{1,12}:G[A-Z2-7]{55}$/.test(id))
-    throw Error("Use XLM or CODE:ISSUER.");
-  const [code, issuer] = id.split(":");
-  if (!StrKey.isValidEd25519PublicKey(issuer)) throw Error("Invalid issuer.");
-  return new Asset(code, issuer);
-}
 function units(v) {
   const n = amount(v);
   if (n > 9223372036854775807n) throw Error("Amount exceeds Stellar limit.");
@@ -20,7 +13,7 @@ function destination(key) {
     throw Error("Expected a Stellar G address.");
   return key;
 }
-export { asset as parseAsset };
+export {parseAsset} from "./stellar-assets.mjs";
 export function native(chain, key, queue) {
   const sign = (op, label) => queue(() => chain.classic(key(), op, label));
   const assets = {

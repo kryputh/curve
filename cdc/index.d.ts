@@ -88,6 +88,24 @@ export interface AllowancewalletContract extends ContractInfo {
 }
 export function allowancewallet(name: string, options: { beneficiary: string; amount: Amount; duration: string }): Promise<AllowancewalletContract>;
 
+/** Exchange fixed amounts of two distinct seven-decimal assets between named parties, atomically. The owner escrows the base asset; only the counterparty can pay the full quote amount directly to the owner and receive the escrow. Funding and acceptance stop at expiry. Only the owner can cancel at or after expiry, refunding a funded offer. Status: 0 offered, 1 funded, 2 exchanged, 3 cancelled. No partial fill or administrator withdrawal; unsolicited transfers do not change the terms and cannot be reclaimed. */
+export interface AtomictradeContract extends ContractInfo {
+  fund(): Promise<void>;
+  asset(): Promise<string>;
+  owner(): Promise<string>;
+  price(): Promise<string>;
+  accept(): Promise<void>;
+  amount(): Promise<string>;
+  cancel(): Promise<void>;
+  status(): Promise<number>;
+  balance(): Promise<string>;
+  expires(): Promise<Date>;
+  quote_asset(): Promise<string>;
+  counterparty(): Promise<string>;
+  quote_balance(): Promise<string>;
+}
+export function atomictrade(name: string, options: { beneficiary: string; quote: string; amount: Amount; goal: Amount; duration: string }): Promise<AtomictradeContract>;
+
 /** The organizer attests attendance at scheduled numbered events. Each participant earns at most one credit per event. Capacity sets the event count. */
 export interface AttendanceContract extends ContractInfo {
   mark(participant: string, event: number): Promise<void>;
@@ -737,6 +755,21 @@ export interface LimitbookContract extends ContractInfo {
 }
 export function limitbook(name: string, options: { capacity: number }): Promise<LimitbookContract>;
 
+/** A two-asset constant-product AMM with immutable fees of at most 100 basis points. Deposits cap both spends and protect minimum LP shares; swaps and proportional withdrawals protect minimum outputs. Seven-decimal shares round down, deposit spends round up, swap fees round up, and 0.0001000 shares remain permanently locked. Each amount and reserve is bounded to 1e19 raw units. Unsolicited transfers remain unallocated surplus; there is no administrator withdrawal. */
+export interface LiquiditypoolContract extends ContractInfo {
+  fee(): Promise<number>;
+  swap(base_in: boolean, amount: Amount, min_output: Amount): Promise<string>;
+  asset(): Promise<string>;
+  supply(): Promise<string>;
+  balance(): Promise<string>;
+  deposit(max_base: Amount, max_quote: Amount, min_shares: Amount): Promise<string>;
+  reserve(): Promise<string>;
+  withdraw(shares: Amount, min_base: Amount, min_quote: Amount): Promise<string>;
+  quote_asset(): Promise<string>;
+  quote_reserve(): Promise<string>;
+}
+export function liquiditypool(name: string, options: { quote: string; fee: number }): Promise<LiquiditypoolContract>;
+
 /** A merchant records purchases once. Each threshold of accumulated stamps can be exchanged for a recorded reward. */
 export interface LoyaltyContract extends ContractInfo {
   stamp(to: string, order: string): Promise<void>;
@@ -1308,6 +1341,29 @@ export interface SeatingContract extends ContractInfo {
 }
 export function seating(name: string, options: { capacity: number }): Promise<SeatingContract>;
 
+/** A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment returns collateral; after the deadline the lender may seize it. Expired unused offers can be cancelled. Collateral terms are contractual, with no oracle or market-value liquidation. */
+export interface SecuredloanContract extends ContractInfo {
+  due(): Promise<Date>;
+  fund(): Promise<void>;
+  asset(): Promise<string>;
+  owner(): Promise<string>;
+  repay(): Promise<void>;
+  seize(): Promise<void>;
+  borrow(): Promise<void>;
+  cancel(): Promise<void>;
+  status(): Promise<number>;
+  balance(): Promise<string>;
+  expires(): Promise<Date>;
+  borrower(): Promise<string>;
+  principal(): Promise<string>;
+  repayment(): Promise<string>;
+  collateral(): Promise<string>;
+  interest_bps(): Promise<number>;
+  collateral_asset(): Promise<string>;
+  collateral_balance(): Promise<string>;
+}
+export function securedloan(name: string, options: { beneficiary: string; quote: string; amount: Amount; goal: Amount; interest: number; duration: string }): Promise<SecuredloanContract>;
+
 /** An employer opens named shifts with limited seats. Workers can leave before the shift roster is locked. */
 export interface ShiftsContract extends ContractInfo {
   lock(shift: string): Promise<void>;
@@ -1657,6 +1713,12 @@ export const inventory: {
   reservation: typeof reservation;
   stockroom: typeof stockroom;
 };
+export const lending: {
+  securedloan: typeof securedloan;
+};
+export const liquidity: {
+  liquiditypool: typeof liquiditypool;
+};
 export const logistics: {
   checkpoint: typeof checkpoint;
   coldchain: typeof coldchain;
@@ -1690,6 +1752,9 @@ export const security: {
   quota: typeof quota;
   redemption: typeof redemption;
 };
+export const settlement: {
+  atomictrade: typeof atomictrade;
+};
 export const social: {
   authorship: typeof authorship;
   circle: typeof circle;
@@ -1715,6 +1780,7 @@ export type Instance =
   | AgendaContract
   | AirdropContract
   | AllowancewalletContract
+  | AtomictradeContract
   | AttendanceContract
   | AuctionContract
   | AuthorshipContract
@@ -1775,6 +1841,7 @@ export type Instance =
   | LeavebankContract
   | LegalholdContract
   | LimitbookContract
+  | LiquiditypoolContract
   | LoyaltyContract
   | MaintenanceContract
   | MandateContract
@@ -1825,6 +1892,7 @@ export type Instance =
   | ScholarshipContract
   | SeasonpassContract
   | SeatingContract
+  | SecuredloanContract
   | ShiftsContract
   | ShipmentContract
   | ShowcaseContract
@@ -1925,6 +1993,7 @@ export interface AppBuilder {
   agenda(options: { capacity: number }): Definition<AgendaContract>;
   airdrop(options: { capacity: number; duration: string }): Definition<AirdropContract>;
   allowancewallet(options: { beneficiary: string; amount: Amount; duration: string }): Definition<AllowancewalletContract>;
+  atomictrade(options: { beneficiary: string; quote: string; amount: Amount; goal: Amount; duration: string }): Definition<AtomictradeContract>;
   attendance(options: { capacity: number }): Definition<AttendanceContract>;
   auction(options: { amount: Amount; duration: string }): Definition<AuctionContract>;
   authorship(options?: Record<string, never>): Definition<AuthorshipContract>;
@@ -1985,6 +2054,7 @@ export interface AppBuilder {
   leavebank(options?: Record<string, never>): Definition<LeavebankContract>;
   legalhold(options: { beneficiary: string }): Definition<LegalholdContract>;
   limitbook(options: { capacity: number }): Definition<LimitbookContract>;
+  liquiditypool(options: { quote: string; fee: number }): Definition<LiquiditypoolContract>;
   loyalty(options: { capacity: number }): Definition<LoyaltyContract>;
   maintenance(options: { beneficiary: string; capacity: number }): Definition<MaintenanceContract>;
   mandate(options: { beneficiary: string; capacity: number }): Definition<MandateContract>;
@@ -2035,6 +2105,7 @@ export interface AppBuilder {
   scholarship(options: { capacity: number; duration: string }): Definition<ScholarshipContract>;
   seasonpass(options: { beneficiary: string; capacity: number }): Definition<SeasonpassContract>;
   seating(options: { capacity: number }): Definition<SeatingContract>;
+  securedloan(options: { beneficiary: string; quote: string; amount: Amount; goal: Amount; interest: number; duration: string }): Definition<SecuredloanContract>;
   shifts(options: { capacity: number }): Definition<ShiftsContract>;
   shipment(options?: Record<string, never>): Definition<ShipmentContract>;
   showcase(options: { capacity: number }): Definition<ShowcaseContract>;
@@ -2168,11 +2239,15 @@ export function parseHTML(
   markup: string,
 ): { kind: string; name: string; options: object }[];
 export function html(markup: string): Promise<Record<string, Instance>>;
+export interface PromotionOptions {
+  asset?: string;
+  quote?: string;
+}
 export function promote<T extends Instance>(
   source: T | Promise<T> | (() => T | Promise<T>),
-  options?: {asset?: string},
+  options?: PromotionOptions,
 ): Promise<T>;
-export function promote(name: string, options?: {asset?: string}): Promise<Instance>;
+export function promote(name: string, options?: PromotionOptions): Promise<Instance>;
 export function mainnet(): AssetContext & Pick<typeof CDC,"exchange"|"accounts"|"claimables"|"payments"> & {usingAsset(id:string):AssetContext};
 export const CDC: {
   usingAsset: typeof usingAsset;
@@ -2180,6 +2255,7 @@ export const CDC: {
   agenda: typeof agenda;
   airdrop: typeof airdrop;
   allowancewallet: typeof allowancewallet;
+  atomictrade: typeof atomictrade;
   attendance: typeof attendance;
   auction: typeof auction;
   authorship: typeof authorship;
@@ -2240,6 +2316,7 @@ export const CDC: {
   leavebank: typeof leavebank;
   legalhold: typeof legalhold;
   limitbook: typeof limitbook;
+  liquiditypool: typeof liquiditypool;
   loyalty: typeof loyalty;
   maintenance: typeof maintenance;
   mandate: typeof mandate;
@@ -2290,6 +2367,7 @@ export const CDC: {
   scholarship: typeof scholarship;
   seasonpass: typeof seasonpass;
   seating: typeof seating;
+  securedloan: typeof securedloan;
   shifts: typeof shifts;
   shipment: typeof shipment;
   showcase: typeof showcase;
@@ -2324,11 +2402,14 @@ export const CDC: {
   governance: typeof governance;
   infrastructure: typeof infrastructure;
   inventory: typeof inventory;
+  lending: typeof lending;
+  liquidity: typeof liquidity;
   logistics: typeof logistics;
   manufacturing: typeof manufacturing;
   markets: typeof markets;
   rentals: typeof rentals;
   security: typeof security;
+  settlement: typeof settlement;
   social: typeof social;
   tokens: typeof tokens;
 // END CDC members
@@ -2358,6 +2439,7 @@ export const CDC: {
   contract: typeof contract;
   openContract: typeof openContract;
   inspect: typeof inspect;
+  sectors: SectorCatalog;
 
   catalog: Catalog;
   createCatalog: typeof createCatalog;
@@ -2408,6 +2490,7 @@ export type Blueprint = {
   | { kind: "agenda"; options: { capacity: number } }
   | { kind: "airdrop"; options: { capacity: number; duration: string } }
   | { kind: "allowancewallet"; options: { beneficiary: string; amount: Amount; duration: string } }
+  | { kind: "atomictrade"; options: { beneficiary: string; quote: string; amount: Amount; goal: Amount; duration: string } }
   | { kind: "attendance"; options: { capacity: number } }
   | { kind: "auction"; options: { amount: Amount; duration: string } }
   | { kind: "authorship"; options: Record<string, never> }
@@ -2468,6 +2551,7 @@ export type Blueprint = {
   | { kind: "leavebank"; options: Record<string, never> }
   | { kind: "legalhold"; options: { beneficiary: string } }
   | { kind: "limitbook"; options: { capacity: number } }
+  | { kind: "liquiditypool"; options: { quote: string; fee: number } }
   | { kind: "loyalty"; options: { capacity: number } }
   | { kind: "maintenance"; options: { beneficiary: string; capacity: number } }
   | { kind: "mandate"; options: { beneficiary: string; capacity: number } }
@@ -2518,6 +2602,7 @@ export type Blueprint = {
   | { kind: "scholarship"; options: { capacity: number; duration: string } }
   | { kind: "seasonpass"; options: { beneficiary: string; capacity: number } }
   | { kind: "seating"; options: { capacity: number } }
+  | { kind: "securedloan"; options: { beneficiary: string; quote: string; amount: Amount; goal: Amount; interest: number; duration: string } }
   | { kind: "shifts"; options: { capacity: number } }
   | { kind: "shipment"; options: Record<string, never> }
   | { kind: "showcase"; options: { capacity: number } }
@@ -2905,5 +2990,31 @@ export const claimables: {
   claim(balanceId: string): Promise<PaymentReceipt>;
 };
 
-export type AssetContext = Pick<typeof CDC, keyof AppBuilder | "assets" | "app" | "account" | "list" | "join" | "call">;
+export type AssetContext = Pick<typeof CDC, keyof AppBuilder | "assets" | "app" | "account" | "list" | "join" | "call" | "sectors">;
 export function usingAsset(id: string): AssetContext;
+
+export type CoverageStatus = "implemented" | "partial" | "gap" | "native" | "external";
+export interface SectorUseCase {
+  readonly id: string;
+  readonly name: string;
+  readonly behavior: string;
+  readonly priority: "P0" | "P1" | "P2";
+  readonly coverage: CoverageStatus;
+  readonly implementations: readonly string[];
+  readonly limitations?: string;
+  readonly verification: Readonly<{level: string; evidence: readonly string[]}>;
+}
+export interface Sector {
+  readonly id: string;
+  readonly name: string;
+  readonly assessment: string;
+  readonly scope: string;
+  readonly subsectors: readonly Readonly<{id: string; name: string; usecases: readonly SectorUseCase[]}>[];
+}
+export interface SectorCatalog {
+  list(): readonly Sector[];
+  get(id: string): Sector;
+  find(filters?: {sector?: string; coverage?: CoverageStatus; priority?: "P0" | "P1" | "P2"}): readonly (SectorUseCase & {readonly sector: string; readonly subsector: string})[];
+  contracts(id: string): Readonly<{[K in keyof AppBuilder]?: K extends keyof typeof CDC ? (typeof CDC)[K] : never}>;
+}
+export const sectors: SectorCatalog;

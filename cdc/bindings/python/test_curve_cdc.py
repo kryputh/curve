@@ -22,6 +22,15 @@ class TestBridge(unittest.TestCase):
         response.stdout = b'{"ok":true,"result":{"name":"pay","kind":"vault","id":"C456","network":"mainnet"}}'
         self.assertEqual(Client().promote("pay").network, "mainnet")
         self.assertEqual(json.loads(run.call_args.kwargs["input"]), {"op": "promote", "name": "pay"})
+        Client().promote("loan", asset="DEBT:mainnet", quote="PLEDGE:mainnet")
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), {
+            "op": "promote", "name": "loan",
+            "options": {"asset": "DEBT:mainnet", "quote": "PLEDGE:mainnet"},
+        })
+        Client().promote("loan", quote="PLEDGE:mainnet")
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), {
+            "op": "promote", "name": "loan", "options": {"quote": "PLEDGE:mainnet"},
+        })
         response.returncode = 1
         response.stdout = b'{"ok":false,"error":"locked"}'
         with self.assertRaisesRegex(CurveError, "locked"):

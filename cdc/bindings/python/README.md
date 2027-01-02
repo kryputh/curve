@@ -14,4 +14,6 @@ Create with `wallet`, `vault`, `passes`, `poll` or `workflow`. Actions take the 
 
 The default client targets Testnet. Promotion spends real funds and deploys a separate app. After explicit mainnet setup and review, call `cdc.promote("garden")` once, then use `Client(mainnet=True)` for that app.
 
+For a secured loan, map the principal and collateral credit issuers separately with `cdc.promote("loan", asset=mainnet_debt, quote=mainnet_collateral)`. Either keyword may be omitted for XLM, which retains its identity. `quote` applies only to contracts with a second asset. See [asset mapping](../../ASSETS.md).
+
 Run `python -m unittest` here for isolated tests. Set `CURVE_LOCAL=1` for integration tests against a running local Stellar Quickstart with Friendbot. These tests create temporary signer directories.

@@ -90,6 +90,43 @@ test("Mainnet asset mapping is explicit and leaves the Testnet configuration int
   assert.deepEqual(promotionRules({ kind: "wallet" }), { kind: "wallet" });
 });
 
+test("Mainnet collateral mapping requires an explicit issuer independently of principal", () => {
+  const credit = (code) => code + ":" + Keypair.random().publicKey();
+  const asset = credit("DEBT"), quote = credit("PLEDGE");
+  const mappedAsset = credit("DEBT"), mappedQuote = credit("PLEDGE");
+  const rules = Object.freeze({ kind: "securedloan", assetId: asset, quote,
+    amount: "100000000", goal: "200000000", interest: 250 });
+  assert.throws(() => promotionRules(rules), /asset explicitly/);
+  assert.throws(() => promotionRules(rules, { asset: mappedAsset }), /quote asset explicitly/);
+  assert.throws(() => promotionRules(rules, { quote: mappedQuote }), /asset explicitly/);
+  assert.deepEqual(promotionRules(rules, { asset: mappedAsset, quote: mappedQuote }), {
+    ...rules, assetId: mappedAsset, quote: mappedQuote,
+  });
+  assert.equal(rules.assetId, asset);
+  assert.equal(rules.quote, quote);
+  assert.deepEqual(promotionRules({ kind: "securedloan", quote }, { quote: mappedQuote }), {
+    kind: "securedloan", quote: mappedQuote,
+  });
+  assert.deepEqual(promotionRules(rules, { asset: mappedAsset, quote: "XLM" }), {
+    ...rules, assetId: mappedAsset, quote: "XLM",
+  });
+});
+
+test("Mainnet XLM collateral is retained and irrelevant or invalid quote overrides fail", () => {
+  const credit = "PLEDGE:" + Keypair.random().publicKey();
+  const native = { kind: "securedloan", quote: "XLM" };
+  assert.deepEqual(promotionRules(native), native);
+  assert.deepEqual(promotionRules(native, { quote: "XLM" }), native);
+  assert.deepEqual(promotionRules(native, { quote: credit }), { ...native, quote: credit });
+  for (const rules of [{ kind: "wallet" }, { kind: "wallet", assetId: "XLM" }]) {
+    assert.throws(() => promotionRules(rules, { quote: credit }), /second asset/);
+    assert.throws(() => promotionRules(rules, { quote: "XLM" }), /second asset/);
+  }
+  for (const quote of ["PLEDGE", "PLEDGE:bad", "", null, 42])
+    assert.throws(() => promotionRules(native, { quote }));
+  assert.throws(() => promotionRules(native, { quote: credit, unsupported: true }));
+});
+
 test('Mainnet exposes direct constructors only after explicit opt-in',async()=>{
  const names=['CURVE_ENABLE_MAINNET','CURVE_MAINNET_RPC','CURVE_MAINNET_ADDRESS','CURVE_MAINNET_SECRET'];
  const old=Object.fromEntries(names.map(k=>[k,process.env[k]]));

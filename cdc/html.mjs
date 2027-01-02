@@ -87,6 +87,9 @@ export function parseHTML(html) {
         case "limit":
         case "capacity":
         case "title":
+        case "quote":
+        case "fee":
+        case "interest":
           options[key] = value;
           break;
         default:

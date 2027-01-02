@@ -95,8 +95,9 @@ class Client:
     def join(self, name: str, invite: str) -> Instance:
         return Instance(**self._request("join", name=name, invite=invite))
 
-    def promote(self, name: str, *, asset: str | None = None) -> Instance:
-        data = {} if asset is None else {"options": {"asset": asset}}
+    def promote(self, name: str, *, asset: str | None = None, quote: str | None = None) -> Instance:
+        options = {key: value for key, value in {"asset": asset, "quote": quote}.items() if value is not None}
+        data = {"options": options} if options else {}
         return Instance(**self._request("promote", name=name, **data))
 
 # BEGIN CDC constructors
@@ -108,6 +109,9 @@ class Client:
 
     def allowancewallet(self, name: str, beneficiary: str, amount: str, duration: str) -> Instance:
         return self._create("allowancewallet", name, beneficiary=beneficiary, amount=amount, duration=duration)
+
+    def atomictrade(self, name: str, beneficiary: str, quote: str, amount: str, goal: str, duration: str) -> Instance:
+        return self._create("atomictrade", name, beneficiary=beneficiary, quote=quote, amount=amount, goal=goal, duration=duration)
 
     def attendance(self, name: str, capacity: int) -> Instance:
         return self._create("attendance", name, capacity=capacity)
@@ -289,6 +293,9 @@ class Client:
     def limitbook(self, name: str, capacity: int) -> Instance:
         return self._create("limitbook", name, capacity=capacity)
 
+    def liquiditypool(self, name: str, quote: str, fee: int) -> Instance:
+        return self._create("liquiditypool", name, quote=quote, fee=fee)
+
     def loyalty(self, name: str, capacity: int) -> Instance:
         return self._create("loyalty", name, capacity=capacity)
 
@@ -438,6 +445,9 @@ class Client:
 
     def seating(self, name: str, capacity: int) -> Instance:
         return self._create("seating", name, capacity=capacity)
+
+    def securedloan(self, name: str, beneficiary: str, quote: str, amount: str, goal: str, interest: int, duration: str) -> Instance:
+        return self._create("securedloan", name, beneficiary=beneficiary, quote=quote, amount=amount, goal=goal, interest=interest, duration=duration)
 
     def shifts(self, name: str, capacity: int) -> Instance:
         return self._create("shifts", name, capacity=capacity)

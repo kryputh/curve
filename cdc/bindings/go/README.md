@@ -27,4 +27,6 @@ Create with `Wallet`, `Vault`, `Passes`, `Poll` or `Workflow`. Actions take a co
 
 The zero-value client targets Testnet. Promotion spends real funds and deploys a separate app. After explicit mainnet setup and review, use `c.Promote(ctx, "garden")` once, then use `cdc.Client{Mainnet: true}` for that app.
 
+For a secured loan, explicitly map each credit issuer with `c.PromoteWithOptions(ctx, "loan", cdc.PromotionOptions{Asset: mainnetDebt, Quote: mainnetCollateral})`. Leave a field empty to retain XLM. `Quote` applies only to contracts with a second asset. Existing `Promote` calls retain their primary-asset behavior. See [asset mapping](../../ASSETS.md).
+
 Run `go test ./...` here for isolated tests. Use `CURVE_LOCAL=1 go test -count=1 ./...` for integration tests against a running local Stellar Quickstart with Friendbot. These tests create temporary signer directories.

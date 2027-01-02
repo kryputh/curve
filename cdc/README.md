@@ -4,7 +4,7 @@
 
 Define Stellar apps in JavaScript, TypeScript, Python, Java, Go, Rust or declarative HTML. The shared Node runtime handles account creation on Testnet, deployment, signing and contract calls.
 
-[Browse the direct contract index](DIRECT.md) · [Wallet, vault, escrow and other core calls](CONTRACTS.md)
+[Browse sectors and coverage](SECTORS.md) · [Browse the direct contract index](DIRECT.md) · [Wallet, vault, escrow and other core calls](CONTRACTS.md)
 
 Import a function and call it with a local name and its arguments. No application description or code generation step is needed by the developer.
 
@@ -31,6 +31,20 @@ console.log(await savings.balance(), await savings.unlock())
 ```
 
 The first call creates a local signing identity, obtains test XLM via Friendbot, installs the compiled code if missing, deploys the contract and returns a client. Use the same name and configuration to reconnect. Repeating a deposit sends money again. Use a different name for new rules. This package targets **Stellar Testnet**, which resets periodically. Mainnet requires explicit opt-in and a separate signer.
+
+## Sectors and coverage
+
+Use `CDC.sectors.list()` to browse functional sectors and `CDC.sectors.get("wallets")` to inspect subsectors, use cases, limitations and verification evidence. `CDC.sectors.find({coverage: "gap", priority: "P0"})` identifies foundational missing capabilities. Coverage counts are computed from [the catalog](sectors/catalog.json), independently of binary counts.
+
+```js
+const { securedloan } = CDC.usingAsset(principalAsset).sectors.contracts("lending")
+const loan = await securedloan("equipment", {
+  beneficiary: borrowerAddress, quote: collateralAsset,
+  amount: "100", goal: "200", interest: 500, duration: "30 days"
+})
+```
+
+This creates a fixed collateral agreement. The lender calls `fund()`, the borrower joins the contract and calls `borrow()` then `repay()`. The contract enforces the agreed amounts and deadline. It does not value collateral or perform market-price liquidation. Sector discovery works on selected-asset and explicitly enabled Mainnet contexts too.
 
 ## Command line
 
@@ -111,6 +125,8 @@ const live = await CDC.promote(practice)
 
 Passing the factory directly as `await CDC.promote(build)` also works. Use a factory that only defines the deployment. Its body runs on the default network. Promotion verifies the saved rules, signing identity and deployed code on public Testnet, then creates a new instance using the mainnet asset and owner. Only deployments created with saved rules are eligible. No balances, keys, transaction history, records or votes are copied. Timers restart at deployment. A retry with the same name and rules reuses the same contract. Use `CDC.mainnet().call("holiday", "balance")` for later access.
 
+Credit assets require explicit Mainnet issuer mappings. For a secured loan, map the principal and collateral separately with `CDC.promote(loan, { asset: mainnetPrincipal, quote: mainnetCollateral })`. Omitted XLM assets remain XLM. See [asset selection and promotion](ASSETS.md) for all five language helpers.
+
 **Mainnet transactions incur real fees and transfers are irreversible.** Configure all of these only in a trusted process after reviewing the code. Never use a Testnet key on mainnet.
 
 | Setting | Value |
@@ -127,7 +143,7 @@ A deployment can require multiple transactions. Isolate CURVE_HOME by account. D
 
 Each installation uses a single signing key per network. The local or Testnet secret is stored **unencrypted** in a private file under ~/.curve, with mode 0600 on Unix. Protect this directory and never commit it. Set CURVE_HOME before starting Node to isolate profiles. Do not share a signing profile between users or parallel processes. Writes are serialized within a single CDC process. This package is for trusted Node processes. Do not expose its methods as an unauthenticated web API.
 
-Use CURVE_LOCAL=1 with a running Stellar Quickstart standalone node on 127.0.0.1:8000 serving /rpc and /friendbot. The default network needs soroban-testnet.stellar.org and friendbot.stellar.org. If a transaction times out, verify the transaction hash before repeating a money operation. The CDC has no automatic restoration of archived ledger entries or key recovery. These contracts have not been audited.
+Use CURVE_LOCAL=1 with a running Stellar Quickstart standalone node on 127.0.0.1:8000 serving /rpc and /friendbot, or set CURVE_LOCAL_PORT for another local port. The default network needs soroban-testnet.stellar.org and friendbot.stellar.org. If a transaction times out, verify the transaction hash before repeating a money operation. Write operations can restore archived entries before resimulation; this has transport-fixture coverage and still needs forced live archival verification. Signer key recovery is not implemented. These contracts have not been audited.
 
 ## Optional command line and assistant integration
 

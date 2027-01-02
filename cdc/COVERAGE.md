@@ -33,3 +33,7 @@ These require protocol-specific integration and lifecycle verification. Existing
 The recovered expansion has limited lifecycle coverage as documented in VERIFICATION.md. Full verification and core Stellar infrastructure remain part of the implementation work.
 
 Contract writes now restore archived entries once when requested by RPC simulation, then re-simulate with a refreshed account sequence. Read-only calls do not submit restoration transactions. Restoration behavior is checked with transport fixtures; forced archive expiry has not been exercised on a live network.
+
+## Sector-first coverage
+
+[SECTORS.md](SECTORS.md) and [sectors/catalog.json](sectors/catalog.json) track functional sectors, subsectors and use cases with coverage and verification evidence. Counts here are constructor availability, not completed sector coverage. New fixed-collateral lending (`securedloan`), two-asset AMM (`liquiditypool`) and fixed-price atomic settlement (`atomictrade`) address identified gaps. Price-based lending liquidation, standardized tokens and NFTs, smart-account key recovery, threshold treasury execution and other catalog gaps remain separate work.

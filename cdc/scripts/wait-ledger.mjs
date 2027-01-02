@@ -1,6 +1,7 @@
+import {localNetworkURL} from '../local-network.mjs';
 import {Keypair, Networks, rpc} from '@stellar/stellar-sdk';
 import {setTimeout as sleep} from 'node:timers/promises';
-const server=new rpc.Server('http://127.0.0.1:8000/rpc',{allowHttp:true,timeout:5000});
+const server=new rpc.Server(localNetworkURL()+'/rpc',{allowHttp:true,timeout:5000});
 const probe=Keypair.random().publicKey();
 let error;
 for(let attempt=0;attempt<90;attempt++){
@@ -10,7 +11,7 @@ for(let attempt=0;attempt<90;attempt++){
   let account;
   try{account=await server.getAccount(probe)}catch{}
   if(!account){
-   const response=await fetch('http://127.0.0.1:8000/friendbot?addr='+probe,{signal:AbortSignal.timeout(5000)});
+   const response=await fetch(localNetworkURL()+'/friendbot?addr='+probe,{signal:AbortSignal.timeout(5000)});
    if(!response.ok)throw Error('Friendbot HTTP '+response.status);
    account=await server.getAccount(probe);
   }

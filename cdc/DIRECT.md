@@ -140,6 +140,18 @@ Import any function from `@curve/cdc`. Each row links to the Rust implementation
 | [`reservation(name, { capacity, duration })`](products/reservation.rs) | Hold numbered slots for a fixed duration. The owner can confirm only the designated active customer. Unconfirmed slots automatically reopen. | `hold(slot)`, `cancel(slot)`, `holder(slot)`, `confirm(slot, user)`, `expires(slot)`, `available(slot)`, `confirmed(slot)` |
 | [`stockroom(name, { beneficiary })`](products/stockroom.rs) | Record stock by SKU and bin. A delegated operator can move units between bins. Only the owner adjusts arrivals and departures. | `total(sku)`, `quantity(sku, bin)`, `relocate(sku, source, destination, units)`, `reconcile(sku, bin, arrival, units)` |
 
+## Lending
+
+| Function | Behavior | Methods |
+|---|---|---|
+| [`securedloan(name, { beneficiary, quote, amount, goal, interest, duration })`](products/securedloan.rs) | A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment returns collateral; after the deadline the lender may seize it. Expired unused offers can be cancelled. Collateral terms are contractual, with no oracle or market-value liquidation. | `due()`, `fund()`, `asset()`, `owner()`, `repay()`, `seize()`, `borrow()`, `cancel()`, `status()`, `balance()`, `expires()`, `borrower()`, `principal()`, `repayment()`, `collateral()`, `interest_bps()`, `collateral_asset()`, `collateral_balance()` |
+
+## Liquidity
+
+| Function | Behavior | Methods |
+|---|---|---|
+| [`liquiditypool(name, { quote, fee })`](products/liquiditypool.rs) | A two-asset constant-product AMM with immutable fees of at most 100 basis points. Deposits cap both spends and protect minimum LP shares; swaps and proportional withdrawals protect minimum outputs. Seven-decimal shares round down, deposit spends round up, swap fees round up, and 0.0001000 shares remain permanently locked. Each amount and reserve is bounded to 1e19 raw units. Unsolicited transfers remain unallocated surplus; there is no administrator withdrawal. | `fee()`, `swap(base_in, amount, min_output)`, `asset()`, `supply()`, `balance()`, `deposit(max_base, max_quote, min_shares)`, `reserve()`, `withdraw(shares, min_base, min_quote)`, `quote_asset()`, `quote_reserve()` |
+
 ## Logistics
 
 | Function | Behavior | Methods |
@@ -187,6 +199,12 @@ Import any function from `@curve/cdc`. Each row links to the Rust implementation
 | [`handover(name, { duration })`](products/handover.rs) | Two-step control transfer. The nominated operator must accept before the nomination expires. | `accept()`, `cancel()`, `nominate(to)`, `nominated()`, `controller()` |
 | [`quota(name, { capacity, duration })`](products/quota.rs) | An administrator meters consumption per address in fixed time windows. Unused credits expire. | `left(user)`, `charge(user, units)` |
 | [`redemption(name)`](products/redemption.rs) | An issuer assigns single-use public voucher serials to recipients. Revoked or spent serials cannot be reissued. | `void(serial)`, `issue(serial, to)`, `redeem(serial)`, `status(serial)` |
+
+## Settlement
+
+| Function | Behavior | Methods |
+|---|---|---|
+| [`atomictrade(name, { beneficiary, quote, amount, goal, duration })`](products/atomictrade.rs) | Exchange fixed amounts of two distinct seven-decimal assets between named parties, atomically. The owner escrows the base asset; only the counterparty can pay the full quote amount directly to the owner and receive the escrow. Funding and acceptance stop at expiry. Only the owner can cancel at or after expiry, refunding a funded offer. Status: 0 offered, 1 funded, 2 exchanged, 3 cancelled. No partial fill or administrator withdrawal; unsolicited transfers do not change the terms and cannot be reclaimed. | `fund()`, `asset()`, `owner()`, `price()`, `accept()`, `amount()`, `cancel()`, `status()`, `balance()`, `expires()`, `quote_asset()`, `counterparty()`, `quote_balance()` |
 
 ## Social
 

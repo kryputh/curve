@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runtime } from "./runtime.mjs";
+import { Asset, Networks } from "@stellar/stellar-sdk";
 
 function identity() {
   const home = mkdtempSync(join(tmpdir(), "cdc-loan-"));
@@ -44,6 +45,33 @@ integration("secured loan locks collateral atomically and conserves exact repaym
   await assert.rejects(async () => f.lender.securedloan("same-party", {
     ...f.options, beneficiary: await f.lender.account(),
   }));
+  const selfCollateral = f.lender.assets.id("SELF");
+  await assert.rejects(async () => f.lender.securedloan("lender-is-issuer", {
+    ...f.options, quote: selfCollateral,
+  }));
+  await assert.rejects(async () => f.lender.securedloan("borrower-is-issuer", {
+    ...f.options, beneficiary: await f.issuer.account(),
+  }));
+  // Bypass the product runtime's issuer policy to exercise the WASM guard too.
+  const contractAsset = (id) => {
+    const [code, issuer] = id.split(":");
+    return new Asset(code, issuer).contractId(Networks.STANDALONE);
+  };
+  const wasm = readFileSync(new URL("./products/securedloan.wasm", import.meta.url));
+  const rawTerms = {
+    owner: await f.lender.account(), asset: contractAsset(f.principal),
+    beneficiary: await f.borrower.account(), quote: contractAsset(f.collateral),
+    amount: "100000000", goal: "200000000", interest: 0, duration: 300,
+  };
+  // The fixture's existing collateral issuer doubles as this loan's lender.
+  await assert.rejects(async () => f.lender.contract("raw-lender-issuer", wasm, {
+    ...rawTerms, owner: await f.issuer.account(),
+  }));
+  await assert.rejects(async () => f.lender.contract("raw-borrower-issuer", wasm, {
+    ...rawTerms, beneficiary: await f.issuer.account(),
+  }));
+  assert.equal(await f.lender.assets.balance(f.principal), "100.0000000");
+  assert.equal(await f.borrower.assets.balance(f.collateral), "20.0000000");
   await assert.rejects(async () => f.lender.securedloan("excess-interest", { ...f.options, interest: 10_001 }));
   await assert.rejects(async () => f.lender.securedloan("excess-repayment", {
     ...f.options, amount: "922337203685.4775807", interest: 1,
@@ -83,9 +111,23 @@ integration("secured loan locks collateral atomically and conserves exact repaym
   await assert.rejects(async () => loan.seize());
   await assert.rejects(async () => loan.repay());
   await assert.rejects(async () => stranger.repay());
+  assert.equal(await loan.collected(), false);
+  assert.equal(await loan.collectable(), "0.0000000");
+  await assert.rejects(async () => loan.collect());
   await borrower.repay();
   assert.equal(await loan.status(), 3);
   assert.equal(await loan.collateral_balance(), "0.0000000");
+  assert.equal(await loan.balance(), "10.3330001");
+  assert.equal(await loan.collectable(), "10.3330001");
+  assert.equal(await loan.collected(), false);
+  assert.equal(await f.lender.assets.balance(f.principal), "89.9999999");
+  await assert.rejects(async () => borrower.collect());
+  await assert.rejects(async () => stranger.collect());
+  await loan.collect();
+  assert.equal(await loan.status(), 3);
+  assert.equal(await loan.balance(), "0.0000000");
+  assert.equal(await loan.collectable(), "0.0000000");
+  assert.equal(await loan.collected(), true);
   assert.equal(await f.lender.assets.balance(f.principal), "100.3330000");
   assert.equal(await f.borrower.assets.balance(f.principal), "9.6670000");
   assert.equal(await f.borrower.assets.balance(f.collateral), "25.0000000");
@@ -93,6 +135,42 @@ integration("secured loan locks collateral atomically and conserves exact repaym
   await assert.rejects(async () => borrower.repay());
   await assert.rejects(async () => loan.seize());
   await assert.rejects(async () => loan.fund());
+  await assert.rejects(async () => loan.collect());
+});
+
+integration("secured loan repayment cannot be blocked by a lender's restricted trustline", async (f) => {
+  const loan = await f.lender.securedloan("restricted-lender", {
+    ...f.options, amount: 10, goal: 20, interest: 250,
+  });
+  const borrower = await f.borrower.join("restricted-lender", loan.id);
+  await loan.fund();
+  await borrower.borrow();
+  assert.equal(await f.lender.assets.balance(f.principal), "90.0000000");
+  // The lender can refuse incoming principal but cannot prevent repayment.
+  await f.lender.assets.trust(f.principal, 90);
+  await borrower.repay();
+  assert.equal(await loan.status(), 3);
+  assert.equal(await loan.balance(), "10.2500000");
+  assert.equal(await loan.collateral_balance(), "0.0000000");
+  assert.equal(await loan.collectable(), "10.2500000");
+  assert.equal(await f.borrower.assets.balance(f.collateral), "20.0000000");
+  assert.equal(await f.borrower.assets.balance(f.principal), "9.7500000");
+  await assert.rejects(async () => loan.seize());
+  await assert.rejects(async () => loan.collect());
+  assert.equal(await loan.collected(), false);
+  assert.equal(await loan.collectable(), "10.2500000");
+  assert.equal(await loan.balance(), "10.2500000");
+  assert.equal(await f.lender.assets.balance(f.principal), "90.0000000");
+  await f.lender.assets.trust(f.principal, 1000);
+  await loan.collect();
+  assert.equal(await loan.status(), 3);
+  assert.equal(await loan.collected(), true);
+  assert.equal(await loan.collectable(), "0.0000000");
+  assert.equal(await loan.balance(), "0.0000000");
+  assert.equal(await f.lender.assets.balance(f.principal), "100.2500000");
+  await assert.rejects(async () => loan.collect());
+  await assert.rejects(async () => borrower.repay());
+  await assert.rejects(async () => loan.seize());
 });
 
 integration("secured loan overdue collateral is lender-only and cannot be seized twice", async (f) => {

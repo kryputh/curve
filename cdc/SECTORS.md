@@ -22,7 +22,7 @@ Sector assessments are deliberately **partial** or **gap**. A sector with useful
 | Vaults and savings (`vaults`) | partial | 13 | Notice/goal/reserve custody and one-to-one shares; no yield strategy or interoperable vault standard. |
 | Payments and disbursements (`payments`) | partial | 12 | Invoices, forwarding, splits, payroll and netting; fiat payout integration is external. |
 | Escrow and conditional settlement (`escrow`) | partial | 9 | Buyer release, inspection, disputes and milestones; Fixed-price two-asset atomic exchange is locally verified; arbitrary asset delivery and multi-party appeals remain gaps. |
-| Vesting and streaming (`vesting`) | partial | 8 | Linear grants, installments and salary streams; cliffs and managed portfolios are gaps. |
+| Vesting and streaming (`vesting`) | partial | 8 | Linear and cliff grants, installments and salary streams; managed portfolios remain a gap. |
 | Treasury and organizational funds (`treasury`) | partial | 9 | Administrator custody and selectable controls; governance execution and M-of-N are gaps. |
 | Tokens and credits (`tokens`) | partial | 9 | Internal credits and native assets; standards-compatible Soroban fungible tokens are a gap. |
 | Trading and liquidity (`trading`) | partial | 11 | Bonding, unit listings, auctions and native offers; Two-asset AMM and internal LP shares are locally verified; public-network and protocol integration verification remain pending. |
@@ -79,4 +79,4 @@ Selected contexts retain sector grouping: `CDC.usingAsset(asset).sectors.contrac
 
 For a private ledger on a different local port, set `CURVE_LOCAL_PORT=18000` alongside `CURVE_LOCAL=1`. The default is port 8000; local endpoints remain bound to loopback and use the Standalone network passphrase.
 
-The initial inventory contains 200 use cases across 20 sectors: 124 narrowly implemented, 6 partial, 60 gaps, 7 native and 3 external dependencies. These figures describe this inventory, not all possible blockchain use cases. Every sector still has open coverage or verification work.
+The initial inventory contains 200 use cases across 20 sectors: 125 narrowly implemented, 6 partial, 59 gaps, 7 native and 3 external dependencies. These figures describe this inventory, not all possible blockchain use cases. Every sector still has open coverage or verification work.

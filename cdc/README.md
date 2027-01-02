@@ -44,7 +44,9 @@ const loan = await securedloan("equipment", {
 })
 ```
 
-This creates a fixed collateral agreement. The lender calls `fund()`, the borrower joins the contract and calls `borrow()` then `repay()`. The contract enforces the agreed amounts and deadline. It does not value collateral or perform market-price liquidation. Sector discovery works on selected-asset and explicitly enabled Mainnet contexts too.
+This creates a fixed collateral agreement. The lender calls `fund()`, the borrower joins the contract and calls `borrow()` then `repay()`. Repayment enters contract custody and releases collateral; the lender calls `collect()` separately, so a restricted lender trustline cannot force borrower default. The contract enforces the agreed amounts and deadline. It does not value collateral or perform market-price liquidation. Sector discovery works on selected-asset and explicitly enabled Mainnet contexts too.
+
+For a cliff grant, call `CDC.cliffvesting("team", { beneficiary: recipientAddress, amount: "100", duration: "365 days", cliff: "90 days" })`. Owner `fund()` starts the schedule; the beneficiary joins and calls `claim()` after the cliff. The grant is irrevocable and reaches the exact amount at maturity.
 
 ## Command line
 

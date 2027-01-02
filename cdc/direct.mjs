@@ -414,6 +414,37 @@ export const direct = {
     ],
     "hash": "eb1a9908b27da67014a9ad48f770abca7f4ca05f716afc9d7e53ece3938f51cd"
   },
+  "cliffvesting": {
+    "section": "schedules",
+    "description": "One irrevocable fixed grant to a named beneficiary. Owner funding starts the linear schedule atomically and can occur only once. Cliff is a duration such as 90 days, no greater than the full duration. Nothing is claimable before the cliff; at the cliff the beneficiary can claim cumulative vesting since funding. Entitlement rounds down to raw asset units and reaches the exact grant at maturity. Status: 0 unfunded, 1 active, 2 fully claimed. There is no revocation or owner reclaim. Donations do not increase the grant and cannot be recovered. Issuers and holders with the SAC issuer sentinel balance of i64::MAX are conservatively rejected.",
+    "fields": [
+      "beneficiary",
+      "amount",
+      "duration",
+      "cliff"
+    ],
+    "asset": true,
+    "actors": {
+      "fund": "caller",
+      "claim": "caller"
+    },
+    "reads": [
+      "owner",
+      "asset",
+      "recipient",
+      "start",
+      "cliff",
+      "end",
+      "cliff_seconds",
+      "total",
+      "claimed",
+      "available",
+      "balance",
+      "remaining",
+      "status"
+    ],
+    "hash": "e066e9edde5c6899ee5c85d5886381992d93642ff322391d176732e609ea843e"
+  },
   "coldchain": {
     "section": "logistics",
     "description": "Set a maximum temperature in tenths of a Kelvin and bind a reporting address. Retain peak temperature and the first breach after finalization.",
@@ -2005,7 +2036,7 @@ export const direct = {
   },
   "securedloan": {
     "section": "lending",
-    "description": "A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment returns collateral; after the deadline the lender may seize it. Expired unused offers can be cancelled. Collateral terms are contractual, with no oracle or market-value liquidation.",
+    "description": "A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment into custody returns collateral; the lender collects repayment separately. After the deadline the lender may seize unpaid collateral. Expired unused offers can be cancelled. Asset issuers and parties at the classic maximum balance are excluded. Collateral terms are contractual, with no oracle or market-value liquidation.",
     "fields": [
       "beneficiary",
       "quote",
@@ -2029,9 +2060,11 @@ export const direct = {
       "expires",
       "due",
       "balance",
-      "collateral_balance"
+      "collateral_balance",
+      "collected",
+      "collectable"
     ],
-    "hash": "8a8d4f7c026764d3857350286bdc951ff8512c7bfa7c5ae79e7cc4b1237b4e84"
+    "hash": "34580452a5a82f837ac6322aa1e605194fabd5d3c6ced2350f3444dc04b55f42"
   },
   "shifts": {
     "section": "employment",

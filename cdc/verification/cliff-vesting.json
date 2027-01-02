@@ -1,0 +1,27 @@
+{
+  "version": "0.6.0",
+  "network": "Standalone Network ; February 2017",
+  "command": "CURVE_LOCAL_PORT=18000 CURVE_LOCAL=1 node --test cliff-vesting.test.mjs",
+  "tests": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "duration_ms": 68359.218841,
+  "scope": [
+    "funding starts schedule; cliff gates cumulative linear vesting",
+    "partial claim rounds down and final claim pays exact raw units",
+    "signer authorization, issuer sentinel rejection, donation isolation and double claim rejection"
+  ],
+  "limits": [
+    "Private-ledger lifecycle only; no public Testnet or Mainnet verification",
+    "Fixed irrevocable grant; no revocation or owner recovery; unsolicited donations remain unallocated",
+    "No independent audit"
+  ],
+  "sha256": {
+    "products/cliffvesting.rs": "8177694f3846f0ef54e760bfff88992a06410bfe36e9216b14c6bc64936b20b8",
+    "products/cliffvesting.wasm": "e066e9edde5c6899ee5c85d5886381992d93642ff322391d176732e609ea843e",
+    "cliff-vesting.test.mjs": "a73a7ad74ef8c8d443efa919f4dc1ec164686f55ba048784c6331abd8c35bb35",
+    "modules.mjs": "23a57daf6a59321482ad6d1e4b0c0af9dd6d794f836cbc312b8d794a27afdb8a",
+    "runtime.mjs": "376e859accc0647f4f59067322ebc000970b8b8e77f877c7b3adb9ae59d2317f"
+  }
+}

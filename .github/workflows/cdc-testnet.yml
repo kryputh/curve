@@ -1,12 +1,17 @@
 name: CDC public Testnet
 on:
   workflow_dispatch:
+    inputs:
+      finance:
+        description: Exercise loan, AMM and atomic settlement on public Testnet
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   testnet:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: cdc
@@ -24,8 +29,13 @@ jobs:
           npm pack --ignore-scripts --pack-destination "$package_dir"
           npm install --prefix "$package_dir" --offline --ignore-scripts --no-audit --no-fund "$package_dir"/*.tgz
           CDC_TESTNET_ENTRY="$package_dir/node_modules/@curve/cdc/index.mjs" node scripts/verify-testnet.mjs
+          if [ "${{ inputs.finance }}" = "true" ]; then
+            CDC_TESTNET_ENTRY="$package_dir/node_modules/@curve/cdc/index.mjs" node scripts/verify-testnet-finance.mjs
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: cdc-testnet-verification
-          path: cdc/testnet-verification.json
+          path: |
+            cdc/testnet-verification.json
+            cdc/testnet-finance-verification.json
           if-no-files-found: error

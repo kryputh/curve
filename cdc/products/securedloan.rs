@@ -54,6 +54,18 @@ impl Securedloan {
             repayment <= i128::from(i64::MAX),
             "Repayment exceeds asset limit"
         );
+        for token_asset in [&asset, &quote] {
+            let client = token::Client::new(&env, token_asset);
+            assert!(client.decimals() == 7, "Seven decimals required");
+            // SAC issuer balances use i64::MAX as an unlimited sentinel and do
+            // not debit/credit like ordinary balances. Conservatively exclude
+            // an ordinary account holding the exact classic maximum as well.
+            assert!(
+                client.balance(&owner) != i128::from(i64::MAX)
+                    && client.balance(&beneficiary) != i128::from(i64::MAX),
+                "Issuer or maximum-balance party"
+            );
+        }
         let expires = env
             .ledger()
             .timestamp()
@@ -143,6 +155,19 @@ impl Securedloan {
         token::Client::new(&env, &Self::collateral_asset(env.clone()))
             .balance(&env.current_contract_address())
     }
+    pub fn collected(env: Env) -> bool {
+        env.storage()
+            .instance()
+            .get(&symbol_short!("collected"))
+            .unwrap_or(false)
+    }
+    pub fn collectable(env: Env) -> i128 {
+        if Self::status(env.clone()) == REPAID && !Self::collected(env.clone()) {
+            Self::repayment(env)
+        } else {
+            0
+        }
+    }
 
     pub fn fund(env: Env) {
         let lender = Self::owner(env.clone());
@@ -220,7 +245,7 @@ impl Securedloan {
             &env,
             &Self::asset(env.clone()),
             &borrower,
-            &Self::owner(env.clone()),
+            &env.current_contract_address(),
             Self::repayment(env.clone()),
         );
         transfer(
@@ -256,6 +281,25 @@ impl Securedloan {
                 Self::principal(env.clone()),
             );
         }
+    }
+
+    // Repayment is independent of the lender's ability to receive tokens, so a
+    // lender cannot force default by restricting its principal trustline.
+    pub fn collect(env: Env) {
+        let lender = Self::owner(env.clone());
+        lender.require_auth();
+        let amount = Self::collectable(env.clone());
+        assert!(amount > 0, "No repayment to collect");
+        env.storage()
+            .instance()
+            .set(&symbol_short!("collected"), &true);
+        transfer(
+            &env,
+            &Self::asset(env.clone()),
+            &env.current_contract_address(),
+            &lender,
+            amount,
+        );
     }
 
     pub fn seize(env: Env) {

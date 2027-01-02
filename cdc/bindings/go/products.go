@@ -95,6 +95,10 @@ func (c Client) Clawback(ctx context.Context, name string, beneficiary string, d
 	return c.Create(ctx, "clawback", name, map[string]any{"beneficiary": beneficiary, "duration": duration})
 }
 
+func (c Client) Cliffvesting(ctx context.Context, name string, beneficiary string, amount string, duration string, cliff string) (Instance, error) {
+	return c.Create(ctx, "cliffvesting", name, map[string]any{"beneficiary": beneficiary, "amount": amount, "duration": duration, "cliff": cliff})
+}
+
 func (c Client) Coldchain(ctx context.Context, name string, beneficiary string, capacity uint32) (Instance, error) {
 	return c.Create(ctx, "coldchain", name, map[string]any{"beneficiary": beneficiary, "capacity": capacity})
 }

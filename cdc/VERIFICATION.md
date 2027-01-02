@@ -1,6 +1,6 @@
 # Verification scope
 
-CDC contains 161 Rust contract implementations, including 149 products in the products directory and 12 earlier implementations. Four of the earlier designs also support 4,096 selectable binaries. These figures exclude presets and language bindings.
+CDC contains 162 Rust contract implementations, including 150 products in the products directory and 12 earlier implementations. Four of the earlier designs also support 4,096 selectable binaries. These figures exclude presets and language bindings.
 
 The recovered expansion adds 39 implementations. Six market contracts have local ledger behavior tests. Twenty event and business record contracts and thirteen settlement contracts have deployment, reconnection and cross-account client tests. Additional behavior tests cover sponsorship order replay and beneficiary authorization, seller cancellation of earnest deposits, inspection-period refunds, bounty award authorization and replay, group-buy completion, timebank receipt transfer and redemption, reimbursement authorization and replay, balanced bookkeeping reversals, recording consent, wristband scans, seat swaps, group capacity and sequential milestone payments. Deployment tests do not establish complete lifecycle correctness for those contracts. Full authorization, deadline and conservation coverage remains unfinished for the recovered expansion.
 
@@ -11,3 +11,5 @@ Run `CURVE_LOCAL=1 node --test markets.test.mjs recovered.test.mjs events.test.m
 ## Sector finance verification
 
 [verification/sector-finance.json](verification/sector-finance.json) records six passing private-ledger lifecycle tests with no skips for `securedloan`, `liquiditypool` and `atomictrade`. It includes source and WASM hashes and explicit limits. The checks cover distinct signers, two issued assets, conservation, authorization, rollback, repayment/default, liquidity rounding/slippage and expiry refunds. These three designs have not been verified on public Testnet or Mainnet and have not received an independent audit.
+
+[verification/cliff-vesting.json](verification/cliff-vesting.json) records the passing cliff-grant lifecycle check against source and WASM hashes. The loan now uses custody repayment followed by lender `collect()`; its regression covers a lender deliberately restricting its principal trustline. The initial finance report identifies its older source commit explicitly, rather than asserting those older hashes match the custody fix.

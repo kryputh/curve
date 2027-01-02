@@ -321,6 +321,26 @@ export interface ClawbackContract extends ContractInfo {
 }
 export function clawback(name: string, options: { beneficiary: string; duration: string }): Promise<ClawbackContract>;
 
+/** One irrevocable fixed grant to a named beneficiary. Owner funding starts the linear schedule atomically and can occur only once. Cliff is a duration such as 90 days, no greater than the full duration. Nothing is claimable before the cliff; at the cliff the beneficiary can claim cumulative vesting since funding. Entitlement rounds down to raw asset units and reaches the exact grant at maturity. Status: 0 unfunded, 1 active, 2 fully claimed. There is no revocation or owner reclaim. Donations do not increase the grant and cannot be recovered. Issuers and holders with the SAC issuer sentinel balance of i64::MAX are conservatively rejected. */
+export interface CliffvestingContract extends ContractInfo {
+  end(): Promise<Date>;
+  fund(): Promise<void>;
+  asset(): Promise<string>;
+  claim(): Promise<string>;
+  cliff(): Promise<Date>;
+  owner(): Promise<string>;
+  start(): Promise<Date>;
+  total(): Promise<string>;
+  status(): Promise<number>;
+  balance(): Promise<string>;
+  claimed(): Promise<string>;
+  available(): Promise<string>;
+  recipient(): Promise<string>;
+  remaining(): Promise<string>;
+  cliff_seconds(): Promise<number>;
+}
+export function cliffvesting(name: string, options: { beneficiary: string; amount: Amount; duration: string; cliff: string }): Promise<CliffvestingContract>;
+
 /** Set a maximum temperature in tenths of a Kelvin and bind a reporting address. Retain peak temperature and the first breach after finalization. */
 export interface ColdchainContract extends ContractInfo {
   peak(): Promise<number>;
@@ -1341,7 +1361,7 @@ export interface SeatingContract extends ContractInfo {
 }
 export function seating(name: string, options: { capacity: number }): Promise<SeatingContract>;
 
-/** A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment returns collateral; after the deadline the lender may seize it. Expired unused offers can be cancelled. Collateral terms are contractual, with no oracle or market-value liquidation. */
+/** A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment into custody returns collateral; the lender collects repayment separately. After the deadline the lender may seize unpaid collateral. Expired unused offers can be cancelled. Asset issuers and parties at the classic maximum balance are excluded. Collateral terms are contractual, with no oracle or market-value liquidation. */
 export interface SecuredloanContract extends ContractInfo {
   due(): Promise<Date>;
   fund(): Promise<void>;
@@ -1353,11 +1373,14 @@ export interface SecuredloanContract extends ContractInfo {
   cancel(): Promise<void>;
   status(): Promise<number>;
   balance(): Promise<string>;
+  collect(): Promise<void>;
   expires(): Promise<Date>;
   borrower(): Promise<string>;
+  collected(): Promise<boolean>;
   principal(): Promise<string>;
   repayment(): Promise<string>;
   collateral(): Promise<string>;
+  collectable(): Promise<string>;
   interest_bps(): Promise<number>;
   collateral_asset(): Promise<string>;
   collateral_balance(): Promise<string>;
@@ -1745,6 +1768,9 @@ export const markets: {
 export const rentals: {
   mileage: typeof mileage;
 };
+export const schedules: {
+  cliffvesting: typeof cliffvesting;
+};
 export const security: {
   circuit: typeof circuit;
   consent: typeof consent;
@@ -1800,6 +1826,7 @@ export type Instance =
   | CircuitContract
   | ClassroomContract
   | ClawbackContract
+  | CliffvestingContract
   | ColdchainContract
   | CollectionContract
   | ConsentContract
@@ -2013,6 +2040,7 @@ export interface AppBuilder {
   circuit(options: { beneficiary: string; duration: string }): Definition<CircuitContract>;
   classroom(options: { capacity: number }): Definition<ClassroomContract>;
   clawback(options: { beneficiary: string; duration: string }): Definition<ClawbackContract>;
+  cliffvesting(options: { beneficiary: string; amount: Amount; duration: string; cliff: string }): Definition<CliffvestingContract>;
   coldchain(options: { beneficiary: string; capacity: number }): Definition<ColdchainContract>;
   collection(options: { capacity: number }): Definition<CollectionContract>;
   consent(options: { duration: string }): Definition<ConsentContract>;
@@ -2275,6 +2303,7 @@ export const CDC: {
   circuit: typeof circuit;
   classroom: typeof classroom;
   clawback: typeof clawback;
+  cliffvesting: typeof cliffvesting;
   coldchain: typeof coldchain;
   collection: typeof collection;
   consent: typeof consent;
@@ -2408,6 +2437,7 @@ export const CDC: {
   manufacturing: typeof manufacturing;
   markets: typeof markets;
   rentals: typeof rentals;
+  schedules: typeof schedules;
   security: typeof security;
   settlement: typeof settlement;
   social: typeof social;
@@ -2510,6 +2540,7 @@ export type Blueprint = {
   | { kind: "circuit"; options: { beneficiary: string; duration: string } }
   | { kind: "classroom"; options: { capacity: number } }
   | { kind: "clawback"; options: { beneficiary: string; duration: string } }
+  | { kind: "cliffvesting"; options: { beneficiary: string; amount: Amount; duration: string; cliff: string } }
   | { kind: "coldchain"; options: { beneficiary: string; capacity: number } }
   | { kind: "collection"; options: { capacity: number } }
   | { kind: "consent"; options: { duration: string } }

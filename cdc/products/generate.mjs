@@ -14,7 +14,7 @@ function emit(file, content) {
 }
 const records={}, sections={}, hashes=new Set();
 const types={String:"string",Address:"string",u32:"number",bool:"boolean",i128:"string",u64:"Date",void:"void"};
-const options={owner:"Address",asset:"Address",beneficiary:"Address",seller:"Address",amount:"i128",goal:"i128",duration:"u64",capacity:"u32",quote:"Address",fee:"u32",interest:"u32"};
+const options={owner:"Address",asset:"Address",beneficiary:"Address",seller:"Address",amount:"i128",goal:"i128",duration:"u64",cliff:"u64",capacity:"u32",quote:"Address",fee:"u32",interest:"u32"};
 const quote=JSON.stringify;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const ts=[],py=[],java=[],rust=[],go=[],builders=[],docs=[],blueprints=[];
@@ -77,7 +77,7 @@ for (const ext of [".wasm",".rs"]) {
   const actual=files.filter(f=>f.endsWith(ext)&&!f.endsWith("_common.rs")).map(f=>f.slice(0,-ext.length)).sort();
   assert.deepEqual(actual,expected,"Unregistered or missing products "+ext);
 }
-const reserved = new Set([...baseKinds, "assets","exchange","payments","library","wallets","finance","dapps","app","define","create","contract","inspect","call","join","list","launch","account","promote","mainnet","catalog","vault","wallet","passes","poll","workflow","treasury","ballot","passbook","requests","escrow","vesting","crowdfund","split","html","test","mainnetRuntime"]);
+const reserved = new Set([...baseKinds, "assets","exchange","payments","library","wallets","finance","dapps","app","define","create","contract","inspect","call","join","list","launch","account","promote","mainnet","catalog","sectors","vault","wallet","passes","poll","workflow","treasury","ballot","passbook","requests","escrow","vesting","crowdfund","split","html","test","mainnetRuntime"]);
 for(const name of names) assert(!reserved.has(name) && !Object.hasOwn(sections,name), "Conflicting constructor "+name);
 
 const groups=Object.keys(sections).sort();

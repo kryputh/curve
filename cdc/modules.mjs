@@ -68,6 +68,7 @@ export function modulePlan(kind, o = {}) {
       case "capacity":
         rules[key] = integer(v);
         break;
+      case "cliff":
       case "duration":
         rules[key] = seconds(v);
         break;

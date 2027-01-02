@@ -1,8 +1,8 @@
 {
   "securedloan": {
     "section": "lending",
-    "description": "A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment returns collateral; after the deadline the lender may seize it. Expired unused offers can be cancelled. Collateral terms are contractual, with no oracle or market-value liquidation.",
-    "reads": ["owner", "asset", "borrower", "collateral_asset", "principal", "collateral", "repayment", "interest_bps", "status", "expires", "due", "balance", "collateral_balance"],
+    "description": "A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment into custody returns collateral; the lender collects repayment separately. After the deadline the lender may seize unpaid collateral. Expired unused offers can be cancelled. Asset issuers and parties at the classic maximum balance are excluded. Collateral terms are contractual, with no oracle or market-value liquidation.",
+    "reads": ["owner", "asset", "borrower", "collateral_asset", "principal", "collateral", "repayment", "interest_bps", "status", "expires", "due", "balance", "collateral_balance", "collected", "collectable"],
     "actors": {}
   }
 }

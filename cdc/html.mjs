@@ -82,6 +82,7 @@ export function parseHTML(html) {
         case "beneficiary":
         case "goal":
         case "question":
+        case "cliff":
         case "duration":
         case "lock":
         case "limit":

@@ -170,6 +170,9 @@ class Client:
     def clawback(self, name: str, beneficiary: str, duration: str) -> Instance:
         return self._create("clawback", name, beneficiary=beneficiary, duration=duration)
 
+    def cliffvesting(self, name: str, beneficiary: str, amount: str, duration: str, cliff: str) -> Instance:
+        return self._create("cliffvesting", name, beneficiary=beneficiary, amount=amount, duration=duration, cliff=cliff)
+
     def coldchain(self, name: str, beneficiary: str, capacity: int) -> Instance:
         return self._create("coldchain", name, beneficiary=beneficiary, capacity=capacity)
 

@@ -144,7 +144,7 @@ Import any function from `@curve/cdc`. Each row links to the Rust implementation
 
 | Function | Behavior | Methods |
 |---|---|---|
-| [`securedloan(name, { beneficiary, quote, amount, goal, interest, duration })`](products/securedloan.rs) | A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment returns collateral; after the deadline the lender may seize it. Expired unused offers can be cancelled. Collateral terms are contractual, with no oracle or market-value liquidation. | `due()`, `fund()`, `asset()`, `owner()`, `repay()`, `seize()`, `borrow()`, `cancel()`, `status()`, `balance()`, `expires()`, `borrower()`, `principal()`, `repayment()`, `collateral()`, `interest_bps()`, `collateral_asset()`, `collateral_balance()` |
+| [`securedloan(name, { beneficiary, quote, amount, goal, interest, duration })`](products/securedloan.rs) | A lender funds a fixed-term loan to a named borrower against an exact amount of a different Stellar asset (quote). Amount is principal, goal is collateral, interest is fixed interest in basis points (0–10000, rounded down to one stroop), and duration is both the offer window and the term from borrowing. Repayment into custody returns collateral; the lender collects repayment separately. After the deadline the lender may seize unpaid collateral. Expired unused offers can be cancelled. Asset issuers and parties at the classic maximum balance are excluded. Collateral terms are contractual, with no oracle or market-value liquidation. | `due()`, `fund()`, `asset()`, `owner()`, `repay()`, `seize()`, `borrow()`, `cancel()`, `status()`, `balance()`, `collect()`, `expires()`, `borrower()`, `collected()`, `principal()`, `repayment()`, `collateral()`, `collectable()`, `interest_bps()`, `collateral_asset()`, `collateral_balance()` |
 
 ## Liquidity
 
@@ -189,6 +189,12 @@ Import any function from `@curve/cdc`. Each row links to the Rust implementation
 | Function | Behavior | Methods |
 |---|---|---|
 | [`mileage(name, { beneficiary, capacity })`](products/mileage.rs) | A renter accepts an opening odometer reading and reports a closing reading. The owner confirms the exact report to finalize distance and excess mileage. | `offer(meter)`, `accept(meter)`, `excess()`, `report(meter)`, `closing()`, `confirm(meter)`, `opening()`, `distance()`, `finalized()` |
+
+## Schedules
+
+| Function | Behavior | Methods |
+|---|---|---|
+| [`cliffvesting(name, { beneficiary, amount, duration, cliff })`](products/cliffvesting.rs) | One irrevocable fixed grant to a named beneficiary. Owner funding starts the linear schedule atomically and can occur only once. Cliff is a duration such as 90 days, no greater than the full duration. Nothing is claimable before the cliff; at the cliff the beneficiary can claim cumulative vesting since funding. Entitlement rounds down to raw asset units and reaches the exact grant at maturity. Status: 0 unfunded, 1 active, 2 fully claimed. There is no revocation or owner reclaim. Donations do not increase the grant and cannot be recovered. Issuers and holders with the SAC issuer sentinel balance of i64::MAX are conservatively rejected. | `end()`, `fund()`, `asset()`, `claim()`, `cliff()`, `owner()`, `start()`, `total()`, `status()`, `balance()`, `claimed()`, `available()`, `recipient()`, `remaining()`, `cliff_seconds()` |
 
 ## Security
 

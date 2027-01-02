@@ -125,6 +125,7 @@ impl Cdc {
             | "circuit"
             | "classroom"
             | "clawback"
+            | "cliffvesting"
             | "coldchain"
             | "collection"
             | "consent"
@@ -345,6 +346,9 @@ impl Cdc {
     }
     pub fn clawback(&self, name: &str, beneficiary: &str, duration: &str) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("clawback", name, json!({"beneficiary": beneficiary, "duration": duration}))? })
+    }
+    pub fn cliffvesting(&self, name: &str, beneficiary: &str, amount: &str, duration: &str, cliff: &str) -> Result<Contract> {
+        Ok(Contract { client: self.clone(), info: self.create("cliffvesting", name, json!({"beneficiary": beneficiary, "amount": amount, "duration": duration, "cliff": cliff}))? })
     }
     pub fn coldchain(&self, name: &str, beneficiary: &str, capacity: u32) -> Result<Contract> {
         Ok(Contract { client: self.clone(), info: self.create("coldchain", name, json!({"beneficiary": beneficiary, "capacity": capacity}))? })

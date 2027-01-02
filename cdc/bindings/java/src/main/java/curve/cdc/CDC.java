@@ -125,6 +125,7 @@ public final class CDC {
                 "circuit",
                 "classroom",
                 "clawback",
+                "cliffvesting",
                 "coldchain",
                 "collection",
                 "consent",
@@ -321,6 +322,9 @@ public final class CDC {
     }
     public Contract clawback(String name, String beneficiary, String duration) {
         return new Contract(create("clawback", name, Map.of("beneficiary", beneficiary, "duration", duration)));
+    }
+    public Contract cliffvesting(String name, String beneficiary, String amount, String duration, String cliff) {
+        return new Contract(create("cliffvesting", name, Map.of("beneficiary", beneficiary, "amount", amount, "duration", duration, "cliff", cliff)));
     }
     public Contract coldchain(String name, String beneficiary, int capacity) {
         return new Contract(create("coldchain", name, Map.of("beneficiary", beneficiary, "capacity", capacity)));

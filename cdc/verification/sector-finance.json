@@ -32,5 +32,7 @@
     "loan-lifecycle.test.mjs": "8d45c88c578904d896b1e240adc6609fbce4c6bba30641e0dd6adb761cc58436",
     "pool-lifecycle.test.mjs": "83121007013865119a70b212f309fbdf55b2184e7bb997e3d8378574da619275",
     "trade-lifecycle.test.mjs": "8fdf92bc28457e41c69abcd1d11b4e8ccaa4ffa8caeece43403587f86fe01e10"
-  }
+  },
+  "sourceCommit": "6db6b4d36649d757441eb08b1d38110971e06fe0",
+  "note": "Initial finance verification. The later loan custody-collection and issuer guards change the loan/runtime hashes; see subsequent CI and loan regression evidence."
 }

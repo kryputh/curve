@@ -80,6 +80,7 @@ export const {
   circuit,
   classroom,
   clawback,
+  cliffvesting,
   coldchain,
   collection,
   consent,
@@ -214,6 +215,7 @@ export const logistics = Object.freeze({ checkpoint, coldchain, manifest, procur
 export const manufacturing = Object.freeze({ calibration, inspection, maintenance, production, warranty });
 export const markets = Object.freeze({ bonding, buyback, limitbook, preorder });
 export const rentals = Object.freeze({ mileage });
+export const schedules = Object.freeze({ cliffvesting });
 export const security = Object.freeze({ circuit, consent, handover, quota, redemption });
 export const settlement = Object.freeze({ atomictrade });
 export const social = Object.freeze({ authorship, circle, debate, endorsements, follows, forum, guestbook, moderation, newsroom, ratings });
@@ -347,6 +349,7 @@ export const CDC = {
   circuit,
   classroom,
   clawback,
+  cliffvesting,
   coldchain,
   collection,
   consent,
@@ -480,6 +483,7 @@ export const CDC = {
   manufacturing,
   markets,
   rentals,
+  schedules,
   security,
   settlement,
   social,

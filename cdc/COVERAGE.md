@@ -15,6 +15,10 @@ This inventory covers the registered direct contracts. Core wallets, vaults, tre
 | governance | `council`, `delegation`, `motion`, `petition`, `quorum`, `referendum`, `veto` |
 | infrastructure | `feed`, `heartbeat`, `journal`, `lease`, `routing` |
 | inventory | `bundle`, `equipment`, `reservation`, `stockroom` |
+| lending | `securedloan` |
+| liquidity | `liquiditypool` |
+| schedules | `cliffvesting` |
+| settlement | `atomictrade` |
 | logistics | `checkpoint`, `coldchain`, `manifest`, `procurement`, `railpass`, `recall`, `receipt`, `shipment` |
 | manufacturing | `calibration`, `inspection`, `maintenance`, `production`, `warranty` |
 | markets | `bonding`, `buyback`, `limitbook`, `preorder` |

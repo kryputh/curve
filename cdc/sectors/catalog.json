@@ -1005,14 +1005,21 @@
             {
               "id": "vesting.cliff",
               "name": "Cliff followed by linear release",
-              "behavior": "Delay all entitlement until a cliff then accrue under a defined linear schedule.",
+              "behavior": "Accrue a funded grant linearly from funding, permit no claim before a defined cliff, and pay cumulative entitlement from the cliff through maturity.",
               "priority": "P1",
-              "coverage": "gap",
-              "implementations": [],
+              "coverage": "implemented",
+              "implementations": [
+                "cliffvesting"
+              ],
               "verification": {
-                "level": "none",
-                "evidence": []
-              }
+                "level": "local_lifecycle_verified",
+                "evidence": [
+                  "products/cliffvesting.rs",
+                  "cliff-vesting.test.mjs",
+                  "verification/cliff-vesting.json"
+                ]
+              },
+              "limitations": "Fixed irrevocable grant; no revocation or owner reclaim. Donations remain unallocated."
             },
             {
               "id": "vesting.custom-schedule",

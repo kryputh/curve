@@ -17,6 +17,7 @@ test("each direct constructor maps to a separate WASM with matching HTML and arg
     goal: "10",
     beneficiary,
     duration: "2 days",
+    cliff: "1 day",
     amount: "0.01",
     capacity: "2",
   };

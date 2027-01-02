@@ -246,10 +246,10 @@ export function runtime(mode, chain = connect(mode), assetId) {
       if(p.quote && assetFor(p).equals(parseAsset(p.quote)))throw Error("Choose two different assets.");
       const previous = load(name);
       const signer = key();
-      if (p.kind === "atomictrade") {
-        for (const asset of [assetFor(p), parseAsset(p.quote)]) {
+      if (["atomictrade", "securedloan", "cliffvesting"].includes(p.kind)) {
+        for (const asset of [assetFor(p), ...(p.quote ? [parseAsset(p.quote)] : [])]) {
           if (!asset.isNative() && [signer.publicKey(), p.beneficiary].includes(asset.getIssuer()))
-            throw Error("Trade parties must be distinct from either asset issuer.");
+            throw Error("Contract parties must be distinct from either asset issuer.");
         }
       }
       if (live) await chain.verify();

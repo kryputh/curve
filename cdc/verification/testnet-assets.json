@@ -1,0 +1,15 @@
+{
+  "asset": "CURVE:GDPPAYGLLGLQ53T2BSVF3R5QKZDW2HJ7CXF6CWBNP3F32X436M6LR5SA",
+  "assetWallet": "CA4EE6XHNIK224EHHJLNCAISIWEMI4Q4FJPZW5LWWWXVOJYDJ3ZM6RB3",
+  "assetWalletBalance": "2.0000000",
+  "assetOwnerBalance": "8.0000000",
+  "network": "Stellar Testnet",
+  "contract": "CBBTSY5BRVYDUDRLSP74WTQBW56OCG2KODRKEMAXV3LPDPN7SPBRSJ2Q",
+  "owner": "GDPPAYGLLGLQ53T2BSVF3R5QKZDW2HJ7CXF6CWBNP3F32X436M6LR5SA",
+  "capacity": 3,
+  "remaining": 2,
+  "verifiedAt": "2027-01-02T04:58:54.773Z",
+  "sourceCommit": "9098b08b3bb89f088460c516248ad2791cf7cabf",
+  "workflow": "https://github.com/kryputh/curve/actions/runs/53251096330",
+  "packageVersion": "0.5.0"
+}

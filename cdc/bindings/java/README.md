@@ -39,3 +39,15 @@ With local Stellar Quickstart running, test from this directory with a fresh hom
 CURVE_LOCAL=1 NO_PROXY=127.0.0.1 CURVE_HOME="$(mktemp -d)" \
   CURVE_CDC_BIN="$(realpath ../../cli.mjs)" mvn test
 ```
+
+## Direct product methods
+
+Product constructors now return generated contract classes, with methods and types read from the compiled Soroban interface. Signer arguments are supplied automatically. Amounts use decimal strings, timestamps use `Instant`, and unsigned 32-bit values use Java `long`.
+
+```java
+var usage = cdc.quota("api", 100, "1 day");
+usage.charge(customerAddress, 1);
+long left = usage.left(customerAddress);
+```
+
+`open` and `join` return the corresponding generated subclass. Each object retains the enclosing CDC client's network and signing profile. Existing `Contract.invoke` and `cdc.call` usages remain available. Java keywords and inherited object method names receive a trailing underscore in the generated API while retaining the original contract method on the wire.

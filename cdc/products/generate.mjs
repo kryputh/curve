@@ -17,6 +17,10 @@ const types={String:"string",Address:"string",u32:"number",bool:"boolean",i128:"
 const options={owner:"Address",asset:"Address",beneficiary:"Address",seller:"Address",amount:"i128",goal:"i128",duration:"u64",cliff:"u64",capacity:"u32",quote:"Address",fee:"u32",interest:"u32"};
 const quote=JSON.stringify;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
+const javaInstances=[];
+const javaTypes={String:"String",Address:"String",u32:"long",bool:"boolean",i128:"String",u64:"Instant",void:"void"};
+const javaReserved=new Set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null record sealed permits yield var wait notify notifyAll getClass hashCode toString equals clone finalize invoke".split(" "));
+const javaName=n=>javaReserved.has(n)?n+"_":n;
 const pyInstances=[];
 const pyTypes={String:"str",Address:"str",u32:"int",bool:"bool",i128:"str",u64:"datetime",void:"None"};
 const pyKeywords=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
@@ -41,7 +45,7 @@ for (const [kind, spec] of entries.sort(([a],[b])=>a<b?-1:a>b?1:0)) {
   const fields=ctor.inputs.map(i=>i.name).filter(n=>!["owner","asset"].includes(n));
   records[kind]={section,description,fields,asset:ctor.inputs.some(i=>i.name==="asset"),actors,reads,hash};
   (sections[section]??=[]).push(kind);
-  const iface=cap(kind)+"Contract", methodsTS=[], methodsPy=[], help=[];
+  const iface=cap(kind)+"Contract", methodsTS=[], methodsPy=[], methodsJava=[], help=[];
   for (const {name,inputs,outputs} of methods) {
     if(name.startsWith("__")) continue;
     assert(!unsafe.has(name),kind+"."+name);
@@ -56,6 +60,11 @@ for (const [kind, spec] of entries.sort(([a],[b])=>a<b?-1:a>b?1:0)) {
       return (["from","new","default","class","function","public","private","in","ref","return","delete"].includes(f.name)?"_"+f.name:f.name)+": "+(f.type==="i128"?"Amount":types[f.type]);
     });
     methodsTS.push("  "+name+"("+params.join(", ")+"): Promise<"+result+">;");
+    const javaArgs=visible.map(f=>javaTypes[f.type]+" "+javaName(f.name));
+    const javaCall="invoke("+quote(name)+visible.map(f=>", "+(f.type==="u32"?"Long.toString("+javaName(f.name)+")":f.type==="bool"?"Boolean.toString("+javaName(f.name)+")":javaName(f.name))).join("")+")";
+    const out=outputs[0]??"void";
+    const javaResult=out==="void"?javaCall:out==="u64"?"Instant.parse("+javaCall+".getAsString())":javaCall+({u32:".getAsLong()",bool:".getAsBoolean()"}[out]??".getAsString()");
+    methodsJava.push("        public "+javaTypes[out]+" "+javaName(name)+"("+javaArgs.join(", ")+") { "+(out==="void"?"":"return ")+javaResult+"; }");
     const pyArgs=visible.map(f=>pyName(f.name)+": "+(f.type==="i128"?"str | int":pyTypes[f.type]));
     const action="self._action("+quote(name)+visible.map(f=>", "+pyName(f.name)).join("")+")";
     const pyResult=outputs[0]==="u64"?"datetime.fromisoformat("+action+".replace(\"Z\", \"+00:00\"))":action;
@@ -71,7 +80,8 @@ for (const [kind, spec] of entries.sort(([a],[b])=>a<b?-1:a>b?1:0)) {
   const pair=fields.map(f=>quote(f)+", "+f).join(", ");
   pyInstances.push("class "+iface+"(Instance):\n"+methodsPy.join("\n\n"));
   py.push("    def "+kind+"(self, "+args.map(f=>f+(options[f]==="u32"?": int":": str")).join(", ")+") -> "+iface+":\n        return cast("+iface+", self._create("+q+", name"+fields.map(f=>", "+f+"="+f).join("")+"))");
-  java.push("    public Contract "+kind+"("+args.map(f=>(options[f]==="u32"?"int ":"String ")+f).join(", ")+") {\n        return new Contract(create("+q+", name, Map.of("+pair+")));\n    }");
+  javaInstances.push("    public final class "+iface+" extends Contract {\n        private "+iface+"(Info info) { super(info); }\n"+methodsJava.join("\n")+"\n    }");
+  java.push("    public "+iface+" "+kind+"("+args.map(f=>(options[f]==="u32"?"long ":"String ")+f).join(", ")+") {\n        return new "+iface+"(create("+q+", name, Map.of("+pair+")));\n    }");
   const map=fields.map(f=>quote(f)+": "+f).join(", ");
   rust.push("    pub fn "+kind+"(&self, "+args.map(f=>f+(options[f]==="u32"?": u32":": &str")).join(", ")+") -> Result<Contract> {\n        Ok(Contract { client: self.clone(), info: self.create("+q+", name, json!({"+map+"}))? })\n    }");
   go.push("func (c Client) "+cap(kind)+"(ctx context.Context, "+args.map(f=>f+(options[f]==="u32"?" uint32":" string")).join(", ")+") (Instance, error) {\n\treturn c.Create(ctx, "+q+", name, map[string]any{"+map+"})\n}");
@@ -114,7 +124,8 @@ for (const group of ["wallets","finance","dapps"]) {
 }
 const j="bindings/java/src/main/java/curve/cdc/CDC.java",r="bindings/rust/src/lib.rs";
 insert(j,"constructors",java.join("\n"));
-insert(j,"open","            case "+names.map(k=>quote(k)).join(",\n                ")+" -> new Contract(info);");
+insert(j,"open",names.map(k=>"            case "+quote(k)+" -> new "+cap(k)+"Contract(info);").join("\n"));
+insert(j,"instances",javaInstances.join("\n\n"));
 insert(r,"constructors",rust.join("\n"));
 insert(r,"open","            "+names.map(k=>quote(k)).join("\n            | ")+" => Module::Contract(Contract { client, info }),");
 insert("bindings/python/curve_cdc.py","constructors",py.join("\n\n"));

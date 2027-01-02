@@ -11,8 +11,11 @@ class CDCTest {
     void localWorkflow() {
         assertFalse(System.getenv().getOrDefault("CURVE_HOME", "").isBlank());
         CDC cdc = new CDC();
-        cdc.quota("usage", 2, "1 hour");
-        assertEquals(2, cdc.call("usage", "left", cdc.account()).getAsInt());
+        var usage = cdc.quota("usage", 2, "1 hour");
+        assertEquals(2, usage.left(cdc.account()));
+        usage.charge(cdc.account(), 1);
+        assertEquals(1, usage.left(cdc.account()));
+        assertInstanceOf(CDC.QuotaContract.class, cdc.open("usage"));
         var token = cdc.request(java.util.Map.of("op", "assets", "action", "id", "params", List.of("BIND"))).getAsString();
         cdc.usingAsset(token).wallet("issued");
         assertEquals("0.0000000", cdc.call("issued", "balance").getAsString());

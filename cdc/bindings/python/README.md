@@ -31,4 +31,4 @@ loan = cdc.join("equipment", loan_contract_id)
 loan.repay()  # borrower profile
 ```
 
-`join`, `list`, generic `create` and `promote` preserve the corresponding contract type. Objects retain their creating client's network and timeout settings. Promotion returns a Mainnet-bound object after explicit Mainnet setup. Each user's signing profile remains separate.
+`join`, `list`, generic `create` and `promote` preserve the corresponding contract type. Objects retain their creating client's network, timeout and signing profile, even if CURVE_HOME later changes. Set Client(home="/path/to/profile") to select a profile explicitly. Legacy cdc.call calls still use the client's explicit home or the current environment. Promotion returns a Mainnet-bound object after explicit Mainnet setup. Each user's signing profile remains separate.

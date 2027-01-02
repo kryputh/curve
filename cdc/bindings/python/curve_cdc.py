@@ -38,8 +38,13 @@ class Client:
     """Use mainnet=True for explicitly configured Mainnet operations. Timeouts never trigger retries."""
 
     asset: str | None = None
+    home: str | None = None
     mainnet: bool = False
     timeout: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.home is not None:
+            object.__setattr__(self, "home", os.path.abspath(os.path.expanduser(self.home)))
 
     def _request(self, op: str, **data: Any) -> Any:
         if op == "create" and self.asset is not None:
@@ -56,6 +61,7 @@ class Client:
                 capture_output=True,
                 timeout=self.timeout,
                 check=False,
+                **({"env": {**os.environ, "CURVE_HOME": self.home}} if self.home is not None else {}),
             )
             reply = json.loads(proc.stdout)
         except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
@@ -75,7 +81,8 @@ class Client:
 
     def _instance(self, info: dict[str, Any]) -> Instance:
         network = info.get("network")
-        selected = self if network is None or (network == "mainnet") == self.mainnet else replace(self, mainnet=network == "mainnet")
+        profile = self.home or os.path.abspath(os.getenv("CURVE_HOME", os.path.expanduser("~/.curve")))
+        selected = replace(self, home=profile, mainnet=self.mainnet if network is None else network == "mainnet")
         kind = _CONTRACT_TYPES.get(info["kind"], Instance)
         return kind(**info, _client=selected)
 

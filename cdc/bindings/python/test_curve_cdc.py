@@ -55,8 +55,11 @@ class TestBridge(unittest.TestCase):
         quota = c.quota("usage", 2, "1 hour")
         self.assertIsInstance(quota, QuotaContract)
         self.assertNotIn("_client", repr(quota))
+        profile = quota._client.home
         reply(2)
-        self.assertEqual(quota.left("G123"), 2)
+        with patch.dict(os.environ, CURVE_HOME="/tmp/a-different-signer"):
+            self.assertEqual(quota.left("G123"), 2)
+        self.assertEqual(run.call_args.kwargs["env"]["CURVE_HOME"], profile)
         self.assertEqual(request(), {"op": "call", "name": "usage", "action": "left", "params": ["G123"]})
         reply(None)
         quota.charge("G123", 1)

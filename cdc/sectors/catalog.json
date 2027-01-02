@@ -646,7 +646,7 @@
             {
               "id": "payments.split",
               "name": "Atomic basis-point split",
-              "behavior": "Split a payment among 2–16 recipients with exact basis-point totals and deterministic remainder allocation.",
+              "behavior": "Split a payment among 2\u201316 recipients with exact basis-point totals and deterministic remainder allocation.",
               "priority": "P0",
               "coverage": "implemented",
               "implementations": [
@@ -895,12 +895,13 @@
                 "atomictrade"
               ],
               "verification": {
-                "level": "local_lifecycle_verified",
+                "level": "public_testnet_smoke_documented",
                 "evidence": [
                   "products/atomictrade.rs",
                   "products/settlement.json",
                   "trade-lifecycle.test.mjs",
-                  "verification/sector-finance.json"
+                  "verification/sector-finance.json",
+                  "verification/testnet-finance.json"
                 ]
               },
               "limitations": "Named counterparty fixed-price exchange of two seven-decimal Stellar assets only; NFT delivery, arbitrary contract assets and partial fills are not implemented."
@@ -1561,10 +1562,11 @@
                 "liquiditypool"
               ],
               "verification": {
-                "level": "local_lifecycle_verified",
+                "level": "public_testnet_smoke_documented",
                 "evidence": [
                   "products/liquiditypool.rs",
-                  "verification/sector-finance.json"
+                  "verification/sector-finance.json",
+                  "verification/testnet-finance.json"
                 ]
               },
               "limitations": "Seven-decimal Stellar assets only, reserves bounded to 1e19 raw units; unsolicited token transfers remain unallocated surplus. No protocol routing or oracle."
@@ -1579,10 +1581,11 @@
                 "liquiditypool"
               ],
               "verification": {
-                "level": "local_lifecycle_verified",
+                "level": "public_testnet_smoke_documented",
                 "evidence": [
                   "products/liquiditypool.rs",
-                  "verification/sector-finance.json"
+                  "verification/sector-finance.json",
+                  "verification/testnet-finance.json"
                 ]
               },
               "limitations": "Internal nontransferable shares with 1000 raw units permanently locked; this is not an interoperable LP token standard."
@@ -1635,11 +1638,12 @@
                 "securedloan"
               ],
               "verification": {
-                "level": "local_lifecycle_verified",
+                "level": "public_testnet_smoke_documented",
                 "evidence": [
                   "products/securedloan.rs",
                   "verification/sector-finance.json",
-                  "verification/loan-custody.json"
+                  "verification/loan-custody.json",
+                  "verification/testnet-finance.json"
                 ]
               },
               "limitations": "Fixed two-asset agreement; no oracle pricing, market LTV, interest accrual or market-price liquidation."

@@ -10,6 +10,10 @@ Run `CURVE_LOCAL=1 node --test markets.test.mjs recovered.test.mjs events.test.m
 
 ## Sector finance verification
 
-[verification/sector-finance.json](verification/sector-finance.json) records six passing private-ledger lifecycle tests with no skips for `securedloan`, `liquiditypool` and `atomictrade`. It includes source and WASM hashes and explicit limits. The checks cover distinct signers, two issued assets, conservation, authorization, rollback, repayment/default, liquidity rounding/slippage and expiry refunds. These three designs have not been verified on public Testnet or Mainnet and have not received an independent audit.
+[verification/sector-finance.json](verification/sector-finance.json) records six passing private-ledger lifecycle tests with no skips for `securedloan`, `liquiditypool` and `atomictrade`. It includes source and WASM hashes and explicit limits. The checks cover distinct signers, two issued assets, conservation, authorization, rollback, repayment/default, liquidity rounding/slippage and expiry refunds. Subsequent public Testnet smoke paths are recorded in verification/testnet-finance.json. Mainnet and an independent audit remain unverified.
 
 [verification/cliff-vesting.json](verification/cliff-vesting.json) records the passing cliff-grant lifecycle check against source and WASM hashes. The loan now uses custody repayment followed by lender `collect()`; its regression covers a lender deliberately restricting its principal trustline. The initial finance report identifies its older source commit explicitly, rather than asserting those older hashes match the custody fix.
+
+## Public Testnet finance
+
+[Run 53281944207](https://github.com/kryputh/curve/actions/runs/53281944207) passed using the installed 0.6.0 npm archive at source `8a4c883`. [The report](verification/testnet-finance.json) records two issued assets and deployed contract IDs for custody loan repayment/collection, AMM deposit/swap/withdrawal, and atomic exchange. Public-network expiry, default, archival and Mainnet behavior are outside that smoke result.

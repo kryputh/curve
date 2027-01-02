@@ -1,0 +1,24 @@
+{
+  "network": "Stellar Testnet",
+  "source": "8a4c883e6424d8a223844598c14b720f202f6ecf",
+  "verifiedAt": "2027-01-02T10:06:09.652Z",
+  "base": "CDCDEBT:GBGYHGQB7FAIKQ3T6NQDKRYBI2TVRAZ3BLX5QFRZ7PAFKA2CXRQUAMF3",
+  "quote": "CDCPLEDGE:GBGYHGQB7FAIKQ3T6NQDKRYBI2TVRAZ3BLX5QFRZ7PAFKA2CXRQUAMF3",
+  "contracts": {
+    "securedloan": "CBWWXZABVAHNDOTGTSZ6B5Y7NONA5IHTAVAFIPHOMACAI5REQPFTTTFG",
+    "liquiditypool": "CBZFBGT25BGONAEXQHTS5O22QGY66BIFLZTJYW227R6IAXOTJWIGV7TP",
+    "atomictrade": "CB5T4ETSFPKB7WGGWLMCPGDGJ625X5I3KB5Q3T54WVB5MGGVEYANKMCO"
+  },
+  "checks": [
+    "loan custody repayment, collateral release and lender collection",
+    "AMM deposit, protected swap and LP withdrawal",
+    "atomic two-asset settlement"
+  ],
+  "swapOutput": "0.0949659",
+  "limits": [
+    "Smoke paths only; no public-network expiry/default/archival tests",
+    "No Mainnet deployment or independent audit"
+  ],
+  "workflowRun": 53281944207,
+  "workflowURL": "https://github.com/kryputh/curve/actions/runs/53281944207"
+}

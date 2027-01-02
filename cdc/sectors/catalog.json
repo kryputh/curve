@@ -1638,7 +1638,8 @@
                 "level": "local_lifecycle_verified",
                 "evidence": [
                   "products/securedloan.rs",
-                  "verification/sector-finance.json"
+                  "verification/sector-finance.json",
+                  "verification/loan-custody.json"
                 ]
               },
               "limitations": "Fixed two-asset agreement; no oracle pricing, market LTV, interest accrual or market-price liquidation."

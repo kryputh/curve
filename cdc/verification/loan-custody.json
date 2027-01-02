@@ -1,0 +1,38 @@
+{
+  "version": "0.6.0",
+  "sourceCommit": "8a4c883e6424d8a223844598c14b720f202f6ecf",
+  "network": "Standalone Network ; February 2017",
+  "command": "CURVE_LOCAL_PORT=18000 CURVE_LOCAL=1 node --test --test-concurrency=4 loan-lifecycle.test.mjs pool-lifecycle.test.mjs trade-lifecycle.test.mjs cliff-vesting.test.mjs",
+  "scopedLoanResult": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "overallRunResult": {
+    "tests": 8,
+    "passed": 7,
+    "failed": 1
+  },
+  "resolvedUnrelatedFailure": {
+    "test": "cliff grant",
+    "cause": "Synchronous invalid-input assertion escaped rejection helper before correction; cliff API subsequently uses duration strings.",
+    "correctedPassingEvidence": "verification/cliff-vesting.json"
+  },
+  "checks": [
+    "Borrower repays into custody despite lender trustline restriction",
+    "Collateral release does not depend on lender collecting repayment",
+    "Failed collection preserves claim; restoring trustline permits exactly one collection",
+    "Runtime and raw constructor reject issuer parties",
+    "Repayment conservation, overdue seizure and expired funded/unfunded cancellation"
+  ],
+  "limits": [
+    "Private ledger only; no independent audit or Mainnet deployment",
+    "Issuer and asset administrator policies can affect transfer availability"
+  ],
+  "sha256": {
+    "products/securedloan.rs": "4853f71dcb1ff30f02e09580a728f82a56bd6816b7135f412bb53165136a7e0f",
+    "products/securedloan.wasm": "34580452a5a82f837ac6322aa1e605194fabd5d3c6ced2350f3444dc04b55f42",
+    "loan-lifecycle.test.mjs": "5bf1d0e690e00ff7c2f3704265d7c72ff8e55757e1f53a4e00ac59547ce35d0c"
+  }
+}
